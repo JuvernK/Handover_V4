@@ -34,4 +34,12 @@ swiftlint lint --strict --no-cache
 xcodebuild -project Handover_V4.xcodeproj -scheme Handover_V4 -destination 'generic/platform=visionOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO build
 ```
 
-Validate affected interactions in the simulator or on device. Shared-session changes require two-device checks. The repository currently has no automated test suite; lint and a successful build do not establish behavioral, E2E or synchronization coverage. Report what ran and any validation gaps before requesting review. Document setup and local validation commands when introducing a framework.
+Validate affected interactions in the simulator or on device. Shared-session changes require two-device checks. Lint and a successful build do not establish behavioral, E2E or synchronization coverage. Report what ran and any validation gaps before requesting review. Document setup and local validation commands when introducing a framework.
+
+### Tests
+
+`Handover_V4Tests` (Swift Testing) covers model, state and SharePlay replica rules; `Handover_V4UITests` (XCUITest) drives the launcher, immersive entry and mode switches. Both run with the app scheme on a booted Apple Vision Pro simulator. Serial runs avoid simulator clone install failures. Running them is optional; they do not cover two-device SharePlay.
+
+```sh
+xcodebuild test -project Handover_V4.xcodeproj -scheme Handover_V4 -destination 'platform=visionOS Simulator,name=Apple Vision Pro' -parallel-testing-enabled NO
+```

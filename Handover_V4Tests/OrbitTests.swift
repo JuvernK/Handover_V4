@@ -1,0 +1,128 @@
+@testable import Handover_V4
+import simd
+import Testing
+
+struct OrbitPresentationStateTests {
+    private func settled(on card: OrbitCard) -> OrbitPresentationState {
+        var state = OrbitPresentationState()
+        state.enter()
+        state.focus(card)
+        state.finish(revision: state.revision)
+        return state
+    }
+
+    @Test func entryStartsCollapsedOnSituationThenDiscloses() {
+        var state = OrbitPresentationState()
+        state.enter()
+        #expect(state.frontCard == .situation && state.expandedCard == nil)
+        state.finish(revision: state.revision)
+        #expect(state.phase == .settled && state.expandedCard == .situation)
+    }
+
+    @Test func steppingWrapsAcrossBothEnds() {
+        var state = settled(on: .situation)
+        state.step(-1)
+        #expect(state.frontCard == .escalation)
+        state.step(2)
+        #expect(state.frontCard == .background)
+    }
+
+    @Test func aStaleCompletionCannotExpandANewerCard() {
+        var state = OrbitPresentationState()
+        state.enter()
+        state.focus(.vitals)
+        let stale = state.revision
+        state.focus(.labs)
+        state.finish(revision: stale)
+        #expect(state.expandedCard == nil)
+    }
+
+    @Test(arguments: OrbitCard.allCases)
+    func equipmentHighlightsOnlyOnceSettledAndExpanded(card: OrbitCard) {
+        var state = OrbitPresentationState()
+        state.enter()
+        state.focus(card)
+        #expect(state.sourceNames.isEmpty)
+        state.finish(revision: state.revision)
+        #expect(state.sourceNames == card.equipmentNames)
+        state.toggleFront()
+        #expect(state.sourceNames.isEmpty)
+    }
+
+    @Test func scrubbingHidesDisclosureAndSnapsToTheNearestCard() {
+        var state = settled(on: .labs)
+        state.scrub(to: 1.6)
+        #expect(state.expandedCard == nil && state.target == nil)
+        state.snap()
+        state.finish(revision: state.revision)
+        #expect(state.frontCard == .vitals && state.expandedCard == .vitals)
+    }
+
+    @Test func nonFiniteInputIsIgnored() {
+        var state = settled(on: .plan)
+        let before = state
+        for value in [Double.nan, .infinity, -.infinity] { state.scrub(to: value) }
+        #expect(state == before)
+    }
+
+    @Test func aPeerTargetSettlesWithThePeersDisclosure() {
+        var state = settled(on: .situation)
+        let moved = state.adopt(OrbitTarget(card: .labs, isExpanded: false))
+        state.finish(revision: state.revision)
+        #expect(moved && state.frontCard == .labs && state.expandedCard == nil)
+        let movedAgain = state.adopt(OrbitTarget(card: .labs, isExpanded: true))
+        #expect(!movedAgain && state.expandedCard == .labs)
+    }
+
+    @Test func inactiveCarouselIgnoresInput() {
+        var state = settled(on: .vitals)
+        state.leave()
+        state.step(1)
+        let adopted = state.adopt(OrbitTarget(card: .plan, isExpanded: true))
+        #expect(!adopted && state.phase == .inactive && state.expandedCard == nil && state.target == nil)
+    }
+
+    @Test func controllerDisclosesAfterSettlingAndCancelsOnLeave() async throws {
+        let controller = OrbitController()
+        controller.enter()
+        controller.step(2)
+        try await Task.sleep(for: .seconds(OrbitController.settleDuration * 3))
+        #expect(controller.state.expandedCard == .vitals)
+        controller.step(1)
+        controller.leave()
+        try await Task.sleep(for: .seconds(OrbitController.settleDuration * 3))
+        #expect(controller.state.phase == .inactive && controller.state.expandedCard == nil)
+    }
+}
+
+struct OrbitPathTests {
+    private let path = OrbitPath(
+        points: (0..<8).map { index in
+            let angle = Float(index) * 2 * .pi / 8
+            return SIMD3<Float>(-sin(angle), 1.2, cos(angle))
+        },
+        cardCount: OrbitCard.allCases.count
+    )
+
+    @Test func pathIsClosedAcrossTheSeam() {
+        #expect(simd_distance(path.point(at: 0), path.point(at: 9)) < 0.0001)
+        #expect(simd_distance(path.point(at: -1), path.point(at: 8)) < 0.0001)
+    }
+
+    @Test(arguments: 0..<9)
+    func everyCardPositionProjectsBackToItself(index: Int) {
+        let point = path.point(at: Double(index))
+        #expect(abs(path.position(nearest: point) - Double(index)) < 0.02)
+    }
+
+    @Test func ringDragIgnoresJitterAndUnwrapsTheSeam() throws {
+        var drag = OrbitRingDrag()
+        let start = drag.update(pathPosition: 8.95, position: 0)
+        let jitter = drag.update(pathPosition: 8.98, position: 0)
+        #expect(start == nil && jitter == nil && !drag.isDragging)
+        let crossed = drag.update(pathPosition: 0.1, position: 0)
+        let moved = try #require(crossed)
+        #expect(drag.isDragging)
+        #expect(abs(moved + 0.15) < 0.001)
+    }
+}
