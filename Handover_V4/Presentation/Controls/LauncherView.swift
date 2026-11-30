@@ -56,6 +56,7 @@ struct LauncherView: View {
 
                 if appModel.presentationMode == .spatial {
                     SBARRail()
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 4)
                         .transition(.opacity)
                 }
@@ -145,36 +146,32 @@ private struct SBARRail: View {
     var body: some View {
         HStack(spacing: 6) {
             ForEach(SBARGroup.allCases) { group in
-                Button(group.letter) {
+                railButton(group.letter, weight: .bold, color: group.color, fill: group.color.opacity(0.16)) {
                     appModel.toggleSBARGroup(group)
                 }
-                .buttonStyle(.plain)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(group.color)
-                .frame(width: 34, height: 34)
-                .background(group.color.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(DashboardTheme.stroke, lineWidth: 1)
-                }
-                .hoverEffect(.highlight)
             }
-
-            Button("ALL") {
+            railButton("ALL", weight: .semibold, color: DashboardTheme.secondary, fill: DashboardTheme.glassRaised) {
                 appModel.toggleAllSpatialCards()
             }
-            .buttonStyle(.plain)
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(DashboardTheme.secondary)
-            .padding(.horizontal, 12)
-            .frame(height: 34)
-            .background(DashboardTheme.glassRaised, in: RoundedRectangle(cornerRadius: 10))
-            .overlay {
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(DashboardTheme.stroke, lineWidth: 1)
-            }
-            .hoverEffect(.highlight)
         }
+    }
+
+    private func railButton(_ title: String, weight: Font.Weight, color: Color, fill: Color,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 15, weight: weight))
+                .foregroundStyle(color)
+                .frame(width: 60, height: 60)
+                .background(fill, in: RoundedRectangle(cornerRadius: 18))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18)
+                        .strokeBorder(DashboardTheme.stroke, lineWidth: 1)
+                }
+        }
+        .buttonStyle(.plain)
+        .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 18))
+        .hoverEffect(.highlight)
     }
 }
 

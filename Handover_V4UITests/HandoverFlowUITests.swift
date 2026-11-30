@@ -43,7 +43,10 @@ final class HandoverFlowUITests: XCTestCase {
         enterICU()
         select(mode: "Spatial")
         for letter in ["S", "B", "A", "R", "ALL"] {
-            XCTAssertTrue(app.buttons[letter].waitForExistence(timeout: 10), letter)
+            let button = app.buttons[letter]
+            XCTAssertTrue(button.waitForExistence(timeout: 10), letter)
+            XCTAssertGreaterThanOrEqual(button.frame.width, 60, letter)
+            XCTAssertGreaterThanOrEqual(button.frame.height, 60, letter)
         }
         exitICU()
     }
