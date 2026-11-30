@@ -60,8 +60,8 @@ private struct BedsidePill: View {
 
 // MARK: - Previews
 
-#Preview("Family — Ahmad") {
-    FamilyCard(patient: .mockHeaderAhmad)
+#Preview("Family, BED-01") {
+    FamilyCard(patient: .preview("BED-01"))
         .frame(width: 420)
         .padding()
 }

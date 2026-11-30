@@ -58,20 +58,20 @@ private struct EmptyDashboardState: View {
 
 // MARK: - Previews
 
-#Preview("Dashboard — Bed 01") {
+#Preview("Dashboard, BED-01") {
     let appModel = AppModel(initialBedNumber: "BED-01")
     DashboardView(viewModel: appModel.handoverViewModel)
         .environment(appModel)
 }
 
-#Preview("Dashboard — Bed 02") {
+#Preview("Dashboard, BED-02") {
     let appModel = AppModel(initialBedNumber: "BED-02")
     DashboardView(viewModel: appModel.handoverViewModel)
         .environment(appModel)
 }
 
-#Preview("Dashboard — Bed 06") {
-    let appModel = AppModel(initialBedNumber: "BED-06")
+#Preview("Dashboard, BED-04") {
+    let appModel = AppModel(initialBedNumber: "BED-04")
     DashboardView(viewModel: appModel.handoverViewModel)
         .environment(appModel)
 }

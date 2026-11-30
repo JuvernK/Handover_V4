@@ -153,41 +153,27 @@ struct Sparkline: View {
 
 // MARK: - Previews
 
+#if DEBUG
+private func previewVital(_ status: VitalStatus) -> VitalSign {
+    let vitals = ["BED-01", "BED-02"].flatMap { Patient.preview($0).vitals }
+    guard let vital = vitals.first(where: { $0.status == status }) else {
+        preconditionFailure("PatientData.json has no \(status) vital")
+    }
+    return vital
+}
+#endif
+
 #Preview("Single VitalBox") {
-    VitalBox(vital: VitalSign(
-        id: "preview",
-        label: "HR",
-        value: "88",
-        unit: "bpm",
-        status: .normal,
-        timestamp: .now,
-        history: [97, 95, 92, 89, 86, 84, 85, 87, 89, 90, 89, 88],
-        trend: .down
-    ))
-    .frame(width: 160)
-    .padding()
+    VitalBox(vital: previewVital(.normal))
+        .frame(width: 160)
+        .padding()
 }
 
 #Preview("All statuses") {
     HStack(spacing: 12) {
-        VitalBox(vital: VitalSign(
-            id: "1", label: "HR", value: "88", unit: "bpm",
-            status: .normal, timestamp: .now,
-            history: [97, 95, 92, 89, 86, 84, 85, 87, 89, 90, 89, 88],
-            trend: .down
-        ))
-        VitalBox(vital: VitalSign(
-            id: "2", label: "MAP", value: "70", unit: "mmHg",
-            status: .warning, timestamp: .now,
-            history: [76, 75, 74, 73, 72, 70, 69, 70, 71, 70, 70, 70],
-            trend: .stable
-        ))
-        VitalBox(vital: VitalSign(
-            id: "3", label: "SpO₂", value: "91", unit: "%",
-            status: .critical, timestamp: .now,
-            history: [94, 93, 93, 92, 92, 91, 91, 90, 91, 91, 91, 91],
-            trend: .down
-        ))
+        ForEach([VitalStatus.normal, .warning, .critical], id: \.self) { status in
+            VitalBox(vital: previewVital(status))
+        }
     }
     .frame(width: 540)
     .padding()

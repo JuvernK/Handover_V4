@@ -148,70 +148,20 @@ private struct EmptyState: View {
 
 // MARK: - Previews
 
-#if DEBUG
-extension Patient {
-    static var mockInfusionsAhmad: Patient {
-        let patient = mockHeaderAhmad
-        return Patient(
-            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
-            age: patient.age, gender: patient.gender, acuity: patient.acuity,
-            codeStatus: patient.codeStatus, allergies: patient.allergies,
-            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
-            icuAdmissionDate: patient.icuAdmissionDate,
-            vitals: [],
-            infusions: [
-                Infusion(id: "i1", drugName: "Noradrenaline", dose: "0.05 mcg/kg/min",
-                         route: "IV (CVC)", purpose: "Weaning — BP support", isHighAlert: true),
-                Infusion(id: "i2", drugName: "Morphine PCA", dose: "1 mg/hr basal",
-                         route: "IV", purpose: "Post-op analgesia", isHighAlert: true),
-                Infusion(id: "i3", drugName: "Insulin", dose: "2 U/hr",
-                         route: "IV", purpose: "BSL target 6-10", isHighAlert: true)
-            ],
-            lines: [], labs: [], systems: [], plan: [],
-            family: patient.family, escalation: patient.escalation
-        )
-    }
-
-    static var mockInfusionsSiti: Patient {
-        let patient = mockHeaderSiti
-        return Patient(
-            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
-            age: patient.age, gender: patient.gender, acuity: patient.acuity,
-            codeStatus: patient.codeStatus, allergies: patient.allergies,
-            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
-            icuAdmissionDate: patient.icuAdmissionDate,
-            vitals: [],
-            infusions: [
-                Infusion(id: "i1", drugName: "Noradrenaline", dose: "0.15 mcg/kg/min",
-                         route: "IV (CVC)", purpose: "Vasopressor support", isHighAlert: true),
-                Infusion(id: "i2", drugName: "Vasopressin", dose: "0.03 U/min",
-                         route: "IV (CVC)", purpose: "Vasopressor support", isHighAlert: true),
-                Infusion(id: "i3", drugName: "Meropenem", dose: "1g q8h",
-                         route: "IV", purpose: "Antibiotic — Day 1 of 5", isHighAlert: false),
-                Infusion(id: "i4", drugName: "Hydrocortisone", dose: "200 mg/24hr",
-                         route: "IV infusion", purpose: "Septic shock", isHighAlert: false),
-                Infusion(id: "i5", drugName: "Insulin", dose: "4 U/hr",
-                         route: "IV", purpose: "BSL control", isHighAlert: true),
-                Infusion(id: "i6", drugName: "Propofol", dose: "20 mL/hr",
-                         route: "IV", purpose: "Sedation", isHighAlert: true),
-                Infusion(id: "i7", drugName: "Fentanyl", dose: "25 mcg/hr",
-                         route: "IV", purpose: "Analgesia", isHighAlert: true)
-            ],
-            lines: [], labs: [], systems: [], plan: [],
-            family: patient.family, escalation: patient.escalation
-        )
-    }
-}
-#endif
-
-#Preview("Infusions — Ahmad (3 drugs, all high-alert)") {
-    InfusionsCard(patient: .mockInfusionsAhmad)
+#Preview("Infusions, BED-01") {
+    InfusionsCard(patient: .preview("BED-01"))
         .frame(width: 380)
         .padding()
 }
 
-#Preview("Infusions — Siti (7 drugs, mixed)") {
-    InfusionsCard(patient: .mockInfusionsSiti)
+#Preview("Infusions, BED-02 (7 drugs, mixed)") {
+    InfusionsCard(patient: .preview("BED-02"))
+        .frame(width: 380)
+        .padding()
+}
+
+#Preview("Infusions, BED-05 (none)") {
+    InfusionsCard(patient: .preview("BED-05"))
         .frame(width: 380)
         .padding()
 }

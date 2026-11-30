@@ -108,33 +108,8 @@ private struct EmptyState: View {
 
 // MARK: - Previews
 
-#if DEBUG
-extension Patient {
-    static var mockLinesAhmad: Patient {
-        let patient = mockHeaderAhmad
-        return Patient(
-            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
-            age: patient.age, gender: patient.gender, acuity: patient.acuity,
-            codeStatus: patient.codeStatus, allergies: patient.allergies,
-            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
-            icuAdmissionDate: patient.icuAdmissionDate,
-            vitals: [], infusions: [],
-            lines: [
-                LineAccess(id: "l1", type: "Radial Arterial Line", location: "Right"),
-                LineAccess(id: "l2", type: "Triple-Lumen CVC", location: "Right IJV"),
-                LineAccess(id: "l3", type: "Urinary Catheter", location: "Urethral"),
-                LineAccess(id: "l4", type: "Chest Drain", location: "Right pleural"),
-                LineAccess(id: "l5", type: "Chest Drain", location: "Left pleural")
-            ],
-            labs: [], systems: [], plan: [],
-            family: patient.family, escalation: patient.escalation
-        )
-    }
-}
-#endif
-
-#Preview("Lines — Ahmad") {
-    LinesAccessCard(patient: .mockLinesAhmad)
+#Preview("Lines, BED-01") {
+    LinesAccessCard(patient: .preview("BED-01"))
         .frame(width: 360)
         .padding()
 }

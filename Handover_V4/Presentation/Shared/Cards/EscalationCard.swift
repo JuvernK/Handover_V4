@@ -122,70 +122,14 @@ private struct SectionLabel: View {
 
 // MARK: - Previews
 
-#if DEBUG
-extension Patient {
-    static var mockEscalationAhmad: Patient {
-        let patient = mockHeaderAhmad
-        return Patient(
-            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
-            age: patient.age, gender: patient.gender, acuity: patient.acuity,
-            codeStatus: patient.codeStatus, allergies: patient.allergies,
-            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
-            icuAdmissionDate: patient.icuAdmissionDate,
-            vitals: [], infusions: [], lines: [], labs: [], systems: [], plan: [],
-            family: patient.family,
-            escalation: EscalationInfo(
-                mainConcerns: [
-                    "Monitor for post-op AF",
-                    "Watch chest drain output for haemothorax"
-                ],
-                triggers: [
-                    "Sudden increase in chest drain output",
-                    "New-onset AF",
-                    "Any haemodynamic deterioration"
-                ],
-                escalateTo: "ICU Registrar"
-            )
-        )
-    }
-
-    static var mockEscalationSiti: Patient {
-        let patient = mockHeaderSiti
-        return Patient(
-            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
-            age: patient.age, gender: patient.gender, acuity: patient.acuity,
-            codeStatus: patient.codeStatus, allergies: patient.allergies,
-            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
-            icuAdmissionDate: patient.icuAdmissionDate,
-            vitals: [], infusions: [], lines: [], labs: [], systems: [], plan: [],
-            family: patient.family,
-            escalation: EscalationInfo(
-                mainConcerns: [
-                    "Worsening renal function",
-                    "High vasopressor requirements",
-                    "Risk of MODS"
-                ],
-                triggers: [
-                    "Vasopressor requirements increase",
-                    "UO drops below 15 mL/hr",
-                    "New arrhythmia develops",
-                    "SpO₂ deteriorates below 88%"
-                ],
-                escalateTo: "ICU Consultant"
-            )
-        )
-    }
-}
-#endif
-
-#Preview("Escalation — Ahmad (stable)") {
-    EscalationCard(patient: .mockEscalationAhmad)
+#Preview("Escalation, BED-01 (stable)") {
+    EscalationCard(patient: .preview("BED-01"))
         .frame(width: 420)
         .padding()
 }
 
-#Preview("Escalation — Siti (critical)") {
-    EscalationCard(patient: .mockEscalationSiti)
+#Preview("Escalation, BED-02 (critical)") {
+    EscalationCard(patient: .preview("BED-02"))
         .frame(width: 420)
         .padding()
 }
