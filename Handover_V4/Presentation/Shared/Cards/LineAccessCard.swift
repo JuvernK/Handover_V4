@@ -16,7 +16,7 @@ struct LinesAccessCard: View {
 
     var body: some View {
         ListCardScaffold(title: "Lines & Access", systemImage: "cable.connector", badge: .assessment,
-                         items: patient.lines,
+                         items: patient.displayedLines,
                          empty: EmptyCardState(systemImage: "checkmark.circle", message: "No lines or access in situ",
                                                spacing: nil)) { item in
             LineTile(item: item)
@@ -75,4 +75,12 @@ private struct LineRow: View {
     LinesAccessCard(patient: .preview("BED-01"))
         .frame(width: 360)
         .padding()
+}
+
+extension LineAccess {
+    var isBlank: Bool { !type.isNotBlank && !location.isNotBlank }
+}
+
+extension Patient {
+    var displayedLines: [LineAccess] { lines.filter { !$0.isBlank } }
 }

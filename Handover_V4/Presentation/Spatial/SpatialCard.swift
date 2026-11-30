@@ -66,18 +66,18 @@ private extension ClinicalCard {
 
     func itemCount(for patient: Patient) -> Int {
         switch self {
-        case .situation: patient.escalation.mainConcerns.count
+        case .situation: patient.escalation.displayed.mainConcerns.count
         case .background:
-            patient.relatedBackground.pastMedicalHistory.count
-                + patient.relatedBackground.socialHistory.count
-                + patient.relatedBackground.relevantContext.count
+            patient.relatedBackground.displayed.pastMedicalHistory.count
+                + patient.relatedBackground.displayed.socialHistory.count
+                + patient.relatedBackground.displayed.relevantContext.count
         case .vitals: patient.vitals.count
         case .infusions: patient.infusions.count
-        case .lines: patient.lines.count
+        case .lines: patient.displayedLines.count
         case .labs: patient.labs.count
         case .systems: patient.systems.count
-        case .plan: patient.plan.count
-        case .escalation: patient.escalation.mainConcerns.count + patient.escalation.triggers.count
+        case .plan: patient.displayedPlan.count
+        case .escalation: patient.escalation.displayed.mainConcerns.count + patient.escalation.displayed.triggers.count
         }
     }
 }

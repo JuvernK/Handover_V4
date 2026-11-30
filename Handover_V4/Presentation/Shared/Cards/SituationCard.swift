@@ -24,11 +24,11 @@ struct SituationCard: View {
                     StatusPill(text: patient.trajectory.displayText, color: patient.trajectory.statusColor)
                 }
 
-                if patient.escalation.mainConcerns.isEmpty {
+                if patient.escalation.displayed.mainConcerns.isEmpty {
                     Text("No main concerns recorded")
                         .foregroundStyle(DashboardTheme.secondary)
                 } else {
-                    ForEach(Array(patient.escalation.mainConcerns.enumerated()), id: \.offset) { _, concern in
+                    ForEach(Array(patient.escalation.displayed.mainConcerns.enumerated()), id: \.offset) { _, concern in
                         Label(concern, systemImage: "exclamationmark.triangle")
                             .font(.system(size: 14))
                             .fixedSize(horizontal: false, vertical: true)
