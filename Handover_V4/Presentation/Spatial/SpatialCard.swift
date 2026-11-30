@@ -74,7 +74,7 @@ private extension ClinicalCard {
         case .vitals: patient.vitals.count
         case .infusions: patient.infusions.count
         case .lines: patient.displayedLines.count
-        case .labs: patient.labs.count
+        case .labs: patient.abnormalLabs.count
         case .systems: patient.systems.count
         case .plan: patient.displayedPlan.count
         case .escalation: patient.escalation.displayed.mainConcerns.count + patient.escalation.displayed.triggers.count

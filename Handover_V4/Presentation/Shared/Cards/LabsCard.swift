@@ -19,14 +19,9 @@ import SwiftUI
 struct LabsCard: View {
     let patient: Patient
 
-    /// Only labs with status .warning or .critical.
-    private var abnormalLabs: [LabResult] {
-        patient.labs.filter { $0.status != .normal }
-    }
-
     var body: some View {
         ListCardScaffold(title: "Abnormal Labs", systemImage: "testtube.2", badge: .assessment,
-                         items: abnormalLabs,
+                         items: patient.abnormalLabs,
                          empty: EmptyCardState(systemImage: "checkmark.circle.fill",
                                                message: "All labs within normal limits",
                                                iconColor: DashboardTheme.normal),
@@ -60,7 +55,7 @@ private struct LabTile: View {
                 HStack(alignment: .lastTextBaseline, spacing: 6) { value; unit }
                 VStack(alignment: .leading, spacing: 4) { value; unit }
             }
-            Text(lab.status.rawValue.uppercased())
+            Text(lab.hasValue ? lab.status.rawValue.uppercased() : "NO RESULT")
                 .font(.system(size: 11, weight: .medium, design: .monospaced))
                 .tracking(1)
                 .foregroundStyle(DashboardTheme.secondary)
@@ -68,16 +63,26 @@ private struct LabTile: View {
         .frame(minHeight: 108, alignment: .topLeading)
     }
 
+    @ViewBuilder
     private var value: some View {
-        Text(lab.value)
-            .font(.system(size: 32, weight: .semibold, design: .rounded))
-            .foregroundStyle(lab.status.color)
+        if lab.hasValue {
+            Text(lab.value)
+                .font(.system(size: 32, weight: .semibold, design: .rounded))
+                .foregroundStyle(lab.status.color)
+        } else {
+            Text(LabResult.missingValueText)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(DashboardTheme.secondary)
+        }
     }
 
+    @ViewBuilder
     private var unit: some View {
-        Text(lab.unit)
-            .font(.system(size: 12, design: .monospaced))
-            .foregroundStyle(DashboardTheme.secondary)
+        if lab.hasValue {
+            Text(lab.unit)
+                .font(.system(size: 12, design: .monospaced))
+                .foregroundStyle(DashboardTheme.secondary)
+        }
     }
 }
 
@@ -90,7 +95,7 @@ private struct LabRow: View {
         HStack(alignment: .center, spacing: 12) {
             // Status indicator dot
             Circle()
-                .fill(lab.status.color)
+                .fill(lab.hasValue ? lab.status.color : DashboardTheme.secondary)
                 .frame(width: 8, height: 8)
 
             // Lab name
@@ -101,12 +106,18 @@ private struct LabRow: View {
             Spacer(minLength: 8)
 
             // Value + unit
-            HStack(alignment: .lastTextBaseline, spacing: 2) {
-                Text(lab.value)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundStyle(lab.status.color)
-                Text(lab.unit)
-                    .font(.system(size: 11))
+            if lab.hasValue {
+                HStack(alignment: .lastTextBaseline, spacing: 2) {
+                    Text(lab.value)
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(lab.status.color)
+                    Text(lab.unit)
+                        .font(.system(size: 11))
+                        .foregroundStyle(DashboardTheme.secondary)
+                }
+            } else {
+                Text(LabResult.missingValueText)
+                    .font(.system(size: 13))
                     .foregroundStyle(DashboardTheme.secondary)
             }
 
@@ -148,4 +159,15 @@ private struct LabRow: View {
     LabsCard(patient: .preview("BED-05"))
         .frame(width: 360)
         .padding()
+}
+
+extension Patient {
+    var abnormalLabs: [LabResult] { labs.filter(\.needsAttention) }
+}
+
+extension LabResult {
+    static let missingValueText = "Not recorded"
+    var hasValue: Bool { value.isNotBlank }
+    /// A missing result is never reported as within normal limits.
+    var needsAttention: Bool { status != .normal || !hasValue }
 }
