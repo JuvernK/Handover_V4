@@ -1,11 +1,11 @@
 // Flow: PatientDashboardView -> FlowBoardLayout -> DashboardBoardGeometry -> measured SBAR frames.
 import SwiftUI
 
-private struct FlowSectionKey: LayoutValueKey {
+nonisolated private struct FlowSectionKey: LayoutValueKey {
     static let defaultValue = ISBARSectionID.situation
 }
 
-private struct FlowExpandedKey: LayoutValueKey {
+nonisolated private struct FlowExpandedKey: LayoutValueKey {
     static let defaultValue = false
 }
 

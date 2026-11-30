@@ -12,5 +12,5 @@ nonisolated struct DashboardSectionDrag: Codable, Transferable {
 }
 
 private extension UTType {
-    static let dashboardSection = UTType(exportedAs: "com.handover.dashboard-section", conformingTo: .data)
+    nonisolated static let dashboardSection = UTType(exportedAs: "com.handover.dashboard-section", conformingTo: .data)
 }
