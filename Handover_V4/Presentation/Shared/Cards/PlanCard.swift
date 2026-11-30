@@ -151,46 +151,8 @@ private struct EmptyState: View {
 
 // MARK: - Previews
 
-#if DEBUG
-extension Patient {
-    static var mockPlanAhmad: Patient {
-        let patient = mockHeaderAhmad
-        let cal = Calendar.current
-        let today = Date()
-        let scheduledTime = { (hour: Int, minute: Int) -> Date in
-            cal.date(bySettingHour: hour, minute: minute, second: 0, of: today) ?? today
-        }
-        return Patient(
-            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
-            age: patient.age, gender: patient.gender, acuity: patient.acuity,
-            codeStatus: patient.codeStatus, allergies: patient.allergies,
-            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
-            icuAdmissionDate: patient.icuAdmissionDate,
-            vitals: [], infusions: [], lines: [], labs: [], systems: [],
-            plan: [
-                PlanItem(id: "pl1", task: "Wean noradrenaline — target OFF if MAP stable",
-                         dueTime: scheduledTime(10, 0), priority: .urgent),
-                PlanItem(id: "pl2", task: "Remove chest drains if drainage <100 mL/24hr",
-                         dueTime: nil, priority: .routine),
-                PlanItem(id: "pl3", task: "Continue insulin infusion, 2-hourly BSL monitoring",
-                         dueTime: nil, priority: .routine),
-                PlanItem(id: "pl4", task: "K+ replacement per sliding scale (target >4.0)",
-                         dueTime: nil, priority: .urgent),
-                PlanItem(id: "pl5", task: "Chest X-ray",
-                         dueTime: scheduledTime(6, 0), priority: .routine),
-                PlanItem(id: "pl6", task: "Cardiology review",
-                         dueTime: scheduledTime(8, 0), priority: .routine),
-                PlanItem(id: "pl7", task: "Mobilise with physio if haemodynamically stable",
-                         dueTime: nil, priority: .routine)
-            ],
-            family: patient.family, escalation: patient.escalation
-        )
-    }
-}
-#endif
-
-#Preview("Plan — Ahmad") {
-    PlanCard(patient: .mockPlanAhmad)
+#Preview("Plan, BED-01") {
+    PlanCard(patient: .preview("BED-01"))
         .frame(width: 420)
         .padding()
 }

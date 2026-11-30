@@ -191,95 +191,14 @@ private extension BodySystem {
 
 // MARK: - Previews
 
-#if DEBUG
-extension Patient {
-    static var mockSystemsAhmad: Patient {
-        let patient = mockHeaderAhmad
-        return Patient(
-            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
-            age: patient.age, gender: patient.gender, acuity: patient.acuity,
-            codeStatus: patient.codeStatus, allergies: patient.allergies,
-            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
-            icuAdmissionDate: patient.icuAdmissionDate,
-            vitals: [], infusions: [], lines: [], labs: [],
-            systems: [
-                SystemAssessment(id: "s1", system: .neuro,
-                                 summary: "Alert and oriented x3. Pain score 4/10. Morphine PCA initiated.",
-                                 concerns: []),
-                SystemAssessment(id: "s2", system: .respiratory,
-                                 summary: "Extubated, on face mask O₂ 6L/min. Chest physio started. Bilateral " +
-                                     "chest drains — serosanguinous fluid.",
-                                 concerns: ["Monitor chest drain output for haemothorax"]),
-                SystemAssessment(id: "s3", system: .cardiovascular,
-                                 summary: "NSR on telemetry. Weaning noradrenaline. Chest drains: R=50 mL, L=60 " +
-                                     "mL since op.",
-                                 concerns: ["Watch for post-op AF"]),
-                SystemAssessment(id: "s4", system: .renal,
-                                 summary: "UO 0.8 mL/kg/hr. IDC in situ. Cr baseline 98 — mild AKI watch.",
-                                 concerns: ["Mild post-op AKI"]),
-                SystemAssessment(id: "s5", system: .gastrointestinal,
-                                 summary: "NBM. Sips of water tolerated. NGT removed. Bowel sounds present.",
-                                 concerns: []),
-                SystemAssessment(id: "s6", system: .skin,
-                                 summary: "Sternal wound dry, intact. Leg harvest site clean, no ooze.",
-                                 concerns: [])
-            ],
-            plan: [],
-            family: patient.family, escalation: patient.escalation
-        )
-    }
-
-    static var mockSystemsSiti: Patient {
-        let patient = mockHeaderSiti
-        return Patient(
-            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
-            age: patient.age, gender: patient.gender, acuity: patient.acuity,
-            codeStatus: patient.codeStatus, allergies: patient.allergies,
-            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
-            icuAdmissionDate: patient.icuAdmissionDate,
-            vitals: [], infusions: [], lines: [], labs: [],
-            systems: [
-                SystemAssessment(id: "s1", system: .neuro,
-                                 summary: "Sedated — Propofol 20 mL/hr + Fentanyl 25 mcg/hr. RASS -2. Daily " +
-                                     "wake-up trial planned at 0600.",
-                                 concerns: []),
-                SystemAssessment(id: "s2", system: .respiratory,
-                                 summary: "Mechanically ventilated. Thick yellow-green secretions, q2h suction. " +
-                                     "CXR: RLL consolidation. Prone considered if P/F <150.",
-                                 concerns: ["Severe pneumonia", "Prone positioning may be required"]),
-                SystemAssessment(id: "s3", system: .cardiovascular,
-                                 summary: "Tachycardic. On dual vasopressors. Echo yesterday: LVEF 50%, no " +
-                                     "effusion. Septic source = lungs.",
-                                 concerns: ["High vasopressor requirements"]),
-                SystemAssessment(id: "s4", system: .renal,
-                                 summary: "UO 20 mL/hr (declining). AKI Stage 2. Cr trending up. Nephrology " +
-                                     "aware — may need CRRT.",
-                                 concerns: ["Worsening AKI", "CRRT pending"]),
-                SystemAssessment(id: "s5", system: .gastrointestinal,
-                                 summary: "NGT in situ. EN at 20 mL/hr (target 60 mL/hr). Omeprazole 40 mg IV OD.",
-                                 concerns: []),
-                SystemAssessment(id: "s6", system: .skin,
-                                 summary: "No pressure injuries. Flowtron boots on. Turn q2h protocol.",
-                                 concerns: []),
-                SystemAssessment(id: "s7", system: .infection,
-                                 summary: "Septic shock — RLL pneumonia. Day 1 Meropenem. Sputum C&S pending.",
-                                 concerns: ["Source control critical"])
-            ],
-            plan: [],
-            family: patient.family, escalation: patient.escalation
-        )
-    }
-}
-#endif
-
-#Preview("Systems — Ahmad (6 systems)") {
-    SystemsAssessmentCard(patient: .mockSystemsAhmad)
+#Preview("Systems, BED-01") {
+    SystemsAssessmentCard(patient: .preview("BED-01"))
         .frame(width: 600)
         .padding()
 }
 
-#Preview("Systems — Siti (7 systems)") {
-    SystemsAssessmentCard(patient: .mockSystemsSiti)
+#Preview("Systems, BED-02") {
+    SystemsAssessmentCard(patient: .preview("BED-02"))
         .frame(width: 600)
         .padding()
 }

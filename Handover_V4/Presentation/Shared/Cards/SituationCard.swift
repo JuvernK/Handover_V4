@@ -85,14 +85,14 @@ private struct StatusPill: View {
 
 // MARK: - Previews
 
-#Preview("Situation — Ahmad") {
-    SituationCard(patient: .mockHeaderAhmad)
+#Preview("Situation, BED-01") {
+    SituationCard(patient: .preview("BED-01"))
         .frame(width: 420)
         .padding()
 }
 
-#Preview("Situation — Siti") {
-    SituationCard(patient: .mockHeaderSiti)
+#Preview("Situation, BED-02") {
+    SituationCard(patient: .preview("BED-02"))
         .frame(width: 420)
         .padding()
 }

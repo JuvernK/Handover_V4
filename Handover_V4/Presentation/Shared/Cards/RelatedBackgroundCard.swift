@@ -149,42 +149,8 @@ private struct EmptyState: View {
 
 // MARK: - Previews
 
-#if DEBUG
-extension Patient {
-    static var mockRelatedBackgroundAhmad: Patient {
-        let patient = mockHeaderAhmad
-        return Patient(
-            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
-            age: patient.age, gender: patient.gender, acuity: patient.acuity,
-            codeStatus: patient.codeStatus, allergies: patient.allergies,
-            diagnosis: patient.diagnosis,
-            relatedBackground: RelatedBackground(
-                pastMedicalHistory: [
-                    "Triple-vessel coronary artery disease",
-                    "Hypertension",
-                    "Type 2 diabetes mellitus",
-                    "Hyperlipidaemia"
-                ],
-                presentingComplaint: "Elective ICU admission after coronary artery bypass grafting x3 for " +
-                    "progressive exertional angina and positive stress testing.",
-                socialHistory: [
-                    "Ex-smoker with approximately 30 pack-year history; stopped 5 years ago",
-                    "Lives with spouse and was independent with activities of daily living pre-operatively"
-                ],
-                relevantContext: []
-            ),
-            avatarImageName: patient.avatarImageName,
-            icuAdmissionDate: patient.icuAdmissionDate,
-            vitals: [], infusions: [], lines: [], labs: [], systems: [], plan: [],
-            family: patient.family,
-            escalation: patient.escalation
-        )
-    }
-}
-#endif
-
-#Preview("Related Background — Ahmad") {
-    RelatedBackgroundCard(patient: .mockRelatedBackgroundAhmad)
+#Preview("Related Background, BED-01") {
+    RelatedBackgroundCard(patient: .preview("BED-01"))
         .frame(width: 420)
         .padding()
 }

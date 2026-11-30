@@ -61,56 +61,6 @@ struct Patient: Identifiable, Codable, Hashable {
             ISO8601DateFormatter().date(from: "2026-04-28T07:00:00Z")!
         }()
 
-    init(
-        id: String,
-        bedNumber: String,
-        mrn: String,
-        name: String,
-        age: Int,
-        gender: Gender,
-        acuity: AcuityLevel,
-        trajectory: Trajectory = .stable,
-        codeStatus: CodeStatus,
-        allergies: [Allergy],
-        diagnosis: String,
-        relatedBackground: RelatedBackground = .empty,
-        handoverSummaries: HandoverSummaries? = nil,
-        avatarImageName: String?,
-        icuAdmissionDate: Date,
-        vitals: [VitalSign],
-        infusions: [Infusion],
-        lines: [LineAccess],
-        labs: [LabResult],
-        systems: [SystemAssessment],
-        plan: [PlanItem],
-        family: FamilyInfo,
-        escalation: EscalationInfo
-    ) {
-        self.id = id
-        self.bedNumber = bedNumber
-        self.mrn = mrn
-        self.name = name
-        self.age = age
-        self.gender = gender
-        self.acuity = acuity
-        self.trajectory = trajectory
-        self.codeStatus = codeStatus
-        self.allergies = allergies
-        self.diagnosis = diagnosis
-        self.relatedBackground = relatedBackground
-        self.handoverSummaries = handoverSummaries
-        self.avatarImageName = avatarImageName
-        self.icuAdmissionDate = icuAdmissionDate
-        self.vitals = vitals
-        self.infusions = infusions
-        self.lines = lines
-        self.labs = labs
-        self.systems = systems
-        self.plan = plan
-        self.family = family
-        self.escalation = escalation
-    }
-
     // MARK: - Computed properties
 
     /// Computed initials from name (e.g. "Ahmad bin Razali" → "AR").
@@ -164,13 +114,6 @@ struct RelatedBackground: Codable, Hashable {
     let presentingComplaint: String
     let socialHistory: [String]
     let relevantContext: [String]
-
-    static let empty = RelatedBackground(
-        pastMedicalHistory: [],
-        presentingComplaint: "",
-        socialHistory: [],
-        relevantContext: []
-    )
 }
 
 // MARK: - Vital Sign
