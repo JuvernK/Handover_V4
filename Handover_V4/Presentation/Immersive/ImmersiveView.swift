@@ -64,9 +64,9 @@ struct ImmersiveView: View {
         .gesture(SpatialTapGesture().targetedToAnyEntity().onEnded { value in
             guard !ringDrag.isDragging,
                   let component = value.entity.components[PointOfInterestRuntimeComponent.self],
-                  component.cardName != "Basic_Information" else { return }
+                  component.cardName != ClinicalCard.basicInformationName else { return }
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                if appModel.presentationMode == .orbit, let card = OrbitCard(rawValue: component.cardName) {
+                if appModel.presentationMode == .orbit, let card = ClinicalCard(rawValue: component.cardName) {
                     appModel.orbit.select(card)
                 } else if appModel.presentationMode == .spatial {
                     appModel.setSpatialCard(component.cardName,

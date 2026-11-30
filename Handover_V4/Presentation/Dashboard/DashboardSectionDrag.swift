@@ -1,7 +1,7 @@
 import SwiftUI
 internal import UniformTypeIdentifiers
 
-/// Board-scoped identity keeps dashboard ordering independent of the Spatial SectionID.
+/// Board-scoped identity keeps dashboard ordering independent of ClinicalCard.
 nonisolated struct DashboardSectionDrag: Codable, Transferable {
     let boardID: UUID
     let section: String

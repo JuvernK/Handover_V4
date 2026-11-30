@@ -75,7 +75,7 @@ class AppModel {
 
     /// Basic Information is always open; Orbit shows only its front card.
     func isCardExpanded(_ name: String) -> Bool {
-        if name == "Basic_Information" { return true }
+        if name == ClinicalCard.basicInformationName { return true }
         if presentationMode == .orbit {
             return orbit.state.expandedCard?.rawValue == name
         }

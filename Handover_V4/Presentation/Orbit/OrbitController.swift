@@ -25,7 +25,7 @@ final class OrbitController {
     /// Move by clinical reading order, wrapping across either end.
     func step(_ offset: Int) { state.step(offset); scheduleCompletion() }
     /// A front-card tap toggles disclosure; other cards navigate to the reading position.
-    func select(_ card: OrbitCard) {
+    func select(_ card: ClinicalCard) {
         if state.frontCard == card && state.phase == .settled {
             state.toggleFront()
         } else {

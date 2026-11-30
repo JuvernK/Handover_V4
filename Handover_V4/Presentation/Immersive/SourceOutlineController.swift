@@ -13,7 +13,7 @@ final class SourceOutlineController {
     /// Resolve every matching apparatus, including meshes nested below its named transform.
     func prepare(in root: Entity) {
         clear()
-        let names = Set(OrbitCard.allCases.flatMap(\.equipmentNames))
+        let names = Set(ClinicalCard.allCases.flatMap(\.equipmentNames))
         let entities = descendants(of: root)
         for name in names {
             let sources = entities.filter { $0.name == name }

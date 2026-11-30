@@ -45,7 +45,7 @@ final class ImmersiveSceneController {
         guard cards[name] == nil else { return }
         cards[name] = attachment
         attachment.components.set(BillboardComponent())
-        if name != "Basic_Information" {
+        if name != ClinicalCard.basicInformationName {
             attachment.components.set(InputTargetComponent())
             attachment.components.set(HoverEffectComponent())
         }
@@ -62,7 +62,7 @@ final class ImmersiveSceneController {
             lastRevision = state.revision
             movementStart = displayedPosition
             // Equivalent turns keep scrubbing continuous at the nine-to-one seam.
-            let count = Double(OrbitCard.allCases.count)
+            let count = Double(ClinicalCard.allCases.count)
             movementStart += ((state.position - movementStart) / count).rounded() * count
             movementTime = 0
         }
@@ -77,8 +77,8 @@ final class ImmersiveSceneController {
         for (name, card) in cards {
             card.isEnabled = appModel.presentationMode != .dashboard
             guard card.isEnabled else { continue }
-            if isOrbit, let clinicalCard = OrbitCard(rawValue: name),
-               let index = OrbitCard.allCases.firstIndex(of: clinicalCard) {
+            if isOrbit, let clinicalCard = ClinicalCard(rawValue: name),
+               let index = ClinicalCard.allCases.firstIndex(of: clinicalCard) {
                 card.position = geometry.path.point(at: Double(index) - displayedPosition) + SIMD3<Float>(0, 0.08, 0)
                 let focused = state.frontCard == clinicalCard
                 card.scale = SIMD3<Float>(repeating: focused ? 1 : 0.72)
@@ -96,13 +96,13 @@ final class ImmersiveSceneController {
             // Rendering can start after the state timer; never highlight before the geometry arrives.
             outlines.show(abs(displayedPosition - state.position) < 0.001 ? state.sourceNames : [])
         case .spatial:
-            let expandedCards = OrbitCard.allCases.filter { appModel.isCardExpanded($0.rawValue) }
+            let expandedCards = ClinicalCard.allCases.filter { appModel.isCardExpanded($0.rawValue) }
             outlines.show(Set(expandedCards.flatMap(\.equipmentNames)))
         }
     }
 
     private func updateCollisionBounds(for card: Entity, name: String) {
-        guard name != "Basic_Information" else { return }
+        guard name != ClinicalCard.basicInformationName else { return }
         let bounds = card.visualBounds(relativeTo: card)
         guard bounds.extents.x > 0, bounds.extents.y > 0,
               bounds.extents.x.isFinite, bounds.extents.y.isFinite else { return }

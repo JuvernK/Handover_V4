@@ -3,18 +3,22 @@ import Testing
 
 struct CardIdentityTests {
     @Test func orbitReadingOrderMatchesAuthoredPOINames() {
-        #expect(OrbitCard.allCases.map(\.rawValue) == [
+        #expect(ClinicalCard.allCases.map(\.rawValue) == [
             "Situation", "Related_Background", "Vitals", "Infusions", "Lines",
             "Labs", "Systems", "Plan", "Escalation"
         ])
     }
 
-    @Test func spatialSectionsMapToAuthoredPOINames() {
-        #expect(SectionID.allCases.map(\.poiName) == [
-            "Vitals", "Related_Background", "Infusions", "Lines", "Labs", "Systems", "Plan", "Escalation"
+    @Test func basicInformationIsAnAuthoredPOIButNotAClinicalCard() {
+        #expect(ClinicalCard.basicInformationName == "Basic_Information")
+        #expect(ClinicalCard(rawValue: ClinicalCard.basicInformationName) == nil)
+    }
+
+    @Test func everyCardBelongsToItsSBARGroup() {
+        #expect(ClinicalCard.allCases.map(\.group) == [
+            .situation, .background, .assessment, .assessment, .assessment,
+            .assessment, .assessment, .recommendation, .recommendation
         ])
-        let orbitNames = Set(OrbitCard.allCases.map(\.rawValue))
-        #expect(SectionID.allCases.allSatisfy { orbitNames.contains($0.poiName) })
     }
 
     @Test func sbarGroupsCoverEveryClinicalCardOnce() {
@@ -23,12 +27,12 @@ struct CardIdentityTests {
         #expect(SBARGroup.assessment.poiNames == ["Vitals", "Infusions", "Lines", "Labs", "Systems"])
         #expect(SBARGroup.recommendation.poiNames == ["Plan", "Escalation"])
         let grouped = SBARGroup.allCases.flatMap(\.poiNames)
-        #expect(grouped.sorted() == OrbitCard.allCases.map(\.rawValue).sorted())
-        #expect(SectionID.allCases.allSatisfy { $0.sbarGroup.poiNames.contains($0.poiName) })
+        #expect(grouped.sorted() == ClinicalCard.allCases.map(\.rawValue).sorted())
+        #expect(ClinicalCard.allCases.allSatisfy { $0.group.poiNames.contains($0.rawValue) })
     }
 
     @Test func onlyEquipmentBackedCardsHighlightSources() {
-        let sources = Dictionary(uniqueKeysWithValues: OrbitCard.allCases.map { ($0, $0.equipmentNames) })
+        let sources = Dictionary(uniqueKeysWithValues: ClinicalCard.allCases.map { ($0, $0.equipmentNames) })
         #expect(sources[.vitals] == ["MachineB"])
         #expect(sources[.infusions] == ["InfusionPump", "MachineF"])
         #expect(sources[.lines] == ["IVDrip"])

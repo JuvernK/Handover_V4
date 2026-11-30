@@ -3,7 +3,7 @@
 import Foundation
 
 /// Five navigation destinations; Introduction is a permanent header.
-/// Spatial `SectionID` and Spatial card names remain independent.
+/// `ClinicalCard` names remain independent.
 enum ISBARSectionID: String, CaseIterable, Identifiable, Codable, Sendable {
     case introduction
     case situation
