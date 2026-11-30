@@ -77,3 +77,25 @@ visual. Note any checks that still need a headset.
 - Check glass spacing and hover in the running app. Roughly 12–16 pt between
   glass surfaces helps keep them distinct. Apply hover to the outermost
   tappable container to avoid overlapping hover regions.
+
+## Daytime bedside layout
+
+All three modes use the same daytime room. The bed is 0.90 m closer to the
+entry than in the original asset placement. The patient, bedside tubing and
+patient-relative card positions move with it. The ventilator occupies one
+side near the head, and the IV stand and infusion devices share the other.
+The vitals monitor sits clear of the infusion equipment. The ceiling fitting,
+headwall fitting and window supply the three daytime lights. A neutral environment light models diffuse indoor bounce.
+
+The [floor plan](mockups/icu-aushfg/clearances.png) measures the projected
+bed envelope to the wall or entry plane. Fixed fittings above floor level
+can reduce clearance, particularly at the headwall. Equipment gaps use
+axis-aligned envelopes and are conservative. The layout uses
+[AusHFG HPU 360, section 3.6.5](https://healthfacilityguidelines.com.au/sites/default/files/HPU_B.0360_8_November%202025.pdf)
+as its fixed-obstruction reference. Moving the bed improves access behind
+the head while reducing the open area at the foot.
+
+The [bedside comparison](mockups/icu-aushfg/bedside.jpg) uses the same
+camera and exposure for both USD renders. Renderer lighting approximates
+the app's fixture and window lights. The [simulator comparison](mockups/icu-aushfg/simulator.jpg)
+shows the actual application with its full daytime lighting and handover UI.

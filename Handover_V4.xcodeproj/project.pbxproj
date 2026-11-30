@@ -19,7 +19,6 @@
 		D6950CDF2FA22A1400A576CA /* Exceptions for "Handover_V4" folder in "Handover_V4" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Handover_V4.entitlements,
 				Info.plist,
 			);
 			target = D6950CC62FA22A1200A576CA /* Handover_V4 */;

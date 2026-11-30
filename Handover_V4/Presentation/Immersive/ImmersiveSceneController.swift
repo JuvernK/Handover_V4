@@ -20,6 +20,7 @@ final class ImmersiveSceneController {
 
     /// Discover existing POIs after loading, avoiding dependence on component-add event timing.
     func prepare(_ root: Entity) -> Entity {
+        ICURoomLighting.install(in: root)
         var pending = [root]
         var points = [Entity]()
         while let entity = pending.popLast() {
