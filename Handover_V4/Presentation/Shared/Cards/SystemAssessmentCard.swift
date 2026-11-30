@@ -55,7 +55,7 @@ struct SystemsAssessmentCard: View {
             if !isHandoverSidebar { Divider().padding(.horizontal, 12) }
 
             if patient.systems.isEmpty {
-                EmptyState()
+                EmptyCardState(systemImage: "stethoscope", message: "No systems assessment recorded")
                     .padding(16)
             } else if isHandoverSidebar {
                 VStack(alignment: .leading, spacing: 6) {
@@ -155,21 +155,6 @@ private struct SystemRow: View {
         .padding(.top, 2)
     }
 
-}
-
-// MARK: - Empty state
-
-private struct EmptyState: View {
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "stethoscope")
-                .foregroundStyle(DashboardTheme.secondary)
-            Text("No systems assessment recorded")
-                .font(.system(size: 13))
-                .foregroundStyle(DashboardTheme.secondary)
-            Spacer()
-        }
-    }
 }
 
 // MARK: - BodySystem icon mapping

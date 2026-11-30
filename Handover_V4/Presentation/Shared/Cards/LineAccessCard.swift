@@ -13,36 +13,16 @@ import SwiftUI
 
 struct LinesAccessCard: View {
     let patient: Patient
-    @Environment(\.isDashboardSurface) private var isDashboardSurface
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Lines & Access", systemImage: "cable.connector", badge: .assessment)
-
-            Divider().padding(.horizontal, 12)
-
-            if patient.lines.isEmpty {
-                EmptyState(message: "No lines or access in situ")
-                    .padding(16)
-            } else if isDashboardSurface {
-                DashboardTileGrid(items: patient.lines) { item in
-                    LineTile(item: item)
-                }
-                .padding(16)
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(patient.lines.enumerated()), id: \.element.id) { index, line in
-                        LineRow(line: line)
-
-                        if index < patient.lines.count - 1 {
-                            Divider().padding(.horizontal, 16)
-                        }
-                    }
-                }
-                .padding(.vertical, 8)
-            }
+        ListCardScaffold(title: "Lines & Access", systemImage: "cable.connector", badge: .assessment,
+                         items: patient.lines,
+                         empty: EmptyCardState(systemImage: "checkmark.circle", message: "No lines or access in situ",
+                                               spacing: nil)) { item in
+            LineTile(item: item)
+        } row: { line in
+            LineRow(line: line)
         }
-        .dashboardCardSurface(cornerRadius: 16)
     }
 }
 
@@ -86,23 +66,6 @@ private struct LineRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-    }
-}
-
-// MARK: - Empty state
-
-private struct EmptyState: View {
-    let message: String
-
-    var body: some View {
-        HStack {
-            Image(systemName: "checkmark.circle")
-                .foregroundStyle(DashboardTheme.secondary)
-            Text(message)
-                .font(.system(size: 13))
-                .foregroundStyle(DashboardTheme.secondary)
-            Spacer()
-        }
     }
 }
 

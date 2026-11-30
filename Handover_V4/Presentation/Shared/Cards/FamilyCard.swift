@@ -17,11 +17,7 @@ struct FamilyCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Family", systemImage: "person.2.fill")
-
-            Divider().padding(.horizontal, 12)
-
+        CardScaffold(title: "Family", systemImage: "person.2.fill") {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Text(family.primaryContact)
@@ -40,7 +36,6 @@ struct FamilyCard: View {
             }
             .padding(16)
         }
-        .dashboardCardSurface(cornerRadius: 16)
     }
 }
 

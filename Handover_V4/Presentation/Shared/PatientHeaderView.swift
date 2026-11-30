@@ -75,13 +75,17 @@ struct PatientHeaderView: View {
     private var statusBadges: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                AcuityBadge(acuity: patient.acuity)
-                TrajectoryBadge(trajectory: patient.trajectory)
+                StatusPill(text: patient.acuity.displayText, systemImage: patient.acuity.iconName,
+                           color: patient.acuity.statusColor)
+                StatusPill(text: patient.trajectory.displayText, systemImage: patient.trajectory.iconName,
+                           color: patient.trajectory.statusColor)
                 CodeStatusBadge(codeStatus: patient.codeStatus)
             }
             VStack(alignment: .leading, spacing: 8) {
-                AcuityBadge(acuity: patient.acuity)
-                TrajectoryBadge(trajectory: patient.trajectory)
+                StatusPill(text: patient.acuity.displayText, systemImage: patient.acuity.iconName,
+                           color: patient.acuity.statusColor)
+                StatusPill(text: patient.trajectory.displayText, systemImage: patient.trajectory.iconName,
+                           color: patient.trajectory.statusColor)
                 CodeStatusBadge(codeStatus: patient.codeStatus)
             }
         }
@@ -119,97 +123,6 @@ private struct AvatarView: View {
                     .foregroundStyle(DashboardTheme.secondary)
             }
             .frame(width: size, height: size)
-        }
-    }
-}
-
-// MARK: - Acuity badge
-
-private struct AcuityBadge: View {
-    let acuity: AcuityLevel
-
-    var body: some View {
-        HStack(spacing: 5) {
-            Image(systemName: acuity.iconName)
-                .font(.system(size: 11, weight: .semibold))
-            Text(acuity.displayText)
-                .font(.system(size: 12, weight: .semibold))
-        }
-        .foregroundStyle(acuity.statusColor)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(acuity.statusColor.opacity(0.16))
-        .overlay(Capsule().strokeBorder(acuity.statusColor.opacity(0.65), lineWidth: 1))
-        .clipShape(Capsule())
-    }
-}
-
-private extension AcuityLevel {
-    var displayText: String {
-        switch self {
-        case .stable: return "Stable acuity"
-        case .critical: return "Critical acuity"
-        }
-    }
-
-    var iconName: String {
-        switch self {
-        case .stable: return "checkmark.shield.fill"
-        case .critical: return "exclamationmark.triangle.fill"
-        }
-    }
-
-    var statusColor: Color {
-        switch self {
-        case .stable: return DashboardTheme.normal
-        case .critical: return DashboardTheme.critical
-        }
-    }
-}
-
-// MARK: - Trajectory badge
-
-private struct TrajectoryBadge: View {
-    let trajectory: Trajectory
-
-    var body: some View {
-        HStack(spacing: 5) {
-            Image(systemName: trajectory.iconName)
-                .font(.system(size: 11, weight: .semibold))
-            Text(trajectory.displayText)
-                .font(.system(size: 12, weight: .semibold))
-        }
-        .foregroundStyle(trajectory.statusColor)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(trajectory.statusColor.opacity(0.16))
-        .overlay(Capsule().strokeBorder(trajectory.statusColor.opacity(0.65), lineWidth: 1))
-        .clipShape(Capsule())
-    }
-}
-
-private extension Trajectory {
-    var displayText: String {
-        switch self {
-        case .improving: return "Improving"
-        case .stable: return "Stable"
-        case .worsening: return "Worsening"
-        }
-    }
-
-    var iconName: String {
-        switch self {
-        case .improving: return "arrow.down.right.circle.fill"
-        case .stable: return "equal.circle.fill"
-        case .worsening: return "arrow.up.right.circle.fill"
-        }
-    }
-
-    var statusColor: Color {
-        switch self {
-        case .improving: return DashboardTheme.normal
-        case .stable: return DashboardTheme.secondary
-        case .worsening: return DashboardTheme.warning
         }
     }
 }

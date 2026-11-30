@@ -13,25 +13,15 @@ struct SituationCard: View {
     let patient: Patient
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Working Diagnosis", systemImage: "waveform.path.ecg.rectangle", badge: .situation)
-
-            Divider().padding(.horizontal, 12)
-
+        CardScaffold(title: "Working Diagnosis", systemImage: "waveform.path.ecg.rectangle", badge: .situation) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(patient.diagnosis)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(DashboardTheme.foreground)
 
                 HStack(spacing: 8) {
-                    StatusPill(
-                        text: patient.acuity == .critical ? "Critical acuity" : "Stable acuity",
-                        color: patient.acuity == .critical ? DashboardTheme.critical : DashboardTheme.normal
-                    )
-                    StatusPill(
-                        text: trajectoryText,
-                        color: trajectoryColor
-                    )
+                    StatusPill(text: patient.acuity.displayText, color: patient.acuity.statusColor)
+                    StatusPill(text: patient.trajectory.displayText, color: patient.trajectory.statusColor)
                 }
 
                 if patient.escalation.mainConcerns.isEmpty {
@@ -47,39 +37,6 @@ struct SituationCard: View {
             }
             .padding(16)
         }
-        .dashboardCardSurface(cornerRadius: 16)
-    }
-
-    private var trajectoryText: String {
-        switch patient.trajectory {
-        case .improving: return "Improving"
-        case .stable: return "Stable"
-        case .worsening: return "Worsening"
-        }
-    }
-
-    private var trajectoryColor: Color {
-        switch patient.trajectory {
-        case .improving: return DashboardTheme.normal
-        case .stable: return DashboardTheme.secondary
-        case .worsening: return DashboardTheme.warning
-        }
-    }
-}
-
-private struct StatusPill: View {
-    let text: String
-    let color: Color
-
-    var body: some View {
-        Text(text)
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(color)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(color.opacity(0.16))
-            .clipShape(Capsule())
-            .overlay(Capsule().strokeBorder(color.opacity(0.65), lineWidth: 1))
     }
 }
 

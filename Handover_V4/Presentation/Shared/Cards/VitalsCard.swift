@@ -27,12 +27,7 @@ struct VitalsCard: View {
     )
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Vitals (Past 12 hrs)", systemImage: "waveform.path.ecg", badge: .assessment)
-
-            Divider()
-                .padding(.horizontal, 12)
-
+        CardScaffold(title: "Vitals (Past 12 hrs)", systemImage: "waveform.path.ecg", badge: .assessment) {
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(patient.vitals) { vital in
                     VitalBox(vital: vital)
@@ -40,7 +35,6 @@ struct VitalsCard: View {
             }
             .padding(16)
         }
-        .dashboardCardSurface(cornerRadius: 16)
         .hoverEffect()
     }
 }

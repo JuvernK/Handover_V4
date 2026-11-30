@@ -35,14 +35,14 @@ struct VitalBox: View {
             HStack(alignment: .lastTextBaseline, spacing: 3) {
                 Text(vital.value)
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    .foregroundStyle(statusColor)
+                    .foregroundStyle(vital.status.color)
                 Text(vital.unit)
                     .font(.caption2)
                     .foregroundStyle(DashboardTheme.secondary)
             }
 
             // Sparkline
-            Sparkline(data: vital.history, lineColor: statusColor)
+            Sparkline(data: vital.history, lineColor: vital.status.color)
                 .frame(height: 36)
                 .padding(.vertical, 2)
 
@@ -65,33 +65,13 @@ struct VitalBox: View {
 
     // MARK: - Trend arrow
 
-    @ViewBuilder
     private var trendArrow: some View {
-        switch vital.trend {
-        case .upward:
-            Image(systemName: "arrow.up")
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(DashboardTheme.secondary)
-        case .down:
-            Image(systemName: "arrow.down")
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(DashboardTheme.secondary)
-        case .stable:
-            Image(systemName: "arrow.right")
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(DashboardTheme.tertiary)
-        }
+        Image(systemName: vital.trend.symbolName)
+            .font(.system(size: 11, weight: .bold))
+            .foregroundStyle(vital.trend.neutralTint)
     }
 
     // MARK: - Status-driven colours
-
-    private var statusColor: Color {
-        switch vital.status {
-        case .normal:   return DashboardTheme.normal
-        case .warning:  return DashboardTheme.warning
-        case .critical: return DashboardTheme.critical
-        }
-    }
 
     private var statusBackground: Color {
         switch vital.status {
