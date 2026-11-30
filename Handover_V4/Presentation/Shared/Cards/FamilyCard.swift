@@ -21,7 +21,7 @@ struct FamilyCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Text(family.displayedContact)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 13, weight: family.primaryContact.isNotBlank ? .semibold : .regular))
                         .foregroundStyle(family.primaryContact.isNotBlank
                                          ? DashboardTheme.foreground : DashboardTheme.secondary)
 

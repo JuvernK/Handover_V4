@@ -34,7 +34,7 @@ private struct LineTile: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(item.displayedType)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(DashboardTheme.foreground)
+                .foregroundStyle(item.type.isNotBlank ? DashboardTheme.foreground : DashboardTheme.secondary)
             Text(item.location)
                 .font(.system(size: 13))
                 .foregroundStyle(DashboardTheme.secondary)
@@ -55,7 +55,7 @@ private struct LineRow: View {
 
             Text(line.displayedType)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(DashboardTheme.foreground)
+                .foregroundStyle(line.type.isNotBlank ? DashboardTheme.foreground : DashboardTheme.secondary)
 
             Spacer(minLength: 12)
 

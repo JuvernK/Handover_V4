@@ -2,25 +2,22 @@
 import Testing
 
 struct BlankPlaceholderTests {
-    @Test func blankFamilyContactUsesPlaceholder() throws {
-        let patient = try #require(PatientDataLoader.load().first { $0.bedNumber == "BED-05" })
-
-        #expect(patient.family.displayedContact == "No contact recorded")
+    private func lab(_ id: String, value: String, status: VitalStatus) -> LabResult {
+        LabResult(id: id, name: id, value: value, unit: "mmol/L", status: status, trend: nil)
     }
 
-    @Test func familyContactIsShownWhenPresent() throws {
-        let patient = try #require(PatientDataLoader.load().first { $0.bedNumber == "BED-01" })
+    @Test func blankFamilyContactUsesPlaceholder() {
+        let blank = FamilyInfo(primaryContact: " \n", presentAtBedside: false, notes: "")
+        let named = FamilyInfo(primaryContact: "Wife", presentAtBedside: true, notes: "")
 
-        #expect(patient.family.displayedContact == patient.family.primaryContact)
+        #expect(blank.displayedContact == "No contact recorded")
+        #expect(named.displayedContact == "Wife")
     }
 
-    @Test func blankLabValueHasNoValue() throws {
-        let patient = try #require(PatientDataLoader.load().first { $0.bedNumber == "BED-05" })
-        let creatinine = try #require(patient.labs.first { $0.name == "Creatinine" })
-
-        #expect(!creatinine.hasValue)
-        let others = patient.labs.filter { $0.name != "Creatinine" }
-        #expect(others.allSatisfy { $0.hasValue })
+    @Test func whitespaceLabValueHasNoValue() {
+        #expect(!lab("a", value: "", status: .normal).hasValue)
+        #expect(!lab("b", value: "  ", status: .warning).hasValue)
+        #expect(lab("c", value: "4.1", status: .normal).hasValue)
     }
 
     @Test func blankLineTypeUsesPlaceholder() {
@@ -28,12 +25,15 @@ struct BlankPlaceholderTests {
         #expect(LineAccess(id: "b", type: "Arterial line", location: "").displayedType == "Arterial line")
     }
 
-    @Test func abnormalLabsSkipNormalResults() throws {
-        let patient = try #require(PatientDataLoader.load().first { $0.bedNumber == "BED-01" })
+    @Test func bed05MissingCreatinineIsNotReportedAsNormal() throws {
+        let patient = try #require(PatientDataLoader.load().first { $0.bedNumber == "BED-05" })
 
-        #expect(patient.labs.count == 5)
-        #expect(patient.abnormalLabs.count == 4)
-        let statuses = patient.abnormalLabs.map(\.status)
-        #expect(!statuses.contains(.normal))
+        #expect(patient.abnormalLabs.map(\.name) == ["Creatinine"])
+    }
+
+    @Test func flaggedAndMissingLabsNeedAttention() {
+        #expect(!lab("normal", value: "4.1", status: .normal).needsAttention)
+        #expect(lab("warning", value: "5.9", status: .warning).needsAttention)
+        #expect(lab("missing", value: "", status: .normal).needsAttention)
     }
 }

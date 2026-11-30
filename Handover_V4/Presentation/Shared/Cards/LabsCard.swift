@@ -55,7 +55,7 @@ private struct LabTile: View {
                 HStack(alignment: .lastTextBaseline, spacing: 6) { value; unit }
                 VStack(alignment: .leading, spacing: 4) { value; unit }
             }
-            Text(lab.status.rawValue.uppercased())
+            Text(lab.hasValue ? lab.status.rawValue.uppercased() : "NO RESULT")
                 .font(.system(size: 11, weight: .medium, design: .monospaced))
                 .tracking(1)
                 .foregroundStyle(DashboardTheme.secondary)
@@ -95,7 +95,7 @@ private struct LabRow: View {
         HStack(alignment: .center, spacing: 12) {
             // Status indicator dot
             Circle()
-                .fill(lab.status.color)
+                .fill(lab.hasValue ? lab.status.color : DashboardTheme.secondary)
                 .frame(width: 8, height: 8)
 
             // Lab name
@@ -162,11 +162,12 @@ private struct LabRow: View {
 }
 
 extension Patient {
-    /// Only labs with status .warning or .critical.
-    var abnormalLabs: [LabResult] { labs.filter { $0.status != .normal } }
+    var abnormalLabs: [LabResult] { labs.filter(\.needsAttention) }
 }
 
 extension LabResult {
     static let missingValueText = "Not recorded"
     var hasValue: Bool { value.isNotBlank }
+    /// A missing result is never reported as within normal limits.
+    var needsAttention: Bool { status != .normal || !hasValue }
 }
