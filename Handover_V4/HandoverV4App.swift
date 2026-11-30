@@ -48,7 +48,7 @@ struct HandoverV4App: App {
         .defaultSize(width: 480, height: 320)
 
         Window("Dashboard", id: "dashboard") {
-            DashboardView(viewModel: appModel.handoverViewModel)
+            DashboardView()
                 .environment(appModel)
                 .environment(\.colorScheme, colorScheme)
                 // The dashboard is the content being presented, so SharePlay shares this window.
@@ -68,7 +68,6 @@ struct HandoverV4App: App {
         ImmersiveSpace(id: appModel.immersiveSpaceID) {
             ImmersiveView()
                 .environment(appModel)
-                .environment(appModel.handoverViewModel)
                 .environment(\.colorScheme, colorScheme)
                 .onAppear {
                     appModel.immersiveSpaceState = .open

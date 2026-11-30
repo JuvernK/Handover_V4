@@ -3,8 +3,8 @@ import Testing
 
 struct AppModelTests {
     @Test func selectsTheRequestedBedOrFallsBackToTheFirst() {
-        #expect(AppModel(initialBedNumber: "BED-03").handoverViewModel.patient?.bedNumber == "BED-03")
-        #expect(AppModel(initialBedNumber: "BED-99").handoverViewModel.patient?.bedNumber == "BED-01")
+        #expect(AppModel(initialBedNumber: "BED-03").patient?.bedNumber == "BED-03")
+        #expect(AppModel(initialBedNumber: "BED-99").patient?.bedNumber == "BED-01")
     }
 
     @Test func basicInformationIsAlwaysOpen() {
