@@ -27,7 +27,7 @@ Handover V4 is a visionOS research prototype for ICU handover.
 
 ## Validation
 
-For Swift changes, run strict SwiftLint and build the visionOS app:
+Before committing, pushing, opening a PR or reporting work complete, run strict SwiftLint and the visionOS build on the final changes. Both must pass; fix failures and rerun the checks after further Swift or build-configuration edits. If either check cannot run, report the blocker and leave the work unverified.
 
 ```sh
 swiftlint lint --strict --no-cache
