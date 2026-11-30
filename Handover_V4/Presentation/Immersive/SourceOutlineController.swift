@@ -1,16 +1,12 @@
-// Flow: ImmersiveSceneController -> SourceOutlineController -> equipment silhouette shells.
 import RealityKit
 import UIKit
 import OSLog
 
-/// Caches front-culled shells without changing equipment materials or interaction components.
-/// Standard depth testing lets nearer equipment and cards occlude the outlines naturally.
 @MainActor
 final class SourceOutlineController {
     private var shells: [String: [Entity]] = [:]
     private var visibleSources = Set<String>()
 
-    /// Resolve every matching apparatus, including meshes nested below its named transform.
     func prepare(in root: Entity) {
         clear()
         let names = Set(ClinicalCard.allCases.flatMap(\.equipmentNames))
@@ -32,7 +28,6 @@ final class SourceOutlineController {
         }
     }
 
-    /// Apply only changes in source eligibility, avoiding material work on every scene frame.
     func show(_ equipmentNames: Set<String>) {
         guard equipmentNames != visibleSources else { return }
         visibleSources = equipmentNames
@@ -54,8 +49,6 @@ final class SourceOutlineController {
         let worldScale = entity.scale(relativeTo: nil)
         guard extents.x > 0, extents.y > 0, extents.z > 0 else { return nil }
 
-        // Expand around the mesh's own center, accounting for the imported ICU's 0.01 scale.
-        // The front faces are culled; the unchanged equipment hides the shell's interior.
         let thickness: Float = 0.006
         let padding = SIMD3<Float>(repeating: thickness * 2) / simd_abs(worldScale)
         let scale = SIMD3<Float>(repeating: 1) + padding / extents

@@ -1,14 +1,9 @@
-// Flow: PatientDashboardView -> AppModel -> DashboardBoardState -> shared section order; FlowBoardLayout ->
-// DashboardBoardGeometry -> measured frames.
 import Foundation
 import CoreGraphics
 
-/// Dashboard section order, shared through SharePlay; measured geometry stays local.
 struct DashboardBoardState: Codable, Equatable, Sendable {
     private(set) var order = ISBARSectionID.detailSections
 
-    /// Moves a section to the destination's original index, shifting intervening sections.
-    /// Self-drops and non-dashboard identities leave the order unchanged.
     @discardableResult
     mutating func moveSection(_ source: ISBARSectionID, toPositionOf destination: ISBARSectionID) -> Bool {
         guard source != destination, let fromIndex = order.firstIndex(of: source),
@@ -19,8 +14,6 @@ struct DashboardBoardState: Codable, Equatable, Sendable {
     }
 }
 
-/// Deterministic geometry shared by native layout and standalone regression checks.
-/// Width decisions use actual wrapped content height, never a section-name special case.
 enum DashboardBoardGeometry {
     struct Item {
         let section: ISBARSectionID
@@ -29,12 +22,10 @@ enum DashboardBoardGeometry {
         let isExpanded: Bool
 
         func span(columns: Int) -> Int {
-            // Widen only long expanded cards that materially benefit from the extra width.
             columns > 1 && isExpanded && narrowHeight > 560 && wideHeight < narrowHeight * 0.85 ? 2 : 1
         }
     }
 
-    /// Adapts main's DashboardFlexLayout width resolution for the board's fixed column count.
     /// SwiftUI can probe with infinity or an unspecified width; neither is a placement coordinate.
     static func resolvedWidth(_ proposedWidth: CGFloat?, columns: Int, gap: CGFloat) -> CGFloat {
         let count = max(1, columns)
@@ -63,7 +54,6 @@ enum DashboardBoardGeometry {
             let candidates = starts.map { column -> CGRect in
                 var frame = CGRect(origin: CGPoint(x: CGFloat(column) * (columnWidth + gap),
                                                    y: 0), size: size)
-                // Each collision advances below at least one reserved card, so this terminates.
                 while let obstacle = result.values.filter({
                     frame.minX < $0.maxX + gap && frame.maxX + gap > $0.minX &&
                     frame.minY < $0.maxY + gap && frame.maxY + gap > $0.minY

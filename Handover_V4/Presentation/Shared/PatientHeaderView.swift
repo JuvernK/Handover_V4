@@ -1,18 +1,3 @@
-// Flow: Patient records -> PatientHeaderView -> DashboardTheme + SwiftUI presentation.
-//
-//  PatientHeaderView.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 29/4/2026.
-//
-//
-//  Pinned header shown at the top of the dashboard. Not draggable.
-//
-//
-//  Avatar prefers an asset image (Patient.avatarImageName) when available,
-//  otherwise falls back to initials in a coloured circle.
-//
-
 import SwiftUI
 
 struct PatientHeaderView: View {
@@ -49,7 +34,6 @@ struct PatientHeaderView: View {
         .padding(24)
     }
 
-    /// Safety information moves beside identity only when both can fit without clipping.
     private var identity: some View {
         HStack(alignment: .top, spacing: 16) {
             AvatarView(patient: patient)
@@ -91,14 +75,11 @@ struct PatientHeaderView: View {
         }
     }
 
-    /// "62M  ·  BED-01  ·  MRN-202400341"
     private var demographicsLine: String {
         let genderLetter = patient.gender == .male ? "M" : "F"
         return "\(patient.age)\(genderLetter)  ·  \(patient.bedNumber)  ·  \(patient.mrn)"
     }
 }
-
-// MARK: - Avatar
 
 private struct AvatarView: View {
     let patient: Patient
@@ -114,7 +95,6 @@ private struct AvatarView: View {
                 .frame(width: size, height: size)
                 .clipShape(Circle())
         } else {
-            // Fallback: initials in a coloured circle
             ZStack {
                 Circle()
                     .fill(DashboardTheme.glassRaised)
@@ -126,8 +106,6 @@ private struct AvatarView: View {
         }
     }
 }
-
-// MARK: - Allergies
 
 private struct AllergiesRow: View {
     let allergies: [Allergy]
@@ -177,8 +155,6 @@ private struct AllergyPill: View {
         .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
-
-// MARK: - Code status badge
 
 private struct CodeStatusBadge: View {
     let codeStatus: CodeStatus

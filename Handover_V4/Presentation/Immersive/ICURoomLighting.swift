@@ -4,7 +4,6 @@ import UIKit
 @MainActor
 enum ICURoomLighting {
     static func install(in room: Entity) {
-        // Diffuse daylight reflected by the ceiling and walls in full immersion.
         let bounce = UIGraphicsImageRenderer(size: CGSize(width: 128, height: 64)).image { context in
             let colors = [UIColor(white: 0.90, alpha: 1).cgColor,
                           UIColor(white: 0.72, alpha: 1).cgColor,
@@ -22,8 +21,6 @@ enum ICURoomLighting {
             room.components.set(ImageBasedLightReceiverComponent(imageBasedLight: source))
         }
 
-        // The fittings' meshes carry their offsets in local centimeters. Mount the
-        // lights on the meter-scale room so their attenuation radii stay in meters.
         func light(fixture: String, from: SIMD3<Float>, toward: SIMD3<Float>,
                    color: UIColor, lumens: Float, castsShadow: Bool = false) {
             guard let fitting = room.findEntity(named: fixture) else { return }

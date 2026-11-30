@@ -1,19 +1,3 @@
-// Flow: Patient records -> PlanCard -> DashboardTheme + SwiftUI presentation.
-//
-//  PlanCard.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 30/4/2026.
-//
-//  Dashboard card listing the treatment plan / tasks for the upcoming shift.
-//
-//  Items are shown in JSON order (which reflects clinical priority as authored
-//  by the outgoing nurse — not sorted automatically).
-//
-//  Urgent tasks get a flame icon prefix; routine tasks no icon.
-//  Due times appear on the right when present.
-//
-
 import SwiftUI
 
 struct PlanCard: View {
@@ -30,8 +14,6 @@ struct PlanCard: View {
         }
     }
 }
-
-// MARK: - Single plan item row
 
 private struct PlanRow: View {
     let item: PlanItem
@@ -63,12 +45,10 @@ private struct PlanRow: View {
 
     private var row: some View {
         HStack(alignment: .top, spacing: 10) {
-            // Priority indicator (flame for urgent; subtle dot for routine)
             priorityIndicator
                 .padding(.top, 2)
                 .frame(width: 14)
 
-            // Task text
             Text(item.task)
                 .font(.system(size: 14))
                 .foregroundStyle(DashboardTheme.foreground)
@@ -76,7 +56,6 @@ private struct PlanRow: View {
 
             Spacer(minLength: 8)
 
-            // Due time (if present)
             if let dueTime = item.dueTime {
                 Text(formatTime(dueTime))
                     .font(.system(size: 12, weight: .medium, design: .rounded))
@@ -113,8 +92,6 @@ private struct PlanRow: View {
         return formatter.string(from: date)
     }
 }
-
-// MARK: - Previews
 
 #Preview("Plan, BED-01") {
     PlanCard(patient: .preview("BED-01"))

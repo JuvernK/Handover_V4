@@ -1,16 +1,3 @@
-// Flow: Patient records -> RelatedBackgroundCard -> DashboardTheme + SwiftUI presentation.
-//
-//  RelatedBackgroundCard.swift
-//  Handover_V4
-//
-//  Dashboard card showing clinically relevant background information.
-//
-//  This combines:
-//    - Presenting complaint
-//    - Past medical history
-//    - Social history
-//
-
 import SwiftUI
 
 struct RelatedBackgroundCard: View {
@@ -72,8 +59,6 @@ struct RelatedBackgroundCard: View {
     }
 }
 
-// MARK: - Display rules
-
 extension RelatedBackground {
     var displayed: RelatedBackground {
         RelatedBackground(
@@ -92,8 +77,6 @@ extension RelatedBackground {
             shown.relevantContext.isEmpty
     }
 }
-
-// MARK: - Background section
 
 private struct BackgroundSection<Content: View>: View {
     let title: String
@@ -137,8 +120,6 @@ private struct BulletList: View {
         }
     }
 }
-
-// MARK: - Previews
 
 #Preview("Related Background, BED-01") {
     RelatedBackgroundCard(patient: .preview("BED-01"))

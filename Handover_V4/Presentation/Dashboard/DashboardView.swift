@@ -1,14 +1,3 @@
-//
-//  DashboardView.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 29/4/2026.
-//
-//  Hosts the summary-first handover and window-specific controls.
-//  Patient selection remains configured by AppModel.
-//
-
-// Flow: AppModel -> DashboardView -> PatientDashboardView + DashboardControls.
 import SwiftUI
 
 struct DashboardView: View {
@@ -35,8 +24,6 @@ struct DashboardView: View {
     }
 }
 
-// MARK: - Empty state
-
 private struct EmptyDashboardState: View {
     var body: some View {
         VStack(spacing: 12) {
@@ -54,8 +41,6 @@ private struct EmptyDashboardState: View {
         .padding(40)
     }
 }
-
-// MARK: - Previews
 
 #Preview("Dashboard, BED-01") {
     let appModel = AppModel(initialBedNumber: "BED-01")

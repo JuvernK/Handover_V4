@@ -10,6 +10,15 @@ enum SBARGroup: String, CaseIterable, Identifiable {
 
     var letter: String { rawValue.uppercased() }
 
+    var title: String {
+        switch self {
+        case .situation: return "Situation"
+        case .background: return "Background"
+        case .assessment: return "Assessment"
+        case .recommendation: return "Recommendation"
+        }
+    }
+
     var color: Color {
         switch self {
         case .situation: return DashboardTheme.accent

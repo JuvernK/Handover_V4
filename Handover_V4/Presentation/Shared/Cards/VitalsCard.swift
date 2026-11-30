@@ -1,26 +1,8 @@
-// Flow: Patient records -> VitalsCard -> DashboardTheme + SwiftUI presentation.
-//
-//  VitalsCard.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 30/4/2026.
-//
-
-//
-//  Dashboard card showing all vital signs for a patient in a 3-column grid.
-//
-//  This is the visual template every other card will follow:
-//    1. CardHeader (grip icon + title)
-//    2. Card body with content
-//    3. Surrounding card chrome (background, corner radius, border)
-//
-
 import SwiftUI
 
 struct VitalsCard: View {
     let patient: Patient
 
-    // 2-column grid — fixed for visual consistency across the dashboard
     private let columns = Array(
         repeating: GridItem(.flexible(), spacing: 12, alignment: .top),
         count: 2
@@ -38,8 +20,6 @@ struct VitalsCard: View {
         .hoverEffect()
     }
 }
-
-// MARK: - Previews
 
 #Preview("Vitals, BED-01 (stable)") {
     VitalsCard(patient: .preview("BED-01"))

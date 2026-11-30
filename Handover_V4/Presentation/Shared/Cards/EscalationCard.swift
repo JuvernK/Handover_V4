@@ -1,20 +1,3 @@
-// Flow: Patient records -> EscalationCard -> DashboardTheme + SwiftUI presentation.
-//
-//  EscalationCard.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 30/4/2026.
-//
-//  Dashboard card showing the patient's main concerns and clinical thresholds
-//  that trigger an escalation call.
-//
-//  This is the most safety-critical card on the dashboard. It uses warning
-//  and phone iconography to keep escalation triggers visually distinct, and
-//  structures content as:
-//    - Main concerns (what to watch for)
-//    - "Call X if..." (specific trigger thresholds)
-//
-
 import SwiftUI
 
 struct EscalationCard: View {
@@ -79,8 +62,6 @@ private struct MarkedList: View {
         }
     }
 }
-
-// MARK: - Previews
 
 #Preview("Escalation, BED-01 (stable)") {
     EscalationCard(patient: .preview("BED-01"))

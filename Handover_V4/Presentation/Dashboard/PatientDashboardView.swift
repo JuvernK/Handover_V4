@@ -1,8 +1,5 @@
-// Flow: DashboardView -> PatientDashboardView -> AppModel (shared disclosure + order) -> ISBAR navigation + patient
-// summaries + systems assessment.
 import SwiftUI
 
-/// Owns a masonry SBAR board, with a pinned introduction and separate systems reader.
 struct PatientDashboardView: View {
     @Environment(AppModel.self) private var appModel
     let patient: Patient
@@ -12,7 +9,6 @@ struct PatientDashboardView: View {
 
     private let systemsOverlap: CGFloat = 26
 
-    /// Disclosure, focus and order live in AppModel so SharePlay peers see the same board.
     private var presentation: DashboardPresentationState {
         get { appModel.dashboard }
         nonmutating set { appModel.dashboard = newValue }
@@ -25,11 +21,6 @@ struct PatientDashboardView: View {
     var body: some View {
         GeometryReader { geometry in
             ScrollViewReader { proxy in
-                // The rail + shared header/board panel + floating systems panel composition holds
-                // down to whatever width still leaves the board a readable single column; the systems
-                // panel's fixed 400pt width can't shrink further, so only below that floor — or when
-                // the window is too short for a pinned header — does the layout switch to the plainer
-                // single-scroll fallback with an inline systems card and a horizontal rail.
                 let boardWidth = geometry.size.width - 84 - 8 - 400 - 28
                 let isWide = geometry.size.height >= 650 && boardWidth >= 280
                 Group {
@@ -59,7 +50,6 @@ struct PatientDashboardView: View {
                         }
                         .padding(14)
                     } else {
-                        // One scroll region keeps short windows fully reachable.
                         ScrollView {
                             VStack(spacing: 16) {
                                 PatientHeaderView(patient: patient)
@@ -83,11 +73,9 @@ struct PatientDashboardView: View {
                 }
                 .task(id: navigationRequest) {
                     guard let destination = navigationRequest else { return }
-                    // Wait for expanded content to enter layout before finding its anchor.
                     await Task.yield()
                     guard !Task.isCancelled else { return }
                     withAnimation(.snappy(duration: 0.25)) {
-                        // Introduction is already pinned in wide windows; return the reader to the top.
                         proxy.scrollTo(isWide && destination == .introduction ? ISBARSectionID.situation : destination,
                                        anchor: .top)
                     }
@@ -95,8 +83,6 @@ struct PatientDashboardView: View {
                 }
             }
         }
-        // Follow a peer's SBAR navigation; local navigation already requested the same scroll.
-        // Free scrolling stays personal, since window sizes differ between wearers.
         .onChange(of: presentation.focusedSection) { _, section in
             if let section { navigationRequest = section }
         }
@@ -105,8 +91,6 @@ struct PatientDashboardView: View {
         .tint(DashboardTheme.accent)
     }
 
-    /// Overlaps only the reader's reserved edge, keeping text and disclosure targets clear.
-    /// Short assessments hug their content; longer ones scroll within a separate height limit.
     private func systemsPanel(availableHeight: CGFloat) -> some View {
         let maximumHeight = min(720, availableHeight - 120)
         return ScrollView {
@@ -123,7 +107,6 @@ struct PatientDashboardView: View {
                height: systemsContentHeight > 0 ? min(systemsContentHeight, maximumHeight) : maximumHeight)
         .dashboardPanel(cornerRadius: 28)
         .padding(.top, 46)
-        // Native glass needs physical separation where the two pane surfaces overlap.
         .offset(z: 12)
         .zIndex(1)
     }
@@ -174,9 +157,6 @@ struct PatientDashboardView: View {
     }
 }
 
-// MARK: - Navigation shortcuts
-
-/// Persistent shortcuts preserve the original ISBAR navigation alongside the systems panel.
 private struct ISBARNavColumn: View {
     @Binding var presentation: DashboardPresentationState
     var isHorizontal = false
@@ -196,19 +176,11 @@ private struct ISBARNavColumn: View {
                 } label: {
                     Text(section.letter)
                         .font(.system(size: 24, weight: .semibold))
-                        .foregroundStyle(isHighlighted(section) ? DashboardTheme.accent : DashboardTheme.secondary)
-                        .frame(width: 60, height: 60)
-                        .background(isHighlighted(section) ? DashboardTheme.accentSoft : DashboardTheme.glassRaised,
-                                    in: .rect(cornerRadius: 18))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 18)
-                                .strokeBorder(DashboardTheme.stroke, lineWidth: 1)
-                        }
                 }
-                .buttonStyle(.plain)
-                .contentShape(.interaction, RoundedRectangle(cornerRadius: 18))
-                .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 18))
-                .hoverEffect(.highlight)
+                .buttonStyle(RailButtonStyle(
+                    foreground: isHighlighted(section) ? DashboardTheme.accent : DashboardTheme.secondary,
+                    fill: isHighlighted(section) ? DashboardTheme.accentSoft : DashboardTheme.glassRaised
+                ))
                 .accessibilityLabel(section.title)
                 .accessibilityValue(presentation.focusedSection == section ? "Selected" : "")
             }
@@ -218,18 +190,8 @@ private struct ISBARNavColumn: View {
             } label: {
                 Text("ALL")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(DashboardTheme.secondary)
-                    .frame(width: 60, height: 60)
-                    .background(DashboardTheme.glassRaised, in: .rect(cornerRadius: 18))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 18)
-                            .strokeBorder(DashboardTheme.stroke, lineWidth: 1)
-                    }
             }
-            .buttonStyle(.plain)
-            .contentShape(.interaction, RoundedRectangle(cornerRadius: 18))
-            .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 18))
-            .hoverEffect(.highlight)
+            .buttonStyle(RailButtonStyle())
             .accessibilityLabel(presentation.allExpanded ? "Collapse all sections" : "Expand all sections")
         }
         .padding(12)
@@ -240,8 +202,6 @@ private struct ISBARNavColumn: View {
         presentation.isExpanded(section) || presentation.focusedSection == section
     }
 }
-
-// MARK: - Section presentation
 
 private extension ISBARSectionID {
     var letter: String {
@@ -258,7 +218,6 @@ private extension ISBARSectionID {
         }
     }
 
-    /// A missing or blank authored summary is explicit, never inferred from partial records.
     func summary(for patient: Patient) -> String {
         let summary: String?
         switch self {
@@ -273,7 +232,6 @@ private extension ISBARSectionID {
         return summary
     }
 
-    /// Systems occupy the side column; current vitals support the Assessment summary.
     @ViewBuilder
     func content(for patient: Patient) -> some View {
         switch self {
@@ -300,9 +258,6 @@ private extension ISBARSectionID {
     }
 }
 
-/// Familiar disclosure header with an always-visible patient-specific main point.
-/// The summary wraps in full so collapsing details never hides the clinical headline.
-/// Reuses main’s typed card-drop structure; the parent owns the section-order transition.
 private struct ISBARSectionView: View {
     let section: ISBARSectionID
     let patient: Patient
@@ -314,7 +269,6 @@ private struct ISBARSectionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Separate drag and disclosure targets prevent a grab from toggling details.
             HStack(alignment: .top, spacing: 0) {
                 Button {
                     withAnimation(.snappy(duration: 0.25)) { isExpanded.toggle() }
@@ -381,7 +335,6 @@ private struct ISBARSectionView: View {
         } isTargeted: { isTargeted = $0 }
     }
 
-    /// A dedicated spatial target keeps movement separate from summary disclosure.
     private var dragHandle: some View {
         Image(systemName: "line.3.horizontal")
             .font(.system(size: 18, weight: .medium))
