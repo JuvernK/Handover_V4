@@ -66,7 +66,7 @@ struct OrbitRingDrag {
             startPosition = position
             return nil
         }
-        let count = Double(OrbitCard.allCases.count)
+        let count = Double(ClinicalCard.allCases.count)
         var delta = pathPosition - previousPosition
         delta -= (delta / count).rounded() * count
         movement += delta

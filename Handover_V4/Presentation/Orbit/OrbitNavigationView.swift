@@ -17,16 +17,16 @@ struct OrbitNavigationView: View {
                     Label("Next", systemImage: "chevron.right")
                 }
             }
-            Text("\(state.frontIndex + 1) of \(OrbitCard.allCases.count) · \(state.frontCard.title)")
+            Text("\(state.frontIndex + 1) of \(ClinicalCard.allCases.count) · \(state.frontCard.title)")
                 .font(.subheadline)
             Slider(value: Binding(
                 get: {
-                    let count = Double(OrbitCard.allCases.count)
+                    let count = Double(ClinicalCard.allCases.count)
                     let position = appModel.orbit.state.position.truncatingRemainder(dividingBy: count)
                     return min(count - 1, position < 0 ? position + count : position)
                 },
                 set: { appModel.orbit.scrub(to: $0) }
-            ), in: 0...Double(OrbitCard.allCases.count - 1)) { editing in
+            ), in: 0...Double(ClinicalCard.allCases.count - 1)) { editing in
                 if !editing { appModel.orbit.snap() }
             }
             .accessibilityLabel("Orbit position")

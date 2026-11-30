@@ -30,7 +30,7 @@ struct AppModelTests {
         let model = AppModel()
         model.presentationMode = .spatial
         model.toggleAllSpatialCards()
-        #expect(OrbitCard.allCases.allSatisfy { !model.isCardExpanded($0.rawValue) })
+        #expect(ClinicalCard.allCases.allSatisfy { !model.isCardExpanded($0.rawValue) })
         #expect(model.isCardExpanded("Basic_Information"))
     }
 

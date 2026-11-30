@@ -3,7 +3,7 @@ import simd
 import Testing
 
 struct OrbitPresentationStateTests {
-    private func settled(on card: OrbitCard) -> OrbitPresentationState {
+    private func settled(on card: ClinicalCard) -> OrbitPresentationState {
         var state = OrbitPresentationState()
         state.enter()
         state.focus(card)
@@ -37,8 +37,8 @@ struct OrbitPresentationStateTests {
         #expect(state.expandedCard == nil)
     }
 
-    @Test(arguments: OrbitCard.allCases)
-    func equipmentHighlightsOnlyOnceSettledAndExpanded(card: OrbitCard) {
+    @Test(arguments: ClinicalCard.allCases)
+    func equipmentHighlightsOnlyOnceSettledAndExpanded(card: ClinicalCard) {
         var state = OrbitPresentationState()
         state.enter()
         state.focus(card)
@@ -101,7 +101,7 @@ struct OrbitPathTests {
             let angle = Float(index) * 2 * .pi / 8
             return SIMD3<Float>(-sin(angle), 1.2, cos(angle))
         },
-        cardCount: OrbitCard.allCases.count
+        cardCount: ClinicalCard.allCases.count
     )
 
     @Test func pathIsClosedAcrossTheSeam() {

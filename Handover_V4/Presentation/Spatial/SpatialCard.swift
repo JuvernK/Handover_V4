@@ -1,34 +1,11 @@
-// Flow: ImmersiveView -> SpatialCardView -> AppModel disclosure + shared clinical cards.
-//
-//  SpatialCardView.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 5/5/2026.
-//
-
-//  Renders a dashboard card as a RealityKit attachment in the immersive space.
-//
-//  The POI's name (from Reality Composer Pro) is resolved to a SectionID,
-//  and the corresponding dashboard card is rendered at a fixed width suitable
-//  for floating in 3D space.
-//
-//  The full/compact state is owned by AppModel so it can be synchronized with
-//  SharePlay for every participant.
-//
-
 import SwiftUI
 
 struct SpatialCardView: View {
     @Environment(AppModel.self) private var appModel
 
-    /// The POI name as authored in Reality Composer Pro.
     let poiName: String
-
     let patient: Patient
 
-    /// Width the card renders at in 3D space. Attachments don't reflow content the
-    /// way a window would when resized, so a card with a lot of content needs a
-    /// wider fixed width chosen up front rather than growing on demand.
     private let defaultCardWidth: CGFloat = 360
     private let mediumCardWidth: CGFloat = 480
     private let wideCardWidth: CGFloat = 620
@@ -43,25 +20,16 @@ struct SpatialCardView: View {
 
     @ViewBuilder
     private var cardContent: some View {
-        if isBasicInformationPOI {
-            // Permanent patient introduction: always fully visible, no disclosure, no badge.
+        if poiName == ClinicalCard.basicInformationName {
             PatientHeaderView(patient: patient)
                 .dashboardCardSurface(cornerRadius: 16)
                 .frame(width: basicInformationCardWidth)
-        } else if isSituationPOI {
-            if isExpanded(cardName: poiName) {
-                SituationCard(patient: patient)
-                    .frame(width: width(forItemCount: patient.escalation.mainConcerns.count))
+        } else if let card = ClinicalCard(rawValue: poiName) {
+            if appModel.isCardExpanded(poiName) {
+                card.view(for: patient)
+                    .frame(width: expandedWidth(for: card))
             } else {
-                CompactSpatialCard(title: "Situation", badge: .situation)
-                    .frame(width: defaultCardWidth)
-            }
-        } else if let sectionID = SectionID(rawValue: normalizedPOIName) {
-            if isExpanded(sectionID) {
-                sectionID.view(for: patient)
-                    .frame(width: expandedWidth(for: sectionID))
-            } else {
-                CompactSpatialCard(title: sectionID.displayName, badge: sectionID.sbarGroup)
+                CompactSpatialCard(title: card.title, badge: card.group)
                     .frame(width: defaultCardWidth)
             }
         } else {
@@ -70,57 +38,9 @@ struct SpatialCardView: View {
         }
     }
 
-    private var normalizedPOIName: String {
-        poiName
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
-            .replacingOccurrences(of: " ", with: "_")
-            .replacingOccurrences(of: "-", with: "_")
-    }
-
-    private var isBasicInformationPOI: Bool {
-        normalizedPOIName == "basic_information"
-    }
-
-    private var isSituationPOI: Bool {
-        normalizedPOIName == "situation"
-    }
-
-    private func isExpanded(cardName: String) -> Bool {
-        appModel.isCardExpanded(cardName)
-    }
-
-    private func isExpanded(_ sectionID: SectionID) -> Bool {
-        appModel.isCardExpanded(poiName)
-    }
-
-    /// Systems keeps its own extra-wide tier since its internal grid needs the
-    /// room to split into columns; every other section scales with how many
-    /// items it actually has to show.
-    private func expandedWidth(for sectionID: SectionID) -> CGFloat {
-        if sectionID == .systems { return systemsCardWidth }
-        return width(forItemCount: itemCount(for: sectionID))
-    }
-
-    private func itemCount(for sectionID: SectionID) -> Int {
-        switch sectionID {
-        case .vitals: return patient.vitals.count
-        case .relatedBackground:
-            return patient.relatedBackground.pastMedicalHistory.count
-                + patient.relatedBackground.socialHistory.count
-                + patient.relatedBackground.relevantContext.count
-        case .infusions: return patient.infusions.count
-        case .lines: return patient.lines.count
-        case .labs: return patient.labs.count
-        case .systems: return patient.systems.count
-        case .plan: return patient.plan.count
-        case .escalation:
-            return patient.escalation.mainConcerns.count + patient.escalation.triggers.count
-        }
-    }
-
-    private func width(forItemCount count: Int) -> CGFloat {
-        switch count {
+    private func expandedWidth(for card: ClinicalCard) -> CGFloat {
+        if card == .systems { return systemsCardWidth }
+        switch card.itemCount(for: patient) {
         case ..<5: return defaultCardWidth
         case 5..<8: return mediumCardWidth
         default: return wideCardWidth
@@ -128,8 +48,40 @@ struct SpatialCardView: View {
     }
 }
 
-/// Collapsed form of any Spatial card except Basic Information: badge and title only,
-/// with the full content hidden until tapped again.
+private extension ClinicalCard {
+    @ViewBuilder
+    func view(for patient: Patient) -> some View {
+        switch self {
+        case .situation: SituationCard(patient: patient)
+        case .background: RelatedBackgroundCard(patient: patient)
+        case .vitals: VitalsCard(patient: patient)
+        case .infusions: InfusionsCard(patient: patient)
+        case .lines: LinesAccessCard(patient: patient)
+        case .labs: LabsCard(patient: patient)
+        case .systems: SystemsAssessmentCard(patient: patient)
+        case .plan: PlanCard(patient: patient)
+        case .escalation: EscalationCard(patient: patient)
+        }
+    }
+
+    func itemCount(for patient: Patient) -> Int {
+        switch self {
+        case .situation: patient.escalation.mainConcerns.count
+        case .background:
+            patient.relatedBackground.pastMedicalHistory.count
+                + patient.relatedBackground.socialHistory.count
+                + patient.relatedBackground.relevantContext.count
+        case .vitals: patient.vitals.count
+        case .infusions: patient.infusions.count
+        case .lines: patient.lines.count
+        case .labs: patient.labs.count
+        case .systems: patient.systems.count
+        case .plan: patient.plan.count
+        case .escalation: patient.escalation.mainConcerns.count + patient.escalation.triggers.count
+        }
+    }
+}
+
 private struct CompactSpatialCard: View {
     let title: String
     let badge: SBARGroup
@@ -159,7 +111,7 @@ private struct CompactSpatialCard: View {
 
 // MARK: - Fallback for unrecognised POIs
 
-/// Shown when the POI name doesn't match any known SectionID.
+/// Shown when the POI name matches no ClinicalCard.
 /// Helps debugging when RCP names drift out of sync with code.
 private struct UnknownPOIView: View {
     let poiName: String
@@ -178,7 +130,7 @@ private struct UnknownPOIView: View {
                 .foregroundStyle(.secondary)
 
             Text("No dashboard section matches this name. Check the POI name in Reality " +
-                "Composer Pro against the SectionID enum.")
+                "Composer Pro against ClinicalCard.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
