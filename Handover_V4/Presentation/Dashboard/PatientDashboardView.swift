@@ -176,19 +176,11 @@ private struct ISBARNavColumn: View {
                 } label: {
                     Text(section.letter)
                         .font(.system(size: 24, weight: .semibold))
-                        .foregroundStyle(isHighlighted(section) ? DashboardTheme.accent : DashboardTheme.secondary)
-                        .frame(width: 60, height: 60)
-                        .background(isHighlighted(section) ? DashboardTheme.accentSoft : DashboardTheme.glassRaised,
-                                    in: .rect(cornerRadius: 18))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 18)
-                                .strokeBorder(DashboardTheme.stroke, lineWidth: 1)
-                        }
                 }
-                .buttonStyle(.plain)
-                .contentShape(.interaction, RoundedRectangle(cornerRadius: 18))
-                .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 18))
-                .hoverEffect(.highlight)
+                .buttonStyle(RailButtonStyle(
+                    foreground: isHighlighted(section) ? DashboardTheme.accent : DashboardTheme.secondary,
+                    fill: isHighlighted(section) ? DashboardTheme.accentSoft : DashboardTheme.glassRaised
+                ))
                 .accessibilityLabel(section.title)
                 .accessibilityValue(presentation.focusedSection == section ? "Selected" : "")
             }
@@ -198,18 +190,8 @@ private struct ISBARNavColumn: View {
             } label: {
                 Text("ALL")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(DashboardTheme.secondary)
-                    .frame(width: 60, height: 60)
-                    .background(DashboardTheme.glassRaised, in: .rect(cornerRadius: 18))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 18)
-                            .strokeBorder(DashboardTheme.stroke, lineWidth: 1)
-                    }
             }
-            .buttonStyle(.plain)
-            .contentShape(.interaction, RoundedRectangle(cornerRadius: 18))
-            .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 18))
-            .hoverEffect(.highlight)
+            .buttonStyle(RailButtonStyle())
             .accessibilityLabel(presentation.allExpanded ? "Collapse all sections" : "Expand all sections")
         }
         .padding(12)

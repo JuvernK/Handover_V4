@@ -137,17 +137,8 @@ private struct SBARRail: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 15, weight: weight))
-                .foregroundStyle(color)
-                .frame(width: 60, height: 60)
-                .background(fill, in: RoundedRectangle(cornerRadius: 18))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 18)
-                        .strokeBorder(DashboardTheme.stroke, lineWidth: 1)
-                }
         }
-        .buttonStyle(.plain)
-        .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 18))
-        .hoverEffect(.highlight)
+        .buttonStyle(RailButtonStyle(foreground: color, fill: fill))
     }
 }
 
