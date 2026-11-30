@@ -48,6 +48,8 @@ final class HandoverFlowUITests: XCTestCase {
             XCTAssertGreaterThanOrEqual(button.frame.width, 60, letter)
             XCTAssertGreaterThanOrEqual(button.frame.height, 60, letter)
         }
+        XCTAssertEqual(app.buttons["S"].label, "Situation cards")
+        XCTAssertEqual(app.buttons["ALL"].label, "All cards")
         exitICU()
     }
 

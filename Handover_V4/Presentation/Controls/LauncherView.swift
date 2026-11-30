@@ -125,10 +125,12 @@ private struct SBARRail: View {
                 railButton(group.letter, weight: .bold, color: group.color, fill: group.color.opacity(0.16)) {
                     appModel.toggleSBARGroup(group)
                 }
+                .accessibilityLabel("\(group.title) cards")
             }
             railButton("ALL", weight: .semibold, color: DashboardTheme.secondary, fill: DashboardTheme.glassRaised) {
                 appModel.toggleAllSpatialCards()
             }
+            .accessibilityLabel("All cards")
         }
     }
 
@@ -139,6 +141,7 @@ private struct SBARRail: View {
                 .font(.system(size: 15, weight: weight))
         }
         .buttonStyle(RailButtonStyle(foreground: color, fill: fill))
+        .accessibilityIdentifier(title)
     }
 }
 
