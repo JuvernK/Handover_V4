@@ -1,27 +1,7 @@
-// Flow: Patient records -> SystemAssessmentCard -> DashboardTheme + SwiftUI presentation.
-//
-//  SystemAssessmentCard.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 30/4/2026.
-//
-//  Dashboard card showing the head-to-toe assessment, one row per body system.
-//
-//  Each system has:
-//    - SF Symbol icon (visual scannability)
-//    - System name
-//    - Summary text
-//    - Optional concerns list (small warning lines beneath)
-//
-//  The handover sidebar uses a single head-to-toe column. Spatial cards retain
-//  their adaptive grid and fully visible concerns.
-//
-
 import SwiftUI
 
 struct SystemsAssessmentCard: View {
     let patient: Patient
-    /// Keeps narration in anatomical order and reveals additional concerns on demand.
     var isHandoverSidebar = false
 
     var body: some View {
@@ -32,7 +12,6 @@ struct SystemsAssessmentCard: View {
         }
     }
 
-    /// The sidebar pane supplies its own surface; individual rows provide scan boundaries.
     private var assessmentContent: some View {
         VStack(alignment: .leading, spacing: 0) {
             if isHandoverSidebar {
@@ -85,15 +64,12 @@ struct SystemsAssessmentCard: View {
     }
 }
 
-// MARK: - Single system row
-
 private struct SystemRow: View {
     let assessment: SystemAssessment
     var collapsesConcerns = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            // System icon
             Image(systemName: assessment.system.iconName)
                 .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(DashboardTheme.accent)
@@ -101,18 +77,15 @@ private struct SystemRow: View {
                 .padding(.top, 2)
 
             VStack(alignment: .leading, spacing: 6) {
-                // System name
                 Text(assessment.system.displayName)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(DashboardTheme.foreground)
 
-                // Summary text
                 Text(assessment.summary.isNotBlank ? assessment.summary : "No assessment recorded.")
                     .font(.system(size: 13))
                     .foregroundStyle(DashboardTheme.foreground)
                     .fixedSize(horizontal: false, vertical: true)
 
-                // Concerns (if any)
                 if !concernItems.isEmpty {
                     if collapsesConcerns {
                         DisclosureGroup {
@@ -160,9 +133,6 @@ private struct SystemRow: View {
 
 }
 
-// MARK: - BodySystem icon mapping
-// Provides an SF Symbol for each body system; the theme owns icon color.
-
 private extension BodySystem {
     var iconName: String {
         switch self {
@@ -176,8 +146,6 @@ private extension BodySystem {
         }
     }
 }
-
-// MARK: - Previews
 
 #Preview("Systems, BED-01") {
     SystemsAssessmentCard(patient: .preview("BED-01"))

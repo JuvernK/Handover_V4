@@ -1,9 +1,5 @@
-// Flow: PatientDashboardView -> AppModel.dashboard -> DashboardPresentationState -> section detail disclosure +
-// SharePlay snapshot.
 import Foundation
 
-/// Five navigation destinations; Introduction is a permanent header.
-/// `ClinicalCard` names remain independent.
 enum ISBARSectionID: String, CaseIterable, Identifiable, Codable, Sendable {
     case introduction
     case situation
@@ -16,8 +12,6 @@ enum ISBARSectionID: String, CaseIterable, Identifiable, Codable, Sendable {
     static let detailSections: [Self] = [.situation, .background, .assessment, .recommendation]
 }
 
-/// Disclosure and focus state, shared through SharePlay; summaries remain visible regardless.
-/// Starts with every detail section expanded so a fresh handover shows full context immediately.
 struct DashboardPresentationState: Codable, Equatable, Sendable {
     private(set) var expandedSections: Set<ISBARSectionID> = Set(ISBARSectionID.detailSections)
     private(set) var focusedSection: ISBARSectionID? = .introduction
@@ -26,8 +20,6 @@ struct DashboardPresentationState: Codable, Equatable, Sendable {
         expandedSections == Set(ISBARSectionID.detailSections)
     }
 
-    /// Navigation toggles its section open/closed, the same as tapping its header directly;
-    /// Introduction only returns to the header, since it has no disclosure of its own.
     mutating func focus(_ section: ISBARSectionID) {
         guard section != .introduction else {
             focusedSection = section
@@ -41,7 +33,6 @@ struct DashboardPresentationState: Codable, Equatable, Sendable {
         }
     }
 
-    /// ALL affects the four detail groups, never the permanent patient header.
     mutating func toggleAll() {
         if allExpanded {
             expandedSections.removeAll()
@@ -55,7 +46,6 @@ struct DashboardPresentationState: Codable, Equatable, Sendable {
         expandedSections.contains(section)
     }
 
-    /// Changes one section without closing the supporting details of another.
     mutating func setExpanded(_ expanded: Bool, for section: ISBARSectionID) {
         guard section != .introduction else { return }
         if expanded {

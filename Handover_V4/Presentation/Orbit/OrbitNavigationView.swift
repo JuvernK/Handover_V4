@@ -1,7 +1,5 @@
-// Flow: LauncherView -> OrbitNavigationView -> AppModel.orbit -> immersive carousel.
 import SwiftUI
 
-/// Window controls provide an accessible alternative to dragging the immersive ring.
 struct OrbitNavigationView: View {
     @Environment(AppModel.self) private var appModel
 

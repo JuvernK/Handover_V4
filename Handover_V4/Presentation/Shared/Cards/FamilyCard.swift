@@ -1,12 +1,3 @@
-// Flow: Patient records -> FamilyCard -> DashboardTheme + SwiftUI presentation.
-//
-//  FamilyCard.swift
-//  Handover_V4
-//
-//  Dashboard card showing family contact and bedside presence, part of the
-//  ISBAR "Recommendation" section.
-//
-
 import SwiftUI
 
 struct FamilyCard: View {
@@ -53,8 +44,6 @@ private struct BedsidePill: View {
             .clipShape(Capsule())
     }
 }
-
-// MARK: - Previews
 
 #Preview("Family, BED-01") {
     FamilyCard(patient: .preview("BED-01"))

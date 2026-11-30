@@ -1,22 +1,9 @@
-// Flow: Patient records -> Cardheader -> DashboardTheme + SwiftUI presentation.
-//
-//  Cardheader.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 30/4/2026.
-//
-//
-//  Reusable header bar for dashboard cards.
-//  Contains the drag-handle grip icon and the card title.
-//
-//
-
 import SwiftUI
 
 struct CardHeader: View {
     let title: String
-    var systemImage: String?      // optional icon next to title (e.g. "heart.fill")
-    var badge: SBARGroup?         // Spatial-only S/B/A/R badge; hidden on the dashboard surface
+    var systemImage: String?
+    var badge: SBARGroup?
 
     @Environment(\.isDashboardSurface) private var isDashboardSurface
 
@@ -25,7 +12,6 @@ struct CardHeader: View {
             if let badge, !isDashboardSurface {
                 SBARBadgeView(group: badge)
             } else {
-                // Drag-handle grip icon (visual-only for now)
                 Image(systemName: "line.3.horizontal")
                     .hoverEffect(.lift)
                     .font(.system(size: 14, weight: .medium))
@@ -33,14 +19,12 @@ struct CardHeader: View {
                     .accessibilityHidden(true)
             }
 
-            // Optional leading icon
             if let systemImage {
                 Image(systemName: systemImage)
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(DashboardTheme.secondary)
             }
 
-            // Title
             Text(title)
                 .font(.headline)
                 .foregroundStyle(DashboardTheme.foreground)

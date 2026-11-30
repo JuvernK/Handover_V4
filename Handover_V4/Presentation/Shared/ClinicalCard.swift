@@ -38,7 +38,6 @@ enum ClinicalCard: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    /// Authored apparatus names; narrative findings have no single equipment source.
     var equipmentNames: Set<String> {
         switch self {
         case .vitals: ["MachineB"]

@@ -1,19 +1,3 @@
-// Flow: Patient records -> LabsCard -> DashboardTheme + SwiftUI presentation.
-//
-//  LabsCard.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 30/4/2026.
-//
-//  Dashboard card showing ONLY abnormal lab results (status != .normal).
-//
-//  Rationale: a patient may have 30+ lab values. Showing all of them is noise.
-//  Nurses scan for what's wrong and trending the wrong way — this card surfaces
-//  exactly that.
-//
-//  If all labs are normal, shows "All within normal limits".
-//
-
 import SwiftUI
 
 struct LabsCard: View {
@@ -33,7 +17,6 @@ struct LabsCard: View {
     }
 }
 
-/// Keeps the measurement prominent, with an explicit severity label alongside color.
 private struct LabTile: View {
     let lab: LabResult
 
@@ -86,26 +69,21 @@ private struct LabTile: View {
     }
 }
 
-// MARK: - Single lab row
-
 private struct LabRow: View {
     let lab: LabResult
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            // Status indicator dot
             Circle()
                 .fill(lab.hasValue ? lab.status.color : DashboardTheme.secondary)
                 .frame(width: 8, height: 8)
 
-            // Lab name
             Text(lab.name)
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(DashboardTheme.foreground)
 
             Spacer(minLength: 8)
 
-            // Value + unit
             if lab.hasValue {
                 HStack(alignment: .lastTextBaseline, spacing: 2) {
                     Text(lab.value)
@@ -121,7 +99,6 @@ private struct LabRow: View {
                     .foregroundStyle(DashboardTheme.secondary)
             }
 
-            // Trend arrow (if present)
             trendArrow
                 .frame(width: 14)
         }
@@ -140,8 +117,6 @@ private struct LabRow: View {
         }
     }
 }
-
-// MARK: - Previews
 
 #Preview("Labs, BED-01 (mixed)") {
     LabsCard(patient: .preview("BED-01"))
@@ -168,6 +143,5 @@ extension Patient {
 extension LabResult {
     static let missingValueText = "Not recorded"
     var hasValue: Bool { value.isNotBlank }
-    /// A missing result is never reported as within normal limits.
     var needsAttention: Bool { status != .normal || !hasValue }
 }

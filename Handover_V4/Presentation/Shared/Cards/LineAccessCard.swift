@@ -1,14 +1,3 @@
-// Flow: Patient records -> LineAccessCard -> DashboardTheme + SwiftUI presentation.
-//
-//  LineAccessCard.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 30/4/2026.
-//
-//  Dashboard card listing all lines and access devices currently in the patient.
-//  Simple two-column layout: type on left, location on right.
-//
-
 import SwiftUI
 
 struct LinesAccessCard: View {
@@ -26,7 +15,6 @@ struct LinesAccessCard: View {
     }
 }
 
-/// Associates the device with its location in a single compact visual group.
 private struct LineTile: View {
     let item: LineAccess
 
@@ -41,8 +29,6 @@ private struct LineTile: View {
         }
     }
 }
-
-// MARK: - Single line row
 
 private struct LineRow: View {
     let line: LineAccess
@@ -68,8 +54,6 @@ private struct LineRow: View {
         .padding(.vertical, 8)
     }
 }
-
-// MARK: - Previews
 
 #Preview("Lines, BED-01") {
     LinesAccessCard(patient: .preview("BED-01"))

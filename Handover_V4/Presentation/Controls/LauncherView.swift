@@ -1,24 +1,10 @@
-//
-//  LauncherView.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 8/9/2026.
-//
-// Flow: HandoverV4App -> LauncherView -> AppModel + ToggleImmersiveSpaceButton + DashboardView; SharePlayTogether
-// -> Share menu.
-// Window transitions belong to the persistent windows because ImmersiveView
-// may be tearing down when the immersive space closes.
-
 import SwiftUI
 
-/// Persistent entry, exit, and SharePlay controls beside the immersive dashboard.
 struct LauncherView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
 
-    // Same key HandoverV4App reads to set colorScheme on every window/scene,
-    // so this toggle controls appearance across Dashboard, Spatial, and Orbit.
     @AppStorage("handoverUsesDarkAppearance") private var usesDarkAppearance = true
 
     var body: some View {
@@ -37,7 +23,6 @@ struct LauncherView: View {
                 .font(.subheadline)
                 .foregroundStyle(DashboardTheme.secondary)
                 .multilineTextAlignment(.center)
-                // The content-sized window would otherwise clip the hint to one truncated line.
                 .fixedSize(horizontal: false, vertical: true)
 
             if appModel.immersiveSpaceState == .open {
@@ -64,8 +49,6 @@ struct LauncherView: View {
 
             VStack(spacing: 12) {
                 ToggleImmersiveSpaceButton()
-                // Leaving affects only this wearer, so one person can drop out without ending
-                // the handover for everyone else.
                 Button {
                     Task { @MainActor in
                         if appModel.isSharePlayActive {
@@ -95,8 +78,6 @@ struct LauncherView: View {
         .padding(40)
         .frame(width: 420)
         .dashboardPanel(cornerRadius: 32)
-        // The hidden link exposes the activity in this window's system Share menu,
-        // so people can also start SharePlay or nearby sharing from there.
         .background {
             ShareLink(item: SharePlayTogether(), preview: SharePreview("ICU Handover"))
                 .hidden()
@@ -124,8 +105,6 @@ struct LauncherView: View {
                 openWindow(id: "dashboard")
             }
         }
-        // Dashboard mode shows the dashboard window; Spatial and Orbit hide it,
-        // keeping the ICU room visible behind the launcher/control window.
         .onChange(of: appModel.presentationMode) { _, newMode in
             guard appModel.immersiveSpaceState == .open else { return }
             if newMode == .dashboard {
@@ -137,9 +116,6 @@ struct LauncherView: View {
     }
 }
 
-/// Group-toggle rail for Spatial mode: each letter expands/collapses every card
-/// in that SBAR group at once; ALL does the same across every group. Basic
-/// Information isn't part of any group, so it's untouched by either.
 private struct SBARRail: View {
     @Environment(AppModel.self) private var appModel
 

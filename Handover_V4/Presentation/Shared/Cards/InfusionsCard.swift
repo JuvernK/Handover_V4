@@ -1,18 +1,3 @@
-// Flow: Patient records -> InfusionsCard -> DashboardTheme + SwiftUI presentation.
-//
-//  InfusionsCard.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 30/4/2026.
-//
-//  Dashboard card listing all active drug infusions.
-//
-//  High-alert medications (per ISMP definition — vasopressors, insulin,
-//  paralytics, anticoagulants) are marked with a small red indicator dot.
-//  This is decorative-but-meaningful: it supports safer handover by drawing
-//  the eye to drugs that carry the highest risk of harm if mismanaged.
-//
-
 import SwiftUI
 
 struct InfusionsCard: View {
@@ -29,7 +14,6 @@ struct InfusionsCard: View {
     }
 }
 
-/// Keeps each drug's dose, route and purpose together without truncating instructions.
 private struct InfusionTile: View {
     let item: Infusion
 
@@ -58,14 +42,11 @@ private struct InfusionTile: View {
     }
 }
 
-// MARK: - Single infusion row
-
 private struct InfusionRow: View {
     let infusion: Infusion
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            // High-alert indicator (or invisible spacer for alignment)
             if infusion.isHighAlert {
                 Circle()
                     .fill(.red)
@@ -79,7 +60,6 @@ private struct InfusionRow: View {
             }
 
             VStack(alignment: .leading, spacing: 3) {
-                // Top line: drug name + dose
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(infusion.drugName)
                         .font(.system(size: 14, weight: .semibold))
@@ -96,7 +76,6 @@ private struct InfusionRow: View {
                         .foregroundStyle(DashboardTheme.secondary)
                 }
 
-                // Purpose (optional, smaller, secondary)
                 if !infusion.purpose.isEmpty {
                     Text(infusion.purpose)
                         .font(.system(size: 12))
@@ -109,8 +88,6 @@ private struct InfusionRow: View {
         .padding(.vertical, 8)
     }
 }
-
-// MARK: - Previews
 
 #Preview("Infusions, BED-01") {
     InfusionsCard(patient: .preview("BED-01"))

@@ -2,8 +2,6 @@ import SwiftUI
 
 #if DEBUG
 extension Patient {
-    /// An authored case from PatientData.json, so previews show the same records as the app.
-    /// BED-05 covers the empty states: no infusions, all labs normal and no recorded concerns.
     static func preview(_ bedNumber: String) -> Patient {
         guard let patient = PatientDataLoader.loadOrEmpty().first(where: { $0.bedNumber == bedNumber }) else {
             preconditionFailure("PatientData.json has no patient in \(bedNumber)")

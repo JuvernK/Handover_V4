@@ -1,8 +1,6 @@
-// Flow: OrbitGeometry -> OrbitPath -> carousel positions + ring drag projection.
 import Foundation
 import simd
 
-/// Closed curve through authored control points, sampled independently of the clinical card count.
 struct OrbitPath {
     let points: [SIMD3<Float>]
     let cardCount: Int
@@ -29,7 +27,6 @@ struct OrbitPath {
         return (constantTerm + linearTerm + quadraticTerm + cubicTerm) * 0.5
     }
 
-    /// Project a scene-space gesture onto the same curve used by the visible ring.
     func position(nearest location: SIMD3<Float>) -> Double {
         let samples = 180
         var bestDistance = Float.infinity
@@ -52,7 +49,6 @@ struct OrbitPath {
     }
 }
 
-/// Unwraps drag movement across the closing seam and ignores small pinch jitter.
 struct OrbitRingDrag {
     private var previousPosition: Double?
     private var startPosition = 0.0

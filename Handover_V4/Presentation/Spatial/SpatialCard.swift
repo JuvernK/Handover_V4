@@ -109,10 +109,6 @@ private struct CompactSpatialCard: View {
     }
 }
 
-// MARK: - Fallback for unrecognised POIs
-
-/// Shown when the POI name matches no ClinicalCard.
-/// Helps debugging when RCP names drift out of sync with code.
 private struct UnknownPOIView: View {
     let poiName: String
 

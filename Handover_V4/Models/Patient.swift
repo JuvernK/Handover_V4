@@ -1,22 +1,4 @@
-// Flow: PatientData.json -> PatientDataLoader -> Patient -> dashboard and spatial cards.
-//
-//  Patient.swift
-//  Handover_V3
-//
-//  Data model for an ICU patient handover.
-//
-//  Design notes:
-//  - All structs are Identifiable + Codable so they work directly with SwiftUI ForEach
-//    and can be loaded from PatientData.json.
-//  - IDs are plain Strings (e.g. "p1", "p1-vital-1") for readability while prototyping.
-//  - Authored handover summaries belong to the case; disclosure belongs to the UI.
-//  - Length of stay is computed at runtime from icuAdmissionDate, so the LOS
-//    automatically updates each day without editing the JSON.
-//
-
 import Foundation
-
-// MARK: - Patient
 
 struct Patient: Identifiable, Codable, Hashable {
     let id: String
@@ -31,21 +13,13 @@ struct Patient: Identifiable, Codable, Hashable {
     let codeStatus: CodeStatus
     let allergies: [Allergy]
 
-    /// Short clinical label — what the patient is in for.
-    /// e.g. "Post-CABG x3", "Severe ARDS — Influenza A".
-    /// Shown prominently in the patient header.
     let diagnosis: String
     let relatedBackground: RelatedBackground
 
-    /// Authored case summaries, not generated at runtime or represented as signed nursing notes.
-    /// Optional so older cases can load without inventing a clinical interpretation.
     let handoverSummaries: HandoverSummaries?
 
-    /// Optional name of an image asset in the app bundle to use as the
-    /// patient's avatar. If nil or missing, the UI falls back to initials.
     let avatarImageName: String?
 
-    /// When the patient was admitted to ICU. Used to compute length of stay.
     let icuAdmissionDate: Date
 
     let vitals: [VitalSign]
@@ -61,10 +35,6 @@ struct Patient: Identifiable, Codable, Hashable {
             ISO8601DateFormatter().date(from: "2026-04-28T07:00:00Z")!
         }()
 
-    // MARK: - Computed properties
-
-    /// Computed initials from name (e.g. "Ahmad bin Razali" → "AR").
-    /// Used for the avatar circle when no image is provided.
     var initials: String {
         let words = name.split(separator: " ").map(String.init)
         guard !words.isEmpty else { return "?" }
@@ -76,8 +46,6 @@ struct Patient: Identifiable, Codable, Hashable {
         return (first + last).uppercased()
     }
 
-    /// Number of full days the patient has been in ICU.
-    /// Returns 0 if admitted today.
     var lengthOfStay: Int {
             let cal = Calendar.current
             let start = cal.startOfDay(for: icuAdmissionDate)
@@ -85,14 +53,11 @@ struct Patient: Identifiable, Codable, Hashable {
             return cal.dateComponents([.day], from: start, to: now).day ?? 0
         }
 
-    /// Human-readable LOS for display (e.g. "ICU Day 5").
     var lengthOfStayDisplay: String {
         "ICU Day \(lengthOfStay)"
     }
 }
 
-/// Case-authored main points with supporting evidence retained in the structured records.
-/// Each field is optional to support incremental authoring without fabricated fallbacks.
 struct HandoverSummaries: Codable, Hashable {
     let situation: String?
     let background: String?
@@ -100,14 +65,10 @@ struct HandoverSummaries: Codable, Hashable {
     let recommendation: String?
 }
 
-// MARK: - Allergy
-
 struct Allergy: Codable, Hashable {
     let substance: String
     let reaction: String
 }
-
-// MARK: - Related Background
 
 struct RelatedBackground: Codable, Hashable {
     let pastMedicalHistory: [String]
@@ -116,29 +77,21 @@ struct RelatedBackground: Codable, Hashable {
     let relevantContext: [String]
 }
 
-// MARK: - Vital Sign
-
 struct VitalSign: Identifiable, Codable, Hashable {
     let id: String
-    let label: String           // "HR", "SpO₂"
-    let value: String           // "88" (current value as displayed)
-    let unit: String            // "bpm"
+    let label: String
+    let value: String
+    let unit: String
     let status: VitalStatus
     let timestamp: Date
 
-    /// 12-point history covering the past 12 hours (1 point per hour).
-    /// The last value in the array represents the most recent reading.
     let history: [Double]
 
-    /// Direction the vital is moving in (compared to earlier in the window).
     let trend: Trend
-
-    // MARK: - Computed helpers
 
     var historyMin: Double? { history.min() }
     var historyMax: Double? { history.max() }
 
-    /// Formatted "low – high" string (e.g. "76 – 102") suitable for display.
     var rangeDisplay: String {
         guard let minimum = historyMin, let maximum = historyMax else { return "" }
         return "\(formatNumber(minimum)) – \(formatNumber(maximum))"
@@ -152,8 +105,6 @@ struct VitalSign: Identifiable, Codable, Hashable {
     }
 }
 
-// MARK: - Infusion
-
 struct Infusion: Identifiable, Codable, Hashable {
     let id: String
     let drugName: String
@@ -163,15 +114,11 @@ struct Infusion: Identifiable, Codable, Hashable {
     let isHighAlert: Bool
 }
 
-// MARK: - Line / Access
-
 struct LineAccess: Identifiable, Codable, Hashable {
     let id: String
     let type: String
     let location: String
 }
-
-// MARK: - Lab Result
 
 struct LabResult: Identifiable, Codable, Hashable {
     let id: String
@@ -182,16 +129,12 @@ struct LabResult: Identifiable, Codable, Hashable {
     let trend: Trend?
 }
 
-// MARK: - System Assessment
-
 struct SystemAssessment: Identifiable, Codable, Hashable {
     let id: String
     let system: BodySystem
     let summary: String
     let concerns: [String]
 }
-
-// MARK: - Plan Item
 
 struct PlanItem: Identifiable, Codable, Hashable {
     let id: String
@@ -200,15 +143,11 @@ struct PlanItem: Identifiable, Codable, Hashable {
     let priority: Priority
 }
 
-// MARK: - Family Info
-
 struct FamilyInfo: Codable, Hashable {
     let primaryContact: String
     let presentAtBedside: Bool
     let notes: String
 }
-
-// MARK: - Escalation Info
 
 struct EscalationInfo: Codable, Hashable {
     let mainConcerns: [String]

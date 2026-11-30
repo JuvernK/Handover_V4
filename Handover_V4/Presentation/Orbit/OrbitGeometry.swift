@@ -1,9 +1,7 @@
-// Flow: ImmersiveSceneController -> OrbitGeometry -> nine-card path + draggable ring.
 import RealityKit
 import RealityKitContent
 import UIKit
 
-/// Resolves the authored OrbitAnchor in world space; its markers control both ring and carousel.
 struct OrbitGeometry {
     let path: OrbitPath
     let patientPosition: SIMD3<Float>
@@ -19,7 +17,6 @@ struct OrbitGeometry {
         if slots.count >= 3 {
             path = OrbitPath(points: slots.map(\.1), cardCount: ClinicalCard.allCases.count)
         } else {
-            // Older scenes can still load; new scenes should author the component-backed markers.
             let center = anchor?.position(relativeTo: nil) ?? SIMD3<Float>(0.0574, 0.95, -2.4)
             path = OrbitPath(points: (0..<9).map { index in
                 let angle = Float(index) * 2 * .pi / 9

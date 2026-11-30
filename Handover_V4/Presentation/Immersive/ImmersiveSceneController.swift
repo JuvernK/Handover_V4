@@ -1,9 +1,7 @@
-// Flow: ImmersiveView -> ImmersiveSceneController -> OrbitGeometry + SourceOutlineController + RealityKit attachments.
 import RealityKit
 import RealityKitContent
 import Observation
 
-/// Owns one immersive scene's transient entities; authored POIs stay intact.
 @MainActor @Observable
 final class ImmersiveSceneController {
     private(set) var pointsOfInterest: [Entity] = []
@@ -18,7 +16,6 @@ final class ImmersiveSceneController {
     @ObservationIgnored private var movementTime: Double = 0
     @ObservationIgnored private var lastRevision = -1
 
-    /// Discover existing POIs after loading, avoiding dependence on component-add event timing.
     func prepare(_ root: Entity) -> Entity {
         ICURoomLighting.install(in: root)
         var pending = [root]
@@ -40,7 +37,6 @@ final class ImmersiveSceneController {
         return ring
     }
 
-    /// Attach to scene root to avoid inheriting the ICU asset's hundredth-scale transform.
     func register(_ attachment: Entity, name: String) {
         guard cards[name] == nil else { return }
         cards[name] = attachment
@@ -52,7 +48,6 @@ final class ImmersiveSceneController {
         attachment.position = homes[name] ?? .zero
     }
 
-    /// Advance only navigation transforms; measured collision bounds follow SwiftUI disclosure size.
     func update(deltaTime: Double, appModel: AppModel) {
         guard let geometry else { return }
         let state = appModel.orbit.state
@@ -61,7 +56,6 @@ final class ImmersiveSceneController {
         if state.revision != lastRevision {
             lastRevision = state.revision
             movementStart = displayedPosition
-            // Equivalent turns keep scrubbing continuous at the nine-to-one seam.
             let count = Double(ClinicalCard.allCases.count)
             movementStart += ((state.position - movementStart) / count).rounded() * count
             movementTime = 0
@@ -93,7 +87,6 @@ final class ImmersiveSceneController {
         switch appModel.presentationMode {
         case .dashboard: outlines.show([])
         case .orbit:
-            // Rendering can start after the state timer; never highlight before the geometry arrives.
             outlines.show(abs(displayedPosition - state.position) < 0.001 ? state.sourceNames : [])
         case .spatial:
             let expandedCards = ClinicalCard.allCases.filter { appModel.isCardExpanded($0.rawValue) }
@@ -114,7 +107,6 @@ final class ImmersiveSceneController {
         }
     }
 
-    /// Uses the actual authored curve, including its translation, rotation, and scale.
     func ringPosition(nearest point: SIMD3<Float>) -> Double? {
         geometry?.path.position(nearest: point)
     }

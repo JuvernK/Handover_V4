@@ -1,8 +1,5 @@
-// Flow: Clinical cards -> DashboardTileGrid -> DashboardTheme item surfaces.
 import SwiftUI
 
-/// Packs related dashboard records into readable tiles while preserving authored order.
-/// Callers own clinical labels and values; this view owns spacing and responsive columns.
 struct DashboardTileGrid<Item: Identifiable, Content: View>: View {
     let items: [Item]
     var minimumWidth: CGFloat = 240

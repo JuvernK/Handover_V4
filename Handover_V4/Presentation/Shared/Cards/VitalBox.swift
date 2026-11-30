@@ -1,20 +1,3 @@
-// Flow: Patient records -> VitalBox -> DashboardTheme + SwiftUI presentation.
-//
-//  VitalBox.swift
-//  Handover_V4
-//
-//  Created by Juvern Khor on 30/4/2026.
-//
-
-//  Displays a single vital sign reading with:
-//    - Label and trend arrow
-//    - Current value + unit
-//    - Sparkline of the last 12 hours
-//    - 12-hour low – high range
-//
-//  Background colour is tinted by the VitalSign's status (.normal/.warning/.critical).
-//
-
 import SwiftUI
 
 struct VitalBox: View {
@@ -22,7 +5,6 @@ struct VitalBox: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            // Top row: label + trend arrow
             HStack {
                 Text(vital.label)
                     .font(.caption)
@@ -31,7 +13,6 @@ struct VitalBox: View {
                 trendArrow
             }
 
-            // Current value + unit
             HStack(alignment: .lastTextBaseline, spacing: 3) {
                 Text(vital.value)
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
@@ -41,12 +22,10 @@ struct VitalBox: View {
                     .foregroundStyle(DashboardTheme.secondary)
             }
 
-            // Sparkline
             Sparkline(data: vital.history, lineColor: vital.status.color)
                 .frame(height: 36)
                 .padding(.vertical, 2)
 
-            // 12-hour range
             HStack(spacing: 4) {
                 Text(vital.rangeDisplay)
                     .font(.system(size: 10, weight: .medium))
@@ -63,15 +42,11 @@ struct VitalBox: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
-    // MARK: - Trend arrow
-
     private var trendArrow: some View {
         Image(systemName: vital.trend.symbolName)
             .font(.system(size: 11, weight: .bold))
             .foregroundStyle(vital.trend.neutralTint)
     }
-
-    // MARK: - Status-driven colours
 
     private var statusBackground: Color {
         switch vital.status {
@@ -90,10 +65,6 @@ struct VitalBox: View {
     }
 }
 
-// MARK: - Sparkline
-
-/// A minimal sparkline drawn from a [Double] history.
-/// Auto-scales vertically to fit the available height.
 struct Sparkline: View {
     let data: [Double]
     let lineColor: Color
@@ -111,14 +82,14 @@ struct Sparkline: View {
 
             let minVal = data.min() ?? 0
             let maxVal = data.max() ?? 1
-            let range = max(maxVal - minVal, 0.0001)   // avoid divide-by-zero
+            let range = max(maxVal - minVal, 0.0001)
 
             let xStep = size.width / CGFloat(data.count - 1)
-            let usableHeight = size.height - 2          // leave 1pt padding top/bottom
+            let usableHeight = size.height - 2
 
             for (index, value) in data.enumerated() {
                 let horizontalPosition = CGFloat(index) * xStep
-                let normalized = (value - minVal) / range          // 0...1
+                let normalized = (value - minVal) / range
                 let verticalPosition = usableHeight - CGFloat(normalized) * usableHeight + 1
 
                 if index == 0 {
@@ -130,8 +101,6 @@ struct Sparkline: View {
         }
     }
 }
-
-// MARK: - Previews
 
 #if DEBUG
 private func previewVital(_ status: VitalStatus) -> VitalSign {

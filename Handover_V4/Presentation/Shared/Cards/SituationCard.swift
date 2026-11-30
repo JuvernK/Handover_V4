@@ -1,12 +1,3 @@
-// Flow: Patient records -> SituationCard -> DashboardTheme + SwiftUI presentation.
-//
-//  SituationCard.swift
-//  Handover_V4
-//
-//  Dashboard card answering the ISBAR "Situation" question: why the patient
-//  is here right now, and what is currently going wrong.
-//
-
 import SwiftUI
 
 struct SituationCard: View {
@@ -39,8 +30,6 @@ struct SituationCard: View {
         }
     }
 }
-
-// MARK: - Previews
 
 #Preview("Situation, BED-01") {
     SituationCard(patient: .preview("BED-01"))

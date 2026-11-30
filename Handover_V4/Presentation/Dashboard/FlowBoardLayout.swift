@@ -1,4 +1,3 @@
-// Flow: PatientDashboardView -> FlowBoardLayout -> DashboardBoardGeometry -> measured SBAR frames.
 import SwiftUI
 
 nonisolated private struct FlowSectionKey: LayoutValueKey {
@@ -10,15 +9,12 @@ nonisolated private struct FlowExpandedKey: LayoutValueKey {
 }
 
 extension View {
-    /// Identifies a board card and whether its details may benefit from two-column measurement.
     func flowSection(_ section: ISBARSectionID, expanded: Bool) -> some View {
         layoutValue(key: FlowSectionKey.self, value: section)
             .layoutValue(key: FlowExpandedKey.self, value: expanded)
     }
 }
 
-/// Measures every card at one and two columns, then packs cards in the user-selected order.
-/// Sizing and placement share the same geometry so card sizes agree across layout passes.
 struct FlowBoardLayout: Layout {
     var columns: Int
     var state: DashboardBoardState

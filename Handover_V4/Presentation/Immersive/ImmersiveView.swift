@@ -1,9 +1,7 @@
-// Flow: AppModel + patient -> ImmersiveView -> ImmersiveSceneController + SpatialCardView.
 import SwiftUI
 import RealityKit
 import RealityKitContent
 
-/// Mounts the ICU and patient attachments, routing clinical taps separately from ring dragging.
 struct ImmersiveView: View {
     @Environment(AppModel.self) private var appModel
     @State private var runtime = ImmersiveSceneController()
@@ -17,7 +15,6 @@ struct ImmersiveView: View {
                 let room = try await Entity(named: "Immersive", in: realityKitContentBundle)
                 content.add(room)
                 content.add(runtime.prepare(room))
-                // Reopening an Orbit scene starts its entry only once the authored geometry exists.
                 appModel.immersiveSceneDidLoad()
                 frameSubscription = content.subscribe(to: SceneEvents.Update.self) { event in
                     MainActor.assumeIsolated {
