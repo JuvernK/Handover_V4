@@ -18,36 +18,16 @@ import SwiftUI
 
 struct PlanCard: View {
     let patient: Patient
-    @Environment(\.isDashboardSurface) private var isDashboardSurface
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Treatment Plan", systemImage: "list.bullet.clipboard", badge: .recommendation)
-
-            Divider().padding(.horizontal, 12)
-
-            if patient.plan.isEmpty {
-                EmptyState()
-                    .padding(16)
-            } else if isDashboardSurface {
-                DashboardTileGrid(items: patient.plan, minimumWidth: 280) { item in
-                    PlanRow(item: item, isTile: true)
-                }
-                .padding(16)
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(patient.plan.enumerated()), id: \.element.id) { index, item in
-                        PlanRow(item: item)
-
-                        if index < patient.plan.count - 1 {
-                            Divider().padding(.horizontal, 16)
-                        }
-                    }
-                }
-                .padding(.vertical, 8)
-            }
+        ListCardScaffold(title: "Treatment Plan", systemImage: "list.bullet.clipboard", badge: .recommendation,
+                         items: patient.plan,
+                         empty: EmptyCardState(systemImage: "list.bullet.clipboard", message: "No tasks set"),
+                         tileMinimumWidth: 280) { item in
+            PlanRow(item: item, isTile: true)
+        } row: { item in
+            PlanRow(item: item)
         }
-        .dashboardCardSurface(cornerRadius: 16)
     }
 }
 
@@ -131,21 +111,6 @@ private struct PlanRow: View {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
         return formatter.string(from: date)
-    }
-}
-
-// MARK: - Empty state
-
-private struct EmptyState: View {
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "list.bullet.clipboard")
-                .foregroundStyle(DashboardTheme.secondary)
-            Text("No tasks set")
-                .font(.system(size: 13))
-                .foregroundStyle(DashboardTheme.secondary)
-            Spacer()
-        }
     }
 }
 

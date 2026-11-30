@@ -17,36 +17,15 @@ import SwiftUI
 
 struct InfusionsCard: View {
     let patient: Patient
-    @Environment(\.isDashboardSurface) private var isDashboardSurface
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Active Infusions", systemImage: "drop.fill", badge: .assessment)
-
-            Divider().padding(.horizontal, 12)
-
-            if patient.infusions.isEmpty {
-                EmptyState()
-                    .padding(16)
-            } else if isDashboardSurface {
-                DashboardTileGrid(items: patient.infusions) { item in
-                    InfusionTile(item: item)
-                }
-                .padding(16)
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(patient.infusions.enumerated()), id: \.element.id) { index, infusion in
-                        InfusionRow(infusion: infusion)
-
-                        if index < patient.infusions.count - 1 {
-                            Divider().padding(.horizontal, 16)
-                        }
-                    }
-                }
-                .padding(.vertical, 8)
-            }
+        ListCardScaffold(title: "Active Infusions", systemImage: "drop.fill", badge: .assessment,
+                         items: patient.infusions,
+                         empty: EmptyCardState(systemImage: "drop", message: "No active infusions")) { item in
+            InfusionTile(item: item)
+        } row: { infusion in
+            InfusionRow(infusion: infusion)
         }
-        .dashboardCardSurface(cornerRadius: 16)
     }
 }
 
@@ -128,21 +107,6 @@ private struct InfusionRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-    }
-}
-
-// MARK: - Empty state
-
-private struct EmptyState: View {
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "drop")
-                .foregroundStyle(DashboardTheme.secondary)
-            Text("No active infusions")
-                .font(.system(size: 13))
-                .foregroundStyle(DashboardTheme.secondary)
-            Spacer()
-        }
     }
 }
 

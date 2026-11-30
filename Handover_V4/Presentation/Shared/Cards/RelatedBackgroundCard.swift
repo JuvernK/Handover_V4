@@ -28,13 +28,9 @@ struct RelatedBackgroundCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Related Background", systemImage: "person.text.rectangle", badge: .background)
-
-            Divider().padding(.horizontal, 12)
-
+        CardScaffold(title: "Related Background", systemImage: "person.text.rectangle", badge: .background) {
             if isEmpty {
-                EmptyState()
+                EmptyCardState(systemImage: "person.text.rectangle", message: "No related background recorded")
                     .padding(16)
             } else {
                 VStack(alignment: .leading, spacing: 14) {
@@ -80,7 +76,6 @@ struct RelatedBackgroundCard: View {
                 .padding(16)
             }
         }
-        .dashboardCardSurface(cornerRadius: 16)
     }
 }
 
@@ -99,10 +94,7 @@ private struct BackgroundSection<Content: View>: View {
                     .foregroundStyle(DashboardTheme.secondary)
                     .frame(width: 14)
 
-                Text(title.uppercased())
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(DashboardTheme.secondary)
-                    .tracking(0.5)
+                CardSectionLabel(text: title)
             }
 
             content
@@ -128,21 +120,6 @@ private struct BulletList: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-        }
-    }
-}
-
-// MARK: - Empty state
-
-private struct EmptyState: View {
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "person.text.rectangle")
-                .foregroundStyle(DashboardTheme.secondary)
-            Text("No related background recorded")
-                .font(.system(size: 13))
-                .foregroundStyle(DashboardTheme.secondary)
-            Spacer()
         }
     }
 }

@@ -25,49 +25,46 @@ struct EscalationCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Escalation", systemImage: "phone.arrow.up.right.fill", badge: .recommendation)
-
-            Divider().padding(.horizontal, 12)
-
+        CardScaffold(title: "Escalation", systemImage: "phone.arrow.up.right.fill", badge: .recommendation) {
             VStack(alignment: .leading, spacing: 16) {
-                // Main concerns
                 if !escalation.mainConcerns.isEmpty {
-                    ConcernsSection(concerns: escalation.mainConcerns)
+                    MarkedList(label: "Main concerns", items: escalation.mainConcerns,
+                               systemImage: "exclamationmark.triangle.fill", iconSize: 11, iconTopPadding: 3,
+                               tint: DashboardTheme.warning)
                 }
 
-                // Call X if...
                 if !escalation.triggers.isEmpty {
-                    TriggersSection(
-                        escalateTo: escalation.escalateTo,
-                        triggers: escalation.triggers
-                    )
+                    MarkedList(label: "Call \(escalation.escalateTo) if:", items: escalation.triggers,
+                               systemImage: "phone.fill", iconSize: 10, iconTopPadding: 4,
+                               tint: DashboardTheme.critical)
                 }
             }
             .padding(16)
         }
-        .dashboardCardSurface(cornerRadius: 16)
     }
 }
 
-// MARK: - Concerns section
-
-private struct ConcernsSection: View {
-    let concerns: [String]
+private struct MarkedList: View {
+    let label: String
+    let items: [String]
+    let systemImage: String
+    let iconSize: CGFloat
+    let iconTopPadding: CGFloat
+    let tint: Color
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionLabel(text: "Main concerns")
+            CardSectionLabel(text: label)
 
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(concerns, id: \.self) { concern in
+                ForEach(items, id: \.self) { item in
                     HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(DashboardTheme.warning)
-                            .padding(.top, 3)
+                        Image(systemName: systemImage)
+                            .font(.system(size: iconSize, weight: .semibold))
+                            .foregroundStyle(tint)
+                            .padding(.top, iconTopPadding)
 
-                        Text(concern)
+                        Text(item)
                             .font(.system(size: 13))
                             .foregroundStyle(DashboardTheme.foreground)
                             .fixedSize(horizontal: false, vertical: true)
@@ -75,48 +72,6 @@ private struct ConcernsSection: View {
                 }
             }
         }
-    }
-}
-
-// MARK: - Triggers section
-
-private struct TriggersSection: View {
-    let escalateTo: String
-    let triggers: [String]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionLabel(text: "Call \(escalateTo) if:")
-
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(triggers, id: \.self) { trigger in
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "phone.fill")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(DashboardTheme.critical)
-                            .padding(.top, 4)
-
-                        Text(trigger)
-                            .font(.system(size: 13))
-                            .foregroundStyle(DashboardTheme.foreground)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        }
-    }
-}
-
-// MARK: - Reusable section label
-
-private struct SectionLabel: View {
-    let text: String
-
-    var body: some View {
-        Text(text.uppercased())
-            .font(.system(size: 10, weight: .semibold))
-            .foregroundStyle(DashboardTheme.secondary)
-            .tracking(0.5)
     }
 }
 

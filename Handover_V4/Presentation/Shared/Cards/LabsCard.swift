@@ -18,7 +18,6 @@ import SwiftUI
 
 struct LabsCard: View {
     let patient: Patient
-    @Environment(\.isDashboardSurface) private var isDashboardSurface
 
     /// Only labs with status .warning or .critical.
     private var abnormalLabs: [LabResult] {
@@ -26,33 +25,16 @@ struct LabsCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Abnormal Labs", systemImage: "testtube.2", badge: .assessment)
-
-            Divider().padding(.horizontal, 12)
-
-            if abnormalLabs.isEmpty {
-                AllNormalState()
-                    .padding(16)
-            } else if isDashboardSurface {
-                DashboardTileGrid(items: abnormalLabs, minimumWidth: 220) { lab in
-                    LabTile(lab: lab)
-                }
-                .padding(16)
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(abnormalLabs.enumerated()), id: \.element.id) { index, lab in
-                        LabRow(lab: lab)
-
-                        if index < abnormalLabs.count - 1 {
-                            Divider().padding(.horizontal, 16)
-                        }
-                    }
-                }
-                .padding(.vertical, 8)
-            }
+        ListCardScaffold(title: "Abnormal Labs", systemImage: "testtube.2", badge: .assessment,
+                         items: abnormalLabs,
+                         empty: EmptyCardState(systemImage: "checkmark.circle.fill",
+                                               message: "All labs within normal limits",
+                                               iconColor: DashboardTheme.normal),
+                         tileMinimumWidth: 220) { lab in
+            LabTile(lab: lab)
+        } row: { lab in
+            LabRow(lab: lab)
         }
-        .dashboardCardSurface(cornerRadius: 16)
     }
 }
 
@@ -69,9 +51,9 @@ private struct LabTile: View {
                     .foregroundStyle(DashboardTheme.secondary)
                 Spacer(minLength: 8)
                 if let trend = lab.trend {
-                    Image(systemName: trend == .upward ? "arrow.up" : trend == .down ? "arrow.down" : "arrow.right")
-                        .foregroundStyle(statusColor)
-                        .accessibilityLabel(trend == .upward ? "Rising" : trend == .down ? "Falling" : "Stable")
+                    Image(systemName: trend.symbolName)
+                        .foregroundStyle(lab.status.color)
+                        .accessibilityLabel(trend.spokenDescription)
                 }
             }
             ViewThatFits(in: .horizontal) {
@@ -89,21 +71,13 @@ private struct LabTile: View {
     private var value: some View {
         Text(lab.value)
             .font(.system(size: 32, weight: .semibold, design: .rounded))
-            .foregroundStyle(statusColor)
+            .foregroundStyle(lab.status.color)
     }
 
     private var unit: some View {
         Text(lab.unit)
             .font(.system(size: 12, design: .monospaced))
             .foregroundStyle(DashboardTheme.secondary)
-    }
-
-    private var statusColor: Color {
-        switch lab.status {
-        case .normal: DashboardTheme.normal
-        case .warning: DashboardTheme.warning
-        case .critical: DashboardTheme.critical
-        }
     }
 }
 
@@ -116,7 +90,7 @@ private struct LabRow: View {
         HStack(alignment: .center, spacing: 12) {
             // Status indicator dot
             Circle()
-                .fill(statusColor)
+                .fill(lab.status.color)
                 .frame(width: 8, height: 8)
 
             // Lab name
@@ -130,7 +104,7 @@ private struct LabRow: View {
             HStack(alignment: .lastTextBaseline, spacing: 2) {
                 Text(lab.value)
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundStyle(statusColor)
+                    .foregroundStyle(lab.status.color)
                 Text(lab.unit)
                     .font(.system(size: 11))
                     .foregroundStyle(DashboardTheme.secondary)
@@ -144,48 +118,14 @@ private struct LabRow: View {
         .padding(.vertical, 8)
     }
 
-    private var statusColor: Color {
-        switch lab.status {
-        case .normal:   return DashboardTheme.normal
-        case .warning:  return DashboardTheme.warning
-        case .critical: return DashboardTheme.critical
-        }
-    }
-
     @ViewBuilder
     private var trendArrow: some View {
         if let trend = lab.trend {
-            switch trend {
-            case .upward:
-                Image(systemName: "arrow.up")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(DashboardTheme.secondary)
-            case .down:
-                Image(systemName: "arrow.down")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(DashboardTheme.secondary)
-            case .stable:
-                Image(systemName: "arrow.right")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(DashboardTheme.tertiary)
-            }
+            Image(systemName: trend.symbolName)
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(trend.neutralTint)
         } else {
             Color.clear
-        }
-    }
-}
-
-// MARK: - All-normal state
-
-private struct AllNormalState: View {
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(DashboardTheme.normal)
-            Text("All labs within normal limits")
-                .font(.system(size: 13))
-                .foregroundStyle(DashboardTheme.secondary)
-            Spacer()
         }
     }
 }
