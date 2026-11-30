@@ -12,14 +12,13 @@
 import SwiftUI
 
 struct DashboardView: View {
-    @State var viewModel: HandoverViewModel
     @Environment(AppModel.self) private var appModel
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
         Group {
-            if let patient = viewModel.patient {
+            if let patient = appModel.patient {
                 PatientDashboardView(patient: patient)
             } else {
                 EmptyDashboardState()
@@ -60,18 +59,18 @@ private struct EmptyDashboardState: View {
 
 #Preview("Dashboard, BED-01") {
     let appModel = AppModel(initialBedNumber: "BED-01")
-    DashboardView(viewModel: appModel.handoverViewModel)
+    DashboardView()
         .environment(appModel)
 }
 
 #Preview("Dashboard, BED-02") {
     let appModel = AppModel(initialBedNumber: "BED-02")
-    DashboardView(viewModel: appModel.handoverViewModel)
+    DashboardView()
         .environment(appModel)
 }
 
 #Preview("Dashboard, BED-04") {
     let appModel = AppModel(initialBedNumber: "BED-04")
-    DashboardView(viewModel: appModel.handoverViewModel)
+    DashboardView()
         .environment(appModel)
 }

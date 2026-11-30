@@ -36,7 +36,7 @@ enum PatientDataLoader {
         return file.patients
     }
 
-    /// Convenience non-throwing variant — returns [] if anything goes wrong.
+    /// Convenience non-throwing variant; returns [] if anything goes wrong.
     /// Useful for SwiftUI previews and quick prototyping.
     static func loadOrEmpty() -> [Patient] {
         (try? load()) ?? []
@@ -46,20 +46,3 @@ enum PatientDataLoader {
         case fileNotFound
     }
 }
-
-// MARK: - Example usage in a ViewModel
-//
-// @Observable
-// final class HandoverViewModel {
-//     var patients: [Patient] = []
-//     var currentPatient: Patient?
-//
-//     init() {
-//         do {
-//             self.patients = try PatientDataLoader.load()
-//             self.currentPatient = patients.first
-//         } catch {
-//             print("Failed to load patient data: \(error)")
-//         }
-//     }
-// }

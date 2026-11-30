@@ -6,7 +6,6 @@ import RealityKitContent
 /// Mounts the ICU and patient attachments, routing clinical taps separately from ring dragging.
 struct ImmersiveView: View {
     @Environment(AppModel.self) private var appModel
-    @Environment(HandoverViewModel.self) private var handoverViewModel
     @State private var runtime = ImmersiveSceneController()
     @State private var frameSubscription: EventSubscription?
     @State private var ringDrag = OrbitRingDrag()
@@ -51,7 +50,7 @@ struct ImmersiveView: View {
             }
             runtime.update(deltaTime: 0, appModel: appModel)
         } attachments: {
-            if let patient = handoverViewModel.patient {
+            if let patient = appModel.patient {
                 ForEach(runtime.pointsOfInterest, id: \.id) { point in
                     if let component = point.components[PointOfInterestRuntimeComponent.self] {
                         Attachment(id: component.attachmentTag) {

@@ -44,11 +44,18 @@ class AppModel {
     var dashboard = DashboardPresentationState()
     var dashboardOrder = DashboardBoardState()
 
-    let handoverViewModel: HandoverViewModel
-    let patients = PatientDataLoader.loadOrEmpty()
+    /// The patient being handed over; falls back to the first patient when the bed is not found.
+    let patient: Patient?
 
     init(initialBedNumber: String = "BED-02") {
-        handoverViewModel = HandoverViewModel(initialBedNumber: initialBedNumber)
+        let patients: [Patient]
+        do {
+            patients = try PatientDataLoader.load()
+        } catch {
+            print("⚠️ Failed to load patients: \(error)")
+            patients = []
+        }
+        patient = patients.first { $0.bedNumber == initialBedNumber } ?? patients.first
         Task(name: "group session observation") {
             await observeGroupSessions()
         }
