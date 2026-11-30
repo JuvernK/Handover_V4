@@ -32,7 +32,7 @@ private struct LineTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(item.type)
+            Text(item.displayedType)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(DashboardTheme.foreground)
             Text(item.location)
@@ -53,7 +53,7 @@ private struct LineRow: View {
                 .font(.system(size: 6))
                 .foregroundStyle(DashboardTheme.secondary)
 
-            Text(line.type)
+            Text(line.displayedType)
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(DashboardTheme.foreground)
 
@@ -79,6 +79,7 @@ private struct LineRow: View {
 
 extension LineAccess {
     var isBlank: Bool { !type.isNotBlank && !location.isNotBlank }
+    var displayedType: String { type.isNotBlank ? type : "Type not recorded" }
 }
 
 extension Patient {

@@ -20,14 +20,15 @@ struct FamilyCard: View {
         CardScaffold(title: "Family", systemImage: "person.2.fill") {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Text(family.primaryContact)
+                    Text(family.displayedContact)
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(DashboardTheme.foreground)
+                        .foregroundStyle(family.primaryContact.isNotBlank
+                                         ? DashboardTheme.foreground : DashboardTheme.secondary)
 
                     BedsidePill(presentAtBedside: family.presentAtBedside)
                 }
 
-                if !family.notes.isEmpty {
+                if family.notes.isNotBlank {
                     Text(family.notes)
                         .font(.system(size: 13))
                         .foregroundStyle(DashboardTheme.secondary)
@@ -59,4 +60,8 @@ private struct BedsidePill: View {
     FamilyCard(patient: .preview("BED-01"))
         .frame(width: 420)
         .padding()
+}
+
+extension FamilyInfo {
+    var displayedContact: String { primaryContact.isNotBlank ? primaryContact : "No contact recorded" }
 }
