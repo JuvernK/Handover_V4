@@ -28,7 +28,7 @@ struct VitalsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Vitals (Past 12 hrs)", systemImage: "waveform.path.ecg", badge: .a)
+            CardHeader(title: "Vitals (Past 12 hrs)", systemImage: "waveform.path.ecg", badge: .assessment)
 
             Divider()
                 .padding(.horizontal, 12)
@@ -98,7 +98,7 @@ extension Patient {
                 .mock(label: "SpO₂", value: "97", unit: "%",
                       status: .normal,
                       history: [95, 95, 96, 96, 96, 97, 97, 97, 97, 97, 97, 97],
-                      trend: .up),
+                      trend: .upward),
                 .mock(label: "Temp", value: "37.1", unit: "°C",
                       status: .normal,
                       history: [37.0, 37.1, 37.2, 37.0, 37.1, 37.1, 37.0, 37.1, 37.1, 37.0, 37.1, 37.1],
@@ -110,7 +110,7 @@ extension Patient {
                 .mock(label: "MAP", value: "87", unit: "mmHg",
                       status: .normal,
                       history: [72, 75, 76, 78, 80, 82, 84, 85, 86, 87, 87, 87],
-                      trend: .up)
+                      trend: .upward)
             ],
             infusions: [],
             lines: [],
@@ -143,7 +143,7 @@ extension Patient {
                 .mock(label: "HR", value: "112", unit: "bpm",
                       status: .warning,
                       history: [106, 107, 108, 109, 110, 110, 111, 111, 112, 112, 112, 112],
-                      trend: .up),
+                      trend: .upward),
                 .mock(label: "SpO₂", value: "91", unit: "%",
                       status: .critical,
                       history: [94, 94, 93, 93, 92, 92, 92, 91, 91, 91, 91, 91],
@@ -151,11 +151,11 @@ extension Patient {
                 .mock(label: "Temp", value: "38.9", unit: "°C",
                       status: .warning,
                       history: [38.4, 38.5, 38.6, 38.6, 38.7, 38.7, 38.8, 38.8, 38.9, 38.9, 38.9, 38.9],
-                      trend: .up),
+                      trend: .upward),
                 .mock(label: "RR", value: "28", unit: "/min",
                       status: .critical,
                       history: [25, 25, 26, 26, 27, 27, 27, 28, 28, 28, 28, 28],
-                      trend: .up),
+                      trend: .upward),
                 .mock(label: "MAP", value: "70", unit: "mmHg",
                       status: .warning,
                       history: [70, 71, 70, 70, 71, 70, 70, 70, 70, 70, 70, 70],

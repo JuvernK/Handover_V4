@@ -6,6 +6,7 @@ struct OrbitNavigationView: View {
     @Environment(AppModel.self) private var appModel
 
     var body: some View {
+        let state = appModel.orbit.state
         VStack(spacing: 12) {
             HStack {
                 Button { appModel.orbit.step(-1) } label: {
@@ -16,7 +17,7 @@ struct OrbitNavigationView: View {
                     Label("Next", systemImage: "chevron.right")
                 }
             }
-            Text("\(appModel.orbit.state.frontIndex + 1) of \(OrbitCard.allCases.count) · \(appModel.orbit.state.frontCard.title)")
+            Text("\(state.frontIndex + 1) of \(OrbitCard.allCases.count) · \(state.frontCard.title)")
                 .font(.subheadline)
             Slider(value: Binding(
                 get: {

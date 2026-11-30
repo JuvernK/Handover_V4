@@ -27,7 +27,7 @@ struct LabsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Abnormal Labs", systemImage: "testtube.2", badge: .a)
+            CardHeader(title: "Abnormal Labs", systemImage: "testtube.2", badge: .assessment)
 
             Divider().padding(.horizontal, 12)
 
@@ -69,9 +69,9 @@ private struct LabTile: View {
                     .foregroundStyle(DashboardTheme.secondary)
                 Spacer(minLength: 8)
                 if let trend = lab.trend {
-                    Image(systemName: trend == .up ? "arrow.up" : trend == .down ? "arrow.down" : "arrow.right")
+                    Image(systemName: trend == .upward ? "arrow.up" : trend == .down ? "arrow.down" : "arrow.right")
                         .foregroundStyle(statusColor)
-                        .accessibilityLabel(trend == .up ? "Rising" : trend == .down ? "Falling" : "Stable")
+                        .accessibilityLabel(trend == .upward ? "Rising" : trend == .down ? "Falling" : "Stable")
                 }
             }
             ViewThatFits(in: .horizontal) {
@@ -156,7 +156,7 @@ private struct LabRow: View {
     private var trendArrow: some View {
         if let trend = lab.trend {
             switch trend {
-            case .up:
+            case .upward:
                 Image(systemName: "arrow.up")
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(DashboardTheme.secondary)
@@ -194,83 +194,87 @@ private struct AllNormalState: View {
 
 #if DEBUG
 extension Patient {
-    static var mockLabs_Ahmad: Patient {
-        let p = mockHeader_Ahmad
+    static var mockLabsAhmad: Patient {
+        let patient = mockHeaderAhmad
         return Patient(
-            id: p.id, bedNumber: p.bedNumber, mrn: p.mrn, name: p.name,
-            age: p.age, gender: p.gender, acuity: p.acuity,
-            codeStatus: p.codeStatus, allergies: p.allergies,
-            diagnosis: p.diagnosis, avatarImageName: p.avatarImageName,
-            icuAdmissionDate: p.icuAdmissionDate,
+            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
+            age: patient.age, gender: patient.gender, acuity: patient.acuity,
+            codeStatus: patient.codeStatus, allergies: patient.allergies,
+            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
+            icuAdmissionDate: patient.icuAdmissionDate,
             vitals: [], infusions: [], lines: [],
             labs: [
                 LabResult(id: "lb1", name: "Hb", value: "9.8", unit: "g/dL", status: .warning, trend: .down),
                 LabResult(id: "lb2", name: "K+", value: "3.5", unit: "mmol/L", status: .warning, trend: .stable),
-                LabResult(id: "lb3", name: "Creatinine", value: "112", unit: "µmol/L", status: .warning, trend: .up),
-                LabResult(id: "lb4", name: "Lactate", value: "1.4", unit: "mmol/L", status: .normal, trend: .stable),  // filtered out
+                LabResult(id: "lb3", name: "Creatinine", value: "112", unit: "µmol/L",
+                          status: .warning, trend: .upward),
+                // Normal results are filtered out.
+                LabResult(id: "lb4", name: "Lactate", value: "1.4", unit: "mmol/L", status: .normal, trend: .stable),
                 LabResult(id: "lb5", name: "INR", value: "1.6", unit: "", status: .warning, trend: .stable)
             ],
             systems: [], plan: [],
-            family: p.family, escalation: p.escalation
+            family: patient.family, escalation: patient.escalation
         )
     }
 
-    static var mockLabs_Siti: Patient {
-        let p = mockHeader_Siti
+    static var mockLabsSiti: Patient {
+        let patient = mockHeaderSiti
         return Patient(
-            id: p.id, bedNumber: p.bedNumber, mrn: p.mrn, name: p.name,
-            age: p.age, gender: p.gender, acuity: p.acuity,
-            codeStatus: p.codeStatus, allergies: p.allergies,
-            diagnosis: p.diagnosis, avatarImageName: p.avatarImageName,
-            icuAdmissionDate: p.icuAdmissionDate,
+            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
+            age: patient.age, gender: patient.gender, acuity: patient.acuity,
+            codeStatus: patient.codeStatus, allergies: patient.allergies,
+            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
+            icuAdmissionDate: patient.icuAdmissionDate,
             vitals: [], infusions: [], lines: [],
             labs: [
-                LabResult(id: "lb1", name: "WBC", value: "22.1", unit: "x10⁹/L", status: .critical, trend: .up),
-                LabResult(id: "lb2", name: "CRP", value: "310", unit: "mg/L", status: .critical, trend: .up),
-                LabResult(id: "lb3", name: "Lactate", value: "3.8", unit: "mmol/L", status: .critical, trend: .up),
-                LabResult(id: "lb4", name: "Procalcitonin", value: "45", unit: "ng/mL", status: .critical, trend: .up),
-                LabResult(id: "lb5", name: "Creatinine", value: "198", unit: "µmol/L", status: .critical, trend: .up),
+                LabResult(id: "lb1", name: "WBC", value: "22.1", unit: "x10⁹/L", status: .critical, trend: .upward),
+                LabResult(id: "lb2", name: "CRP", value: "310", unit: "mg/L", status: .critical, trend: .upward),
+                LabResult(id: "lb3", name: "Lactate", value: "3.8", unit: "mmol/L", status: .critical, trend: .upward),
+                LabResult(id: "lb4", name: "Procalcitonin", value: "45", unit: "ng/mL",
+                          status: .critical, trend: .upward),
+                LabResult(id: "lb5", name: "Creatinine", value: "198", unit: "µmol/L",
+                          status: .critical, trend: .upward),
                 LabResult(id: "lb6", name: "Platelets", value: "88", unit: "x10⁹/L", status: .warning, trend: .down)
             ],
             systems: [], plan: [],
-            family: p.family, escalation: p.escalation
+            family: patient.family, escalation: patient.escalation
         )
     }
 
-    static var mockLabs_AllNormal: Patient {
-        let p = mockHeader_Ahmad
+    static var mockLabsAllNormal: Patient {
+        let patient = mockHeaderAhmad
         return Patient(
-            id: p.id, bedNumber: p.bedNumber, mrn: p.mrn, name: p.name,
-            age: p.age, gender: p.gender, acuity: p.acuity,
-            codeStatus: p.codeStatus, allergies: p.allergies,
-            diagnosis: p.diagnosis, avatarImageName: p.avatarImageName,
-            icuAdmissionDate: p.icuAdmissionDate,
+            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
+            age: patient.age, gender: patient.gender, acuity: patient.acuity,
+            codeStatus: patient.codeStatus, allergies: patient.allergies,
+            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
+            icuAdmissionDate: patient.icuAdmissionDate,
             vitals: [], infusions: [], lines: [],
             labs: [
                 LabResult(id: "lb1", name: "Hb", value: "13.5", unit: "g/dL", status: .normal, trend: .stable),
                 LabResult(id: "lb2", name: "K+", value: "4.2", unit: "mmol/L", status: .normal, trend: .stable)
             ],
             systems: [], plan: [],
-            family: p.family, escalation: p.escalation
+            family: patient.family, escalation: patient.escalation
         )
     }
 }
 #endif
 
 #Preview("Mixed — Ahmad") {
-    LabsCard(patient: .mockLabs_Ahmad)
+    LabsCard(patient: .mockLabsAhmad)
         .frame(width: 360)
         .padding()
 }
 
 #Preview("Critical — Siti") {
-    LabsCard(patient: .mockLabs_Siti)
+    LabsCard(patient: .mockLabsSiti)
         .frame(width: 360)
         .padding()
 }
 
 #Preview("All normal") {
-    LabsCard(patient: .mockLabs_AllNormal)
+    LabsCard(patient: .mockLabsAllNormal)
         .frame(width: 360)
         .padding()
 }

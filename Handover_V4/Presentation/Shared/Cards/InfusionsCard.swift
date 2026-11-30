@@ -21,7 +21,7 @@ struct InfusionsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Active Infusions", systemImage: "drop.fill", badge: .a)
+            CardHeader(title: "Active Infusions", systemImage: "drop.fill", badge: .assessment)
 
             Divider().padding(.horizontal, 12)
 
@@ -150,14 +150,14 @@ private struct EmptyState: View {
 
 #if DEBUG
 extension Patient {
-    static var mockInfusions_Ahmad: Patient {
-        let p = mockHeader_Ahmad
+    static var mockInfusionsAhmad: Patient {
+        let patient = mockHeaderAhmad
         return Patient(
-            id: p.id, bedNumber: p.bedNumber, mrn: p.mrn, name: p.name,
-            age: p.age, gender: p.gender, acuity: p.acuity,
-            codeStatus: p.codeStatus, allergies: p.allergies,
-            diagnosis: p.diagnosis, avatarImageName: p.avatarImageName,
-            icuAdmissionDate: p.icuAdmissionDate,
+            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
+            age: patient.age, gender: patient.gender, acuity: patient.acuity,
+            codeStatus: patient.codeStatus, allergies: patient.allergies,
+            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
+            icuAdmissionDate: patient.icuAdmissionDate,
             vitals: [],
             infusions: [
                 Infusion(id: "i1", drugName: "Noradrenaline", dose: "0.05 mcg/kg/min",
@@ -168,18 +168,18 @@ extension Patient {
                          route: "IV", purpose: "BSL target 6-10", isHighAlert: true)
             ],
             lines: [], labs: [], systems: [], plan: [],
-            family: p.family, escalation: p.escalation
+            family: patient.family, escalation: patient.escalation
         )
     }
 
-    static var mockInfusions_Siti: Patient {
-        let p = mockHeader_Siti
+    static var mockInfusionsSiti: Patient {
+        let patient = mockHeaderSiti
         return Patient(
-            id: p.id, bedNumber: p.bedNumber, mrn: p.mrn, name: p.name,
-            age: p.age, gender: p.gender, acuity: p.acuity,
-            codeStatus: p.codeStatus, allergies: p.allergies,
-            diagnosis: p.diagnosis, avatarImageName: p.avatarImageName,
-            icuAdmissionDate: p.icuAdmissionDate,
+            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
+            age: patient.age, gender: patient.gender, acuity: patient.acuity,
+            codeStatus: patient.codeStatus, allergies: patient.allergies,
+            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
+            icuAdmissionDate: patient.icuAdmissionDate,
             vitals: [],
             infusions: [
                 Infusion(id: "i1", drugName: "Noradrenaline", dose: "0.15 mcg/kg/min",
@@ -198,20 +198,20 @@ extension Patient {
                          route: "IV", purpose: "Analgesia", isHighAlert: true)
             ],
             lines: [], labs: [], systems: [], plan: [],
-            family: p.family, escalation: p.escalation
+            family: patient.family, escalation: patient.escalation
         )
     }
 }
 #endif
 
 #Preview("Infusions — Ahmad (3 drugs, all high-alert)") {
-    InfusionsCard(patient: .mockInfusions_Ahmad)
+    InfusionsCard(patient: .mockInfusionsAhmad)
         .frame(width: 380)
         .padding()
 }
 
 #Preview("Infusions — Siti (7 drugs, mixed)") {
-    InfusionsCard(patient: .mockInfusions_Siti)
+    InfusionsCard(patient: .mockInfusionsSiti)
         .frame(width: 380)
         .padding()
 }

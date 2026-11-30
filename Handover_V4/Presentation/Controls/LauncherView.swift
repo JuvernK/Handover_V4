@@ -4,7 +4,8 @@
 //
 //  Created by Juvern Khor on 8/9/2026.
 //
-// Flow: Handover_V4App -> LauncherView -> AppModel + ToggleImmersiveSpaceButton + DashboardView; SharePlayTogether -> Share menu.
+// Flow: HandoverV4App -> LauncherView -> AppModel + ToggleImmersiveSpaceButton + DashboardView; SharePlayTogether
+// -> Share menu.
 // Window transitions belong to the persistent windows because ImmersiveView
 // may be tearing down when the immersive space closes.
 
@@ -16,7 +17,7 @@ struct LauncherView: View {
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
 
-    // Same key Handover_V4App reads to set colorScheme on every window/scene,
+    // Same key HandoverV4App reads to set colorScheme on every window/scene,
     // so this toggle controls appearance across Dashboard, Spatial, and Orbit.
     @AppStorage("handoverUsesDarkAppearance") private var usesDarkAppearance = true
 

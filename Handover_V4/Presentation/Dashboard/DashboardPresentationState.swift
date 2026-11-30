@@ -1,4 +1,5 @@
-// Flow: PatientDashboardView -> AppModel.dashboard -> DashboardPresentationState -> section detail disclosure + SharePlay snapshot.
+// Flow: PatientDashboardView -> AppModel.dashboard -> DashboardPresentationState -> section detail disclosure +
+// SharePlay snapshot.
 import Foundation
 
 /// Five navigation destinations; Introduction is a permanent header.

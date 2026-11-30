@@ -197,15 +197,15 @@ struct VitalSign: Identifiable, Codable, Hashable {
 
     /// Formatted "low – high" string (e.g. "76 – 102") suitable for display.
     var rangeDisplay: String {
-        guard let lo = historyMin, let hi = historyMax else { return "" }
-        return "\(formatNumber(lo)) – \(formatNumber(hi))"
+        guard let minimum = historyMin, let maximum = historyMax else { return "" }
+        return "\(formatNumber(minimum)) – \(formatNumber(maximum))"
     }
 
-    private func formatNumber(_ n: Double) -> String {
-        if n.truncatingRemainder(dividingBy: 1) == 0 {
-            return String(Int(n))
+    private func formatNumber(_ number: Double) -> String {
+        if number.truncatingRemainder(dividingBy: 1) == 0 {
+            return String(Int(number))
         }
-        return String(format: "%.1f", n)
+        return String(format: "%.1f", number)
     }
 }
 

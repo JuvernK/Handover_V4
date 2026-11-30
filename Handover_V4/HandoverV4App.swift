@@ -1,18 +1,19 @@
 //
-//  Handover_V4App.swift
+//  HandoverV4App.swift
 //  Handover_V4
 //
 //  Created by Juvern Khor on 29/4/2026.
 //
 
-// Flow: Handover_V4App -> LauncherView -> DashboardView -> PatientDashboardView; AppModel -> ImmersiveView; SharePlay shares the dashboard window.
+// Flow: HandoverV4App -> LauncherView -> DashboardView -> PatientDashboardView; AppModel -> ImmersiveView;
+// SharePlay shares the dashboard window.
 import SwiftUI
 import RealityKit
 import RealityKitContent
 import GroupActivities
 
 @main
-struct Handover_V4App: App {
+struct HandoverV4App: App {
 
     @State private var appModel = AppModel()
 

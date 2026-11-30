@@ -1,4 +1,5 @@
-// Flow: AppModel -> SharedHandoverReplica -> SharedHandoverMessage -> SessionController; remote messages return the same way.
+// Flow: AppModel -> SharedHandoverReplica -> SharedHandoverMessage -> SessionController; remote messages return the
+// same way.
 import Foundation
 
 /// This device's copy of the shared snapshot and its version, kept apart from SharePlay

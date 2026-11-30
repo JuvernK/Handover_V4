@@ -49,7 +49,7 @@ struct SystemsAssessmentCard: View {
                 .padding(.top, 8)
                 .padding(.bottom, 16)
             } else {
-                CardHeader(title: "Systems Assessment", systemImage: "stethoscope", badge: .a)
+                CardHeader(title: "Systems Assessment", systemImage: "stethoscope", badge: .assessment)
             }
 
             if !isHandoverSidebar { Divider().padding(.horizontal, 12) }
@@ -193,24 +193,26 @@ private extension BodySystem {
 
 #if DEBUG
 extension Patient {
-    static var mockSystems_Ahmad: Patient {
-        let p = mockHeader_Ahmad
+    static var mockSystemsAhmad: Patient {
+        let patient = mockHeaderAhmad
         return Patient(
-            id: p.id, bedNumber: p.bedNumber, mrn: p.mrn, name: p.name,
-            age: p.age, gender: p.gender, acuity: p.acuity,
-            codeStatus: p.codeStatus, allergies: p.allergies,
-            diagnosis: p.diagnosis, avatarImageName: p.avatarImageName,
-            icuAdmissionDate: p.icuAdmissionDate,
+            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
+            age: patient.age, gender: patient.gender, acuity: patient.acuity,
+            codeStatus: patient.codeStatus, allergies: patient.allergies,
+            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
+            icuAdmissionDate: patient.icuAdmissionDate,
             vitals: [], infusions: [], lines: [], labs: [],
             systems: [
                 SystemAssessment(id: "s1", system: .neuro,
                                  summary: "Alert and oriented x3. Pain score 4/10. Morphine PCA initiated.",
                                  concerns: []),
                 SystemAssessment(id: "s2", system: .respiratory,
-                                 summary: "Extubated, on face mask O₂ 6L/min. Chest physio started. Bilateral chest drains — serosanguinous fluid.",
+                                 summary: "Extubated, on face mask O₂ 6L/min. Chest physio started. Bilateral " +
+                                     "chest drains — serosanguinous fluid.",
                                  concerns: ["Monitor chest drain output for haemothorax"]),
                 SystemAssessment(id: "s3", system: .cardiovascular,
-                                 summary: "NSR on telemetry. Weaning noradrenaline. Chest drains: R=50 mL, L=60 mL since op.",
+                                 summary: "NSR on telemetry. Weaning noradrenaline. Chest drains: R=50 mL, L=60 " +
+                                     "mL since op.",
                                  concerns: ["Watch for post-op AF"]),
                 SystemAssessment(id: "s4", system: .renal,
                                  summary: "UO 0.8 mL/kg/hr. IDC in situ. Cr baseline 98 — mild AKI watch.",
@@ -223,31 +225,35 @@ extension Patient {
                                  concerns: [])
             ],
             plan: [],
-            family: p.family, escalation: p.escalation
+            family: patient.family, escalation: patient.escalation
         )
     }
 
-    static var mockSystems_Siti: Patient {
-        let p = mockHeader_Siti
+    static var mockSystemsSiti: Patient {
+        let patient = mockHeaderSiti
         return Patient(
-            id: p.id, bedNumber: p.bedNumber, mrn: p.mrn, name: p.name,
-            age: p.age, gender: p.gender, acuity: p.acuity,
-            codeStatus: p.codeStatus, allergies: p.allergies,
-            diagnosis: p.diagnosis, avatarImageName: p.avatarImageName,
-            icuAdmissionDate: p.icuAdmissionDate,
+            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
+            age: patient.age, gender: patient.gender, acuity: patient.acuity,
+            codeStatus: patient.codeStatus, allergies: patient.allergies,
+            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
+            icuAdmissionDate: patient.icuAdmissionDate,
             vitals: [], infusions: [], lines: [], labs: [],
             systems: [
                 SystemAssessment(id: "s1", system: .neuro,
-                                 summary: "Sedated — Propofol 20 mL/hr + Fentanyl 25 mcg/hr. RASS -2. Daily wake-up trial planned at 0600.",
+                                 summary: "Sedated — Propofol 20 mL/hr + Fentanyl 25 mcg/hr. RASS -2. Daily " +
+                                     "wake-up trial planned at 0600.",
                                  concerns: []),
                 SystemAssessment(id: "s2", system: .respiratory,
-                                 summary: "Mechanically ventilated. Thick yellow-green secretions, q2h suction. CXR: RLL consolidation. Prone considered if P/F <150.",
+                                 summary: "Mechanically ventilated. Thick yellow-green secretions, q2h suction. " +
+                                     "CXR: RLL consolidation. Prone considered if P/F <150.",
                                  concerns: ["Severe pneumonia", "Prone positioning may be required"]),
                 SystemAssessment(id: "s3", system: .cardiovascular,
-                                 summary: "Tachycardic. On dual vasopressors. Echo yesterday: LVEF 50%, no effusion. Septic source = lungs.",
+                                 summary: "Tachycardic. On dual vasopressors. Echo yesterday: LVEF 50%, no " +
+                                     "effusion. Septic source = lungs.",
                                  concerns: ["High vasopressor requirements"]),
                 SystemAssessment(id: "s4", system: .renal,
-                                 summary: "UO 20 mL/hr (declining). AKI Stage 2. Cr trending up. Nephrology aware — may need CRRT.",
+                                 summary: "UO 20 mL/hr (declining). AKI Stage 2. Cr trending up. Nephrology " +
+                                     "aware — may need CRRT.",
                                  concerns: ["Worsening AKI", "CRRT pending"]),
                 SystemAssessment(id: "s5", system: .gastrointestinal,
                                  summary: "NGT in situ. EN at 20 mL/hr (target 60 mL/hr). Omeprazole 40 mg IV OD.",
@@ -260,20 +266,20 @@ extension Patient {
                                  concerns: ["Source control critical"])
             ],
             plan: [],
-            family: p.family, escalation: p.escalation
+            family: patient.family, escalation: patient.escalation
         )
     }
 }
 #endif
 
 #Preview("Systems — Ahmad (6 systems)") {
-    SystemsAssessmentCard(patient: .mockSystems_Ahmad)
+    SystemsAssessmentCard(patient: .mockSystemsAhmad)
         .frame(width: 600)
         .padding()
 }
 
 #Preview("Systems — Siti (7 systems)") {
-    SystemsAssessmentCard(patient: .mockSystems_Siti)
+    SystemsAssessmentCard(patient: .mockSystemsSiti)
         .frame(width: 600)
         .padding()
 }

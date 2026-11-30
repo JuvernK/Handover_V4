@@ -27,7 +27,9 @@ struct ImmersiveView: View {
                 }
                 do {
                     let audioEntity = Entity()
-                    let resource = try await AudioFileResource(named: "icu_ambience", configuration: .init(shouldLoop: true))
+                    let resource = try await AudioFileResource(
+                        named: "icu_ambience", configuration: .init(shouldLoop: true)
+                    )
                     audioEntity.components.set(AmbientAudioComponent())
                     room.addChild(audioEntity)
                     audioEntity.prepareAudio(resource).play()

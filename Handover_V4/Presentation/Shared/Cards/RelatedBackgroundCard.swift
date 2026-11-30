@@ -29,7 +29,7 @@ struct RelatedBackgroundCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Related Background", systemImage: "person.text.rectangle", badge: .b)
+            CardHeader(title: "Related Background", systemImage: "person.text.rectangle", badge: .background)
 
             Divider().padding(.horizontal, 12)
 
@@ -151,13 +151,13 @@ private struct EmptyState: View {
 
 #if DEBUG
 extension Patient {
-    static var mockRelatedBackground_Ahmad: Patient {
-        let p = mockHeader_Ahmad
+    static var mockRelatedBackgroundAhmad: Patient {
+        let patient = mockHeaderAhmad
         return Patient(
-            id: p.id, bedNumber: p.bedNumber, mrn: p.mrn, name: p.name,
-            age: p.age, gender: p.gender, acuity: p.acuity,
-            codeStatus: p.codeStatus, allergies: p.allergies,
-            diagnosis: p.diagnosis,
+            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
+            age: patient.age, gender: patient.gender, acuity: patient.acuity,
+            codeStatus: patient.codeStatus, allergies: patient.allergies,
+            diagnosis: patient.diagnosis,
             relatedBackground: RelatedBackground(
                 pastMedicalHistory: [
                     "Triple-vessel coronary artery disease",
@@ -165,25 +165,26 @@ extension Patient {
                     "Type 2 diabetes mellitus",
                     "Hyperlipidaemia"
                 ],
-                presentingComplaint: "Elective ICU admission after coronary artery bypass grafting x3 for progressive exertional angina and positive stress testing.",
+                presentingComplaint: "Elective ICU admission after coronary artery bypass grafting x3 for " +
+                    "progressive exertional angina and positive stress testing.",
                 socialHistory: [
                     "Ex-smoker with approximately 30 pack-year history; stopped 5 years ago",
                     "Lives with spouse and was independent with activities of daily living pre-operatively"
                 ],
                 relevantContext: []
             ),
-            avatarImageName: p.avatarImageName,
-            icuAdmissionDate: p.icuAdmissionDate,
+            avatarImageName: patient.avatarImageName,
+            icuAdmissionDate: patient.icuAdmissionDate,
             vitals: [], infusions: [], lines: [], labs: [], systems: [], plan: [],
-            family: p.family,
-            escalation: p.escalation
+            family: patient.family,
+            escalation: patient.escalation
         )
     }
 }
 #endif
 
 #Preview("Related Background — Ahmad") {
-    RelatedBackgroundCard(patient: .mockRelatedBackground_Ahmad)
+    RelatedBackgroundCard(patient: .mockRelatedBackgroundAhmad)
         .frame(width: 420)
         .padding()
 }

@@ -1,17 +1,37 @@
 # Handover V4
 
-Handover V4 is a visionOS research prototype for ICU handover. Explore within the study scope, reuse existing components where they fit, and record decisions that change the study setup or a shared architecture boundary.
+Handover V4 is a visionOS research prototype for ICU handover.
 
-When a change has a meaningful impact, summarize its main benefit and downside in one sentence.
+## Communication
 
-Start implementation on a task branch from `main`. Get approval before merging or pushing. After an approved merge, verify the changes are in `main` and remove the local task branch once it is clean and unused.
+- Chat primarily in Simplified Chinese, keeping established technical terms in English. Write repository files, comments, commits and PRs in English.
+- Be concise and conversational; lead with the conclusion. Do not use em dashes.
+- For decisions affecting architecture, dependencies, data models or workflow, include one sentence explaining the main benefit and downside.
+- Do not add AI attribution or Co-authored-by lines to commits, issues or PRs.
 
-Reproduce bugs through the affected user flow first. For Swift changes, run `sh Tests/run-checks.sh` and build the visionOS app:
+## Workflow
+
+- For new tasks, branch from the latest `main` using `feat/`, `fix/`, `refactor/`, `docs/`, `test/` or `chore/` plus a short kebab-case description. Work on the current branch when explicitly requested. Never implement or commit directly on `main`.
+- Before non-trivial edits, state the plan and affected files. Keep changes focused and maintainable; get buy-in before adding complexity for speculative edge cases.
+- Reproduce bugs through the affected user flow before fixing them. During E2E checks, flag UI problems and address them where appropriate.
+- Push the branch and open a Draft PR against `main`. Fix failing CI checks before requesting final review; the user merges.
+- PRs explain motivation, user-visible effects, validation and related issues. For non-trivial changes, obtain an independent review against tests and applicable data-model rules before leaving Draft.
+- For UI changes, provide before and after visionOS Simulator screenshots. If upload is unavailable, save them outside the repo and report the path. Only curated images under `docs/images/` may be committed.
+
+## Implementation
+
+- Reuse existing types and components before introducing new ones; explain why a new abstraction is needed. Extract shared code on the third occurrence and justify abstractions in the PR.
+- Get explicit approval before adding third-party dependencies or changing the data schema. Use consistent domain terminology and record decisions affecting the study setup or shared architecture in `docs/adr/`.
+- Use standard Swift conventions and comments only where needed to explain intent. Keep generated output, machine-specific settings and secrets out of Git; update `.gitignore` as needed.
+- For new screens, controls or navigation patterns, consult the specific [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/) page and name it in the PR. Prefer native SwiftUI components and system styles. Small UI tweaks need no lookup.
+
+## Validation
+
+For Swift changes, run strict SwiftLint and build the visionOS app:
 
 ```sh
+swiftlint lint --strict --no-cache
 xcodebuild -project Handover_V4.xcodeproj -scheme Handover_V4 -destination 'generic/platform=visionOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO build
 ```
 
-- **Presentation and scene**: see [presentation modes](docs/presentation-modes.md) for interactions, RealityKit authoring, and simulator or device checks.
-- **Synchronization**: see [SharePlay](docs/shareplay.md) for shared state and two-device validation.
-- **Terminology and decisions**: see [CONTEXT.md](CONTEXT.md) and the relevant [ADRs](docs/adr/).
+Validate affected interactions in the simulator or on device. Shared-session changes require two-device checks. The repository currently has no automated test suite; lint and a successful build do not establish behavioral, E2E or synchronization coverage. Report what ran and any validation gaps before requesting review. Document setup and local validation commands when introducing a framework.

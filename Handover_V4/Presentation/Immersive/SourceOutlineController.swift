@@ -63,7 +63,10 @@ final class SourceOutlineController {
         var material = UnlitMaterial(applyPostProcessToneMap: false)
         material.color = .init(tint: UIColor(red: 0.15, green: 0.95, blue: 1, alpha: 1))
         material.faceCulling = .front
-        let shell = ModelEntity(mesh: model.mesh, materials: Array(repeating: material, count: max(1, model.materials.count)))
+        let shell = ModelEntity(
+            mesh: model.mesh,
+            materials: Array(repeating: material, count: max(1, model.materials.count))
+        )
         shell.name = "SourceOutline_\(entity.name)"
         shell.scale = scale
         shell.position = bounds.center * (SIMD3<Float>(repeating: 1) - scale)
