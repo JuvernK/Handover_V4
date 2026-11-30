@@ -1,4 +1,5 @@
-// Flow: PatientDashboardView -> AppModel -> DashboardBoardState -> shared section order; FlowBoardLayout -> DashboardBoardGeometry -> measured frames.
+// Flow: PatientDashboardView -> AppModel -> DashboardBoardState -> shared section order; FlowBoardLayout ->
+// DashboardBoardGeometry -> measured frames.
 import Foundation
 import CoreGraphics
 

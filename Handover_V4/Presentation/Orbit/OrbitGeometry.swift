@@ -49,7 +49,10 @@ struct OrbitGeometry {
             let start = path.point(at: Double(index) * Double(OrbitCard.allCases.count) / Double(segments))
             let end = path.point(at: Double(index + 1) * Double(OrbitCard.allCases.count) / Double(segments))
             let length = simd_distance(start, end)
-            let segment = ModelEntity(mesh: .generateCylinder(height: length * 1.02, radius: 0.006), materials: [material])
+            let segment = ModelEntity(
+                mesh: .generateCylinder(height: length * 1.02, radius: 0.006),
+                materials: [material]
+            )
             segment.position = (start + end) / 2
             segment.orientation = simd_quatf(from: SIMD3<Float>(0, 1, 0), to: simd_normalize(end - start))
             segment.components.set(InputTargetComponent())

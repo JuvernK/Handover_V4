@@ -14,7 +14,7 @@ struct SituationCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Working Diagnosis", systemImage: "waveform.path.ecg.rectangle", badge: .s)
+            CardHeader(title: "Working Diagnosis", systemImage: "waveform.path.ecg.rectangle", badge: .situation)
 
             Divider().padding(.horizontal, 12)
 
@@ -86,13 +86,13 @@ private struct StatusPill: View {
 // MARK: - Previews
 
 #Preview("Situation — Ahmad") {
-    SituationCard(patient: .mockHeader_Ahmad)
+    SituationCard(patient: .mockHeaderAhmad)
         .frame(width: 420)
         .padding()
 }
 
 #Preview("Situation — Siti") {
-    SituationCard(patient: .mockHeader_Siti)
+    SituationCard(patient: .mockHeaderSiti)
         .frame(width: 420)
         .padding()
 }

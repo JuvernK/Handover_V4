@@ -47,7 +47,7 @@ enum VitalStatus: String, Codable, CaseIterable {
 
 /// Direction a lab value is moving — for trend arrows on lab results.
 enum Trend: String, Codable, CaseIterable {
-    case up
+    case upward = "up"
     case down
     case stable
 }

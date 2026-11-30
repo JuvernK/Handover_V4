@@ -36,7 +36,7 @@ def Xform "Root"
         {
             quatf xformOp:orient = (1, 0, 6.9280863e-16, 0)
             float3 xformOp:scale = (100, 100, 100)
-            float3 xformOp:translate = (-130.65706, 218.78696, -170.33586)
+            float3 xformOp:translate = (-100, 210, -121)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitCustomComponent "RealityKitContent_PointOfInterestComponent"
@@ -60,7 +60,7 @@ def Xform "Root"
             {
                 quatf xformOp:orient = (1, 0, 0, 0)
                 float3 xformOp:scale = (1, 1, 1)
-                float3 xformOp:translate = (51.99701, 0.000015854834, -15.595528)
+                float3 xformOp:translate = (65, 0, 39)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
                 over "default_11"
@@ -159,7 +159,7 @@ def Xform "Root"
             {
                 quatf xformOp:orient = (1, 0, 0, 0)
                 float3 xformOp:scale = (1, 1, 1)
-                float3 xformOp:translate = (0, 0, 0)
+                float3 xformOp:translate = (0, 0, 90)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
             }
 
@@ -167,7 +167,7 @@ def Xform "Root"
             {
                 quatf xformOp:orient = (1, 0, 0, 0)
                 float3 xformOp:scale = (1, 1, 1)
-                float3 xformOp:translate = (0, 0, 0)
+                float3 xformOp:translate = (-25, 0, 48)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
             }
 
@@ -175,7 +175,7 @@ def Xform "Root"
             {
                 quatf xformOp:orient = (1, 0, 0, 0)
                 float3 xformOp:scale = (1, 1, 1)
-                float3 xformOp:translate = (0, 0, 0)
+                float3 xformOp:translate = (290, 0, 78)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
             }
 
@@ -183,7 +183,7 @@ def Xform "Root"
             {
                 quatf xformOp:orient = (1, 0, 0, 0)
                 float3 xformOp:scale = (1, 1, 1)
-                float3 xformOp:translate = (0, 0, 0)
+                float3 xformOp:translate = (100, 0, 212)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
             }
 
@@ -195,7 +195,7 @@ def Xform "Root"
             {
                 quatf xformOp:orient = (0.70710677, 0, 0.70710677, 0)
                 float3 xformOp:scale = (1, 1, 1)
-                float3 xformOp:translate = (134.91452, 0.00001633167, -4.54689)
+                float3 xformOp:translate = (123, 0, 18)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
             }
 
@@ -211,8 +211,8 @@ def Xform "Root"
         over "Spline"
         {
             quatf xformOp:orient = (1, 0, 0, 0)
-            float3 xformOp:scale = (1, 1, 1)
-            float3 xformOp:translate = (10.160403, 124.70585, -131.02068)
+            float3 xformOp:scale = (1.2, 1, 0.3)
+            float3 xformOp:translate = (10.160403, 124.70585, -221.02068)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
 
@@ -220,7 +220,7 @@ def Xform "Root"
         {
             quatf xformOp:orient = (-9.640376e-8, 9.1855256e-8, 0.72397983, 0.6898211)
             float3 xformOp:scale = (1.0000005, 1.0000002, 1.0000002)
-            float3 xformOp:translate = (11, 103.5, -206.6)
+            float3 xformOp:translate = (11, 103.5, -296.6)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
 
@@ -233,7 +233,7 @@ def Xform "Root"
         {
             quatf xformOp:orient = (4.371139e-8, 0, 1, 0)
             float3 xformOp:scale = (100, 100, 100)
-            float3 xformOp:translate = (146.27217, 143.33313, -224.57703)
+            float3 xformOp:translate = (-203, 218, -182)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitCustomComponent "RealityKitContent_PointOfInterestComponent"
@@ -255,7 +255,7 @@ def Xform "Root"
             int ui:nodegraph:node:stackingOrder = 1
             quatf xformOp:orient = (4.371139e-8, 0, 1, 0)
             float3 xformOp:scale = (5662.4595, 5662.4595, 5662.4595)
-            float3 xformOp:translate = (-96.03342, 179.69327, -145.97688)
+            float3 xformOp:translate = (-96.03342, 179.69327, -235.97688)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitCustomComponent "RealityKitContent_PointOfInterestComponent"
@@ -277,7 +277,7 @@ def Xform "Root"
             int ui:nodegraph:node:stackingOrder = 2
             quatf xformOp:orient = (4.3711395e-8, 0, 1, 0)
             float3 xformOp:scale = (5662.4585, 5662.4585, 5662.4585)
-            float3 xformOp:translate = (34.42374, 135.16136, -290.31903)
+            float3 xformOp:translate = (34.42374, 135.16136, -380.31903)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitCustomComponent "RealityKitContent_PointOfInterestComponent"
@@ -299,7 +299,7 @@ def Xform "Root"
             int ui:nodegraph:node:stackingOrder = 2
             quatf xformOp:orient = (4.3711395e-8, 0, 1, 0)
             float3 xformOp:scale = (5662.4585, 5662.4585, 5662.4585)
-            float3 xformOp:translate = (20.419333, 157.97757, -310.55414)
+            float3 xformOp:translate = (20.419333, 157.97757, -400.55414)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitCustomComponent "RealityKitContent_PointOfInterestComponent"
@@ -321,7 +321,7 @@ def Xform "Root"
             int ui:nodegraph:node:stackingOrder = 2
             quatf xformOp:orient = (4.3711395e-8, 0, 1, 0)
             float3 xformOp:scale = (5662.4585, 5662.4585, 5662.4585)
-            float3 xformOp:translate = (-7.0798025, 137.43462, -226.28363)
+            float3 xformOp:translate = (174, 158, -253)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitCustomComponent "RealityKitContent_PointOfInterestComponent"
@@ -338,7 +338,7 @@ def Xform "Root"
         {
             quatf xformOp:orient = (4.371139e-8, 0, 1, 0)
             float3 xformOp:scale = (100, 100, 100)
-            float3 xformOp:translate = (-17.834776, 131.98936, -129.75156)
+            float3 xformOp:translate = (-17.834776, 131.98936, -219.75156)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitCustomComponent "RealityKitContent_PointOfInterestComponent"
@@ -354,7 +354,7 @@ def Xform "Root"
         {
             quatf xformOp:orient = (4.371139e-8, 0, 1, 0)
             float3 xformOp:scale = (100, 100, 100)
-            float3 xformOp:translate = (-48.768402, 147.44582, -130.74901)
+            float3 xformOp:translate = (-48.768402, 147.44582, -220.74901)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitCustomComponent "RealityKitContent_PointOfInterestComponent"
@@ -374,7 +374,7 @@ def Xform "Root"
             reorder nameChildren = ["Escalation", "RealityKitContent_PointOfInterestComponent", "System"]
             quatf xformOp:orient = (4.371139e-8, 0, 1, 0)
             float3 xformOp:scale = (5662.4604, 5662.4604, 5662.4604)
-            float3 xformOp:translate = (107.15855, 174.32875, -154.5463)
+            float3 xformOp:translate = (-185, 185, -275)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitCustomComponent "RealityKitContent_PointOfInterestComponent"
@@ -391,7 +391,7 @@ def Xform "Root"
         {
             quatf xformOp:orient = (4.371139e-8, 0, 1, 0)
             float3 xformOp:scale = (100, 100, 100)
-            float3 xformOp:translate = (-36.512074, 106.87428, -134.71674)
+            float3 xformOp:translate = (-36.512074, 106.87428, -224.71674)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitCustomComponent "RealityKitContent_PointOfInterestComponent"
@@ -409,7 +409,7 @@ def Xform "Root"
         int ui:nodegraph:node:stackingOrder = 2
         quatf xformOp:orient = (1, 0, 0, 0)
         float3 xformOp:scale = (1, 1, 1)
-        float3 xformOp:translate = (-1.5506932, 0.65749073, -1.8447568)
+        float3 xformOp:translate = (-1.5506932, 0.65749073, -0.9447568)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
         def Xform "PatientInformationSlot"

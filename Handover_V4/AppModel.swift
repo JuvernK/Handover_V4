@@ -1,4 +1,5 @@
-// Flow: LauncherView + ImmersiveView + PatientDashboardView -> AppModel -> OrbitController + SharedHandoverReplica -> SessionController.
+// Flow: LauncherView + ImmersiveView + PatientDashboardView -> AppModel -> OrbitController + SharedHandoverReplica
+// -> SessionController.
 //
 //  AppModel.swift
 //  Handover_V4

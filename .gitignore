@@ -40,10 +40,3 @@ xcdebugger/
 
 *.log
 *.tmp
-
-# =========================
-# Claude Code (local tooling)
-# =========================
-
-# Personal agent config.
-.claude/settings.local.json

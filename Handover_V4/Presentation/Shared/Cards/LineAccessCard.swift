@@ -17,7 +17,7 @@ struct LinesAccessCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Lines & Access", systemImage: "cable.connector", badge: .a)
+            CardHeader(title: "Lines & Access", systemImage: "cable.connector", badge: .assessment)
 
             Divider().padding(.horizontal, 12)
 
@@ -110,14 +110,14 @@ private struct EmptyState: View {
 
 #if DEBUG
 extension Patient {
-    static var mockLines_Ahmad: Patient {
-        let p = mockHeader_Ahmad
+    static var mockLinesAhmad: Patient {
+        let patient = mockHeaderAhmad
         return Patient(
-            id: p.id, bedNumber: p.bedNumber, mrn: p.mrn, name: p.name,
-            age: p.age, gender: p.gender, acuity: p.acuity,
-            codeStatus: p.codeStatus, allergies: p.allergies,
-            diagnosis: p.diagnosis, avatarImageName: p.avatarImageName,
-            icuAdmissionDate: p.icuAdmissionDate,
+            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
+            age: patient.age, gender: patient.gender, acuity: patient.acuity,
+            codeStatus: patient.codeStatus, allergies: patient.allergies,
+            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
+            icuAdmissionDate: patient.icuAdmissionDate,
             vitals: [], infusions: [],
             lines: [
                 LineAccess(id: "l1", type: "Radial Arterial Line", location: "Right"),
@@ -127,14 +127,14 @@ extension Patient {
                 LineAccess(id: "l5", type: "Chest Drain", location: "Left pleural")
             ],
             labs: [], systems: [], plan: [],
-            family: p.family, escalation: p.escalation
+            family: patient.family, escalation: patient.escalation
         )
     }
 }
 #endif
 
 #Preview("Lines — Ahmad") {
-    LinesAccessCard(patient: .mockLines_Ahmad)
+    LinesAccessCard(patient: .mockLinesAhmad)
         .frame(width: 360)
         .padding()
 }

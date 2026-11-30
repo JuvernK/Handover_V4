@@ -53,7 +53,7 @@ struct SpatialCardView: View {
                 SituationCard(patient: patient)
                     .frame(width: width(forItemCount: patient.escalation.mainConcerns.count))
             } else {
-                CompactSpatialCard(title: "Situation", badge: .s)
+                CompactSpatialCard(title: "Situation", badge: .situation)
                     .frame(width: defaultCardWidth)
             }
         } else if let sectionID = SectionID(rawValue: normalizedPOIName) {
@@ -177,7 +177,8 @@ private struct UnknownPOIView: View {
                 .font(.system(.body, design: .monospaced))
                 .foregroundStyle(.secondary)
 
-            Text("No dashboard section matches this name. Check the POI name in Reality Composer Pro against the SectionID enum.")
+            Text("No dashboard section matches this name. Check the POI name in Reality " +
+                "Composer Pro against the SectionID enum.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -20,6 +20,7 @@ final class ImmersiveSceneController {
 
     /// Discover existing POIs after loading, avoiding dependence on component-add event timing.
     func prepare(_ root: Entity) -> Entity {
+        ICURoomLighting.install(in: root)
         var pending = [root]
         var points = [Entity]()
         while let entity = pending.popLast() {
@@ -87,16 +88,7 @@ final class ImmersiveSceneController {
                 card.scale = .one
                 card.components.set(OpacityComponent(opacity: 1))
             }
-            guard name != "Basic_Information" else { continue }
-            let bounds = card.visualBounds(relativeTo: card)
-            guard bounds.extents.x > 0, bounds.extents.y > 0,
-                  bounds.extents.x.isFinite, bounds.extents.y.isFinite else { continue }
-            if collisionBounds[name] != bounds {
-                let shape = ShapeResource.generateBox(size: SIMD3<Float>(bounds.extents.x, bounds.extents.y, 0.05))
-                    .offsetBy(translation: bounds.center)
-                card.components.set(CollisionComponent(shapes: [shape]))
-                collisionBounds[name] = bounds
-            }
+            updateCollisionBounds(for: card, name: name)
         }
         switch appModel.presentationMode {
         case .dashboard: outlines.show([])
@@ -104,7 +96,21 @@ final class ImmersiveSceneController {
             // Rendering can start after the state timer; never highlight before the geometry arrives.
             outlines.show(abs(displayedPosition - state.position) < 0.001 ? state.sourceNames : [])
         case .spatial:
-            outlines.show(Set(OrbitCard.allCases.filter { appModel.isCardExpanded($0.rawValue) }.flatMap(\.equipmentNames)))
+            let expandedCards = OrbitCard.allCases.filter { appModel.isCardExpanded($0.rawValue) }
+            outlines.show(Set(expandedCards.flatMap(\.equipmentNames)))
+        }
+    }
+
+    private func updateCollisionBounds(for card: Entity, name: String) {
+        guard name != "Basic_Information" else { return }
+        let bounds = card.visualBounds(relativeTo: card)
+        guard bounds.extents.x > 0, bounds.extents.y > 0,
+              bounds.extents.x.isFinite, bounds.extents.y.isFinite else { return }
+        if collisionBounds[name] != bounds {
+            let shape = ShapeResource.generateBox(size: SIMD3<Float>(bounds.extents.x, bounds.extents.y, 0.05))
+                .offsetBy(translation: bounds.center)
+            card.components.set(CollisionComponent(shapes: [shape]))
+            collisionBounds[name] = bounds
         }
     }
 

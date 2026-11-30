@@ -26,7 +26,7 @@ struct EscalationCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CardHeader(title: "Escalation", systemImage: "phone.arrow.up.right.fill", badge: .r)
+            CardHeader(title: "Escalation", systemImage: "phone.arrow.up.right.fill", badge: .recommendation)
 
             Divider().padding(.horizontal, 12)
 
@@ -124,16 +124,16 @@ private struct SectionLabel: View {
 
 #if DEBUG
 extension Patient {
-    static var mockEscalation_Ahmad: Patient {
-        let p = mockHeader_Ahmad
+    static var mockEscalationAhmad: Patient {
+        let patient = mockHeaderAhmad
         return Patient(
-            id: p.id, bedNumber: p.bedNumber, mrn: p.mrn, name: p.name,
-            age: p.age, gender: p.gender, acuity: p.acuity,
-            codeStatus: p.codeStatus, allergies: p.allergies,
-            diagnosis: p.diagnosis, avatarImageName: p.avatarImageName,
-            icuAdmissionDate: p.icuAdmissionDate,
+            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
+            age: patient.age, gender: patient.gender, acuity: patient.acuity,
+            codeStatus: patient.codeStatus, allergies: patient.allergies,
+            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
+            icuAdmissionDate: patient.icuAdmissionDate,
             vitals: [], infusions: [], lines: [], labs: [], systems: [], plan: [],
-            family: p.family,
+            family: patient.family,
             escalation: EscalationInfo(
                 mainConcerns: [
                     "Monitor for post-op AF",
@@ -149,16 +149,16 @@ extension Patient {
         )
     }
 
-    static var mockEscalation_Siti: Patient {
-        let p = mockHeader_Siti
+    static var mockEscalationSiti: Patient {
+        let patient = mockHeaderSiti
         return Patient(
-            id: p.id, bedNumber: p.bedNumber, mrn: p.mrn, name: p.name,
-            age: p.age, gender: p.gender, acuity: p.acuity,
-            codeStatus: p.codeStatus, allergies: p.allergies,
-            diagnosis: p.diagnosis, avatarImageName: p.avatarImageName,
-            icuAdmissionDate: p.icuAdmissionDate,
+            id: patient.id, bedNumber: patient.bedNumber, mrn: patient.mrn, name: patient.name,
+            age: patient.age, gender: patient.gender, acuity: patient.acuity,
+            codeStatus: patient.codeStatus, allergies: patient.allergies,
+            diagnosis: patient.diagnosis, avatarImageName: patient.avatarImageName,
+            icuAdmissionDate: patient.icuAdmissionDate,
             vitals: [], infusions: [], lines: [], labs: [], systems: [], plan: [],
-            family: p.family,
+            family: patient.family,
             escalation: EscalationInfo(
                 mainConcerns: [
                     "Worsening renal function",
@@ -179,13 +179,13 @@ extension Patient {
 #endif
 
 #Preview("Escalation — Ahmad (stable)") {
-    EscalationCard(patient: .mockEscalation_Ahmad)
+    EscalationCard(patient: .mockEscalationAhmad)
         .frame(width: 420)
         .padding()
 }
 
 #Preview("Escalation — Siti (critical)") {
-    EscalationCard(patient: .mockEscalation_Siti)
+    EscalationCard(patient: .mockEscalationSiti)
         .frame(width: 420)
         .padding()
 }

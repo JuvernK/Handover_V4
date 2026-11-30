@@ -68,7 +68,7 @@ struct VitalBox: View {
     @ViewBuilder
     private var trendArrow: some View {
         switch vital.trend {
-        case .up:
+        case .upward:
             Image(systemName: "arrow.up")
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(DashboardTheme.secondary)
@@ -136,15 +136,15 @@ struct Sparkline: View {
             let xStep = size.width / CGFloat(data.count - 1)
             let usableHeight = size.height - 2          // leave 1pt padding top/bottom
 
-            for (i, value) in data.enumerated() {
-                let x = CGFloat(i) * xStep
+            for (index, value) in data.enumerated() {
+                let horizontalPosition = CGFloat(index) * xStep
                 let normalized = (value - minVal) / range          // 0...1
-                let y = usableHeight - CGFloat(normalized) * usableHeight + 1
+                let verticalPosition = usableHeight - CGFloat(normalized) * usableHeight + 1
 
-                if i == 0 {
-                    path.move(to: CGPoint(x: x, y: y))
+                if index == 0 {
+                    path.move(to: CGPoint(x: horizontalPosition, y: verticalPosition))
                 } else {
-                    path.addLine(to: CGPoint(x: x, y: y))
+                    path.addLine(to: CGPoint(x: horizontalPosition, y: verticalPosition))
                 }
             }
         }

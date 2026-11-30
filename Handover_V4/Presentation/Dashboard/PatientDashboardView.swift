@@ -1,6 +1,6 @@
-// Flow: DashboardView -> PatientDashboardView -> AppModel (shared disclosure + order) -> ISBAR navigation + patient summaries + systems assessment.
+// Flow: DashboardView -> PatientDashboardView -> AppModel (shared disclosure + order) -> ISBAR navigation + patient
+// summaries + systems assessment.
 import SwiftUI
-internal import UniformTypeIdentifiers
 
 /// Owns a masonry SBAR board, with a pinned introduction and separate systems reader.
 struct PatientDashboardView: View {
@@ -393,18 +393,4 @@ private struct ISBARSectionView: View {
             .accessibilityLabel("Move \(section.title)")
             .accessibilityHint("Drag onto another section to move to its position.")
     }
-}
-
-/// Board-scoped identity keeps dashboard ordering independent of the Spatial SectionID.
-nonisolated private struct DashboardSectionDrag: Codable, Transferable {
-    let boardID: UUID
-    let section: String
-
-    static var transferRepresentation: some TransferRepresentation {
-        CodableRepresentation(contentType: .dashboardSection)
-    }
-}
-
-private extension UTType {
-    static let dashboardSection = UTType(exportedAs: "com.handover.dashboard-section", conformingTo: .data)
 }

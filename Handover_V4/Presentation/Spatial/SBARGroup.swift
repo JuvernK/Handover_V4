@@ -12,7 +12,10 @@
 import SwiftUI
 
 enum SBARGroup: String, CaseIterable, Identifiable {
-    case s, b, a, r
+    case situation = "s"
+    case background = "b"
+    case assessment = "a"
+    case recommendation = "r"
 
     var id: String { rawValue }
 
@@ -20,10 +23,10 @@ enum SBARGroup: String, CaseIterable, Identifiable {
 
     var color: Color {
         switch self {
-        case .s: return DashboardTheme.accent
-        case .b: return DashboardTheme.normal
-        case .a: return DashboardTheme.warning
-        case .r: return DashboardTheme.critical
+        case .situation: return DashboardTheme.accent
+        case .background: return DashboardTheme.normal
+        case .assessment: return DashboardTheme.warning
+        case .recommendation: return DashboardTheme.critical
         }
     }
 
@@ -31,10 +34,10 @@ enum SBARGroup: String, CaseIterable, Identifiable {
     /// used by the control window's S/B/A/R/ALL rail to toggle a whole group at once.
     var poiNames: [String] {
         switch self {
-        case .s: return ["Situation"]
-        case .b: return [SectionID.relatedBackground.poiName]
-        case .a: return [SectionID.vitals, .infusions, .lines, .labs, .systems].map(\.poiName)
-        case .r: return [SectionID.plan, .escalation].map(\.poiName)
+        case .situation: return ["Situation"]
+        case .background: return [SectionID.relatedBackground.poiName]
+        case .assessment: return [SectionID.vitals, .infusions, .lines, .labs, .systems].map(\.poiName)
+        case .recommendation: return [SectionID.plan, .escalation].map(\.poiName)
         }
     }
 }
@@ -43,9 +46,9 @@ extension SectionID {
     /// Spatial SBAR mapping per docs/spatial-cards.md.
     var sbarGroup: SBARGroup {
         switch self {
-        case .relatedBackground: return .b
-        case .vitals, .infusions, .lines, .labs, .systems: return .a
-        case .plan, .escalation: return .r
+        case .relatedBackground: return .background
+        case .vitals, .infusions, .lines, .labs, .systems: return .assessment
+        case .plan, .escalation: return .recommendation
         }
     }
 
