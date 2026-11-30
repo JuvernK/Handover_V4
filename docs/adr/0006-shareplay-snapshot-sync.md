@@ -13,10 +13,14 @@ Apple's visionOS SharePlay sample: one reliable `GroupSessionMessenger`, an
 update counter with a participant tiebreak, setup before `join()`, and a snapshot
 sent to each arriving participant.
 
-`AppModel` notices changes to the snapshot through observation and sends them, so
-views need no SharePlay code. `SharedHandoverReplica` holds the send-and-apply
-rules apart from GroupActivities and is checked by standalone tests.
-`SessionController` only carries messages.
+`AppModel` notices changes to the snapshot through observation and hands them to
+`SessionController`, so views need no SharePlay code. `currentSnapshot` reads only
+view state; an Orbit drag reports the target it started from
+(`OrbitPresentationState.sharedTarget`). `SessionController` owns the messenger
+and the `SharedHandoverReplica` for one session and is not observable, so
+replication bookkeeping cannot feed back into observation and loop on the main
+actor. The replica holds the send-and-apply rules apart from GroupActivities and
+is checked by standalone tests.
 
 The user chose this on 26 October 2026 for a study with a few Vision Pro wearers
 in one room, where everyone sees and can control the same handover. Shared:
@@ -44,4 +48,4 @@ drags before release.
 - At equal change counts the earlier joiner wins, which depends on device clocks
   agreeing to within the seconds between joins.
 - A new shared fact is one snapshot field plus its line in
-  `AppModel.currentSnapshot` and `AppModel.receive(_:)`.
+  `AppModel.currentSnapshot` and `AppModel.apply(_:)`.

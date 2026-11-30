@@ -61,4 +61,12 @@ struct AppModelTests {
         #expect(snapshot.isImmersed && snapshot.mode == .spatial)
         #expect(snapshot.collapsedSpatialCards == ["Plan"] && snapshot.orbit == nil)
     }
+
+    @Test func snapshotKeepsTheOrbitTargetDuringADrag() {
+        let model = AppModel()
+        model.presentationMode = .orbit
+        let start = model.currentSnapshot.orbit
+        model.orbit.scrub(to: 2.4)
+        #expect(start != nil && model.currentSnapshot.orbit == start)
+    }
 }

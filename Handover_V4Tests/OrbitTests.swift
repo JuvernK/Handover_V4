@@ -74,6 +74,30 @@ struct OrbitPresentationStateTests {
         #expect(!movedAgain && state.expandedCard == .labs)
     }
 
+    @Test func aDragSharesTheTargetItStartedFromUntilRelease() {
+        var state = settled(on: .labs)
+        let start = state.sharedTarget
+        state.scrub(to: 1.6)
+        state.scrub(to: 2.2)
+        #expect(start != nil && state.target == nil && state.sharedTarget == start)
+    }
+
+    @Test func aDragAfterAPeerTargetSharesThePeerTarget() {
+        var state = settled(on: .labs)
+        state.scrub(to: 1.6)
+        let peer = OrbitTarget(card: .plan, isExpanded: false)
+        _ = state.adopt(peer)
+        state.scrub(to: 3.1)
+        #expect(state.sharedTarget == peer)
+    }
+
+    @Test func leavingClearsTheSharedTarget() {
+        var state = settled(on: .labs)
+        state.scrub(to: 1.6)
+        state.leave()
+        #expect(state.sharedTarget == nil)
+    }
+
     @Test func inactiveCarouselIgnoresInput() {
         var state = settled(on: .vitals)
         state.leave()

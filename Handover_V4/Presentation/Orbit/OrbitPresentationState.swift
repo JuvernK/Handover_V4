@@ -12,6 +12,7 @@ struct OrbitPresentationState: Equatable {
     private(set) var expandedCard: ClinicalCard?
     private(set) var revision = 0
     private var expandsOnFinish = true
+    private var heldTarget: OrbitTarget?
 
     var frontIndex: Int {
         let count = ClinicalCard.allCases.count
@@ -31,15 +32,22 @@ struct OrbitPresentationState: Equatable {
         }
     }
 
+    /// The target to share with others. A drag keeps the target it started from until release.
+    var sharedTarget: OrbitTarget? { target ?? heldTarget }
+
     mutating func enter() {
         position = 0
         begin(.settling)
     }
 
-    mutating func leave() { begin(.inactive) }
+    mutating func leave() {
+        heldTarget = nil
+        begin(.inactive)
+    }
 
     mutating func scrub(to value: Double) {
         guard phase != .inactive, value.isFinite else { return }
+        heldTarget = sharedTarget
         position = value.truncatingRemainder(dividingBy: Double(ClinicalCard.allCases.count))
         begin(.scrubbing)
     }

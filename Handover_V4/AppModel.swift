@@ -91,7 +91,7 @@ class AppModel {
     func immersiveSceneDidLoad() {
         guard presentationMode == .orbit else { return }
         orbit.enter()
-        if replica.isActive, let target = replica.shared.orbit {
+        if let target = sessionController?.sharedSnapshot.orbit {
             orbit.adopt(target)
         }
     }
@@ -104,7 +104,6 @@ class AppModel {
     }
 
     private var sessionController: SessionController?
-    @ObservationIgnored private var replica = SharedHandoverReplica()
     var isActivatingSharePlay = false
     var sharePlayErrorMessage: String?
 
@@ -116,15 +115,11 @@ class AppModel {
         SharedHandoverSnapshot(
             isImmersed: wantsImmersion,
             mode: presentationMode,
-            orbit: presentationMode == .orbit ? (orbit.state.target ?? replica.shared.orbit) : nil,
+            orbit: presentationMode == .orbit ? orbit.state.sharedTarget : nil,
             collapsedSpatialCards: collapsedSpatialCards,
             dashboard: dashboard,
             dashboardOrder: dashboardOrder
         )
-    }
-
-    var catchUpMessage: SharedHandoverMessage? {
-        replica.catchUp
     }
 
     func leaveSharePlay() {
@@ -144,8 +139,7 @@ class AppModel {
         }
     }
 
-    func receive(_ message: SharedHandoverMessage) {
-        guard let snapshot = replica.receive(message) else { return }
+    func apply(_ snapshot: SharedHandoverSnapshot) {
         wantsImmersion = snapshot.isImmersed
         presentationMode = snapshot.mode
         collapsedSpatialCards = snapshot.collapsedSpatialCards
@@ -163,18 +157,14 @@ class AppModel {
         Task { [weak self] in
             for await snapshot in snapshots {
                 guard let self, let snapshot else { return }
-                if let message = replica.localChange(snapshot) {
-                    sessionController?.send(message)
-                }
+                sessionController?.publish(snapshot)
             }
         }
     }
 
     private func observeGroupSessions() async {
         for await session in SharePlayTogether.sessions() {
-            replica.begin(participant: session.localParticipant.id, joinedAt: .now, snapshot: currentSnapshot)
             guard let sessionController = await SessionController(session, appModel: self) else {
-                replica.end()
                 continue
             }
             self.sessionController = sessionController
@@ -185,8 +175,8 @@ class AppModel {
                         return
                     }
                     if case .invalidated = state {
+                        sessionController.end()
                         self.sessionController = nil
-                        self.replica.end()
                         return
                     }
                 }
