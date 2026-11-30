@@ -107,19 +107,18 @@ private struct SystemRow: View {
                     .foregroundStyle(DashboardTheme.foreground)
 
                 // Summary text
-                Text(assessment.summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                     ? "No assessment recorded." : assessment.summary)
+                Text(assessment.summary.isNotBlank ? assessment.summary : "No assessment recorded.")
                     .font(.system(size: 13))
                     .foregroundStyle(DashboardTheme.foreground)
                     .fixedSize(horizontal: false, vertical: true)
 
                 // Concerns (if any)
-                if !assessment.concerns.isEmpty {
+                if !concernItems.isEmpty {
                     if collapsesConcerns {
                         DisclosureGroup {
                             concerns
                         } label: {
-                            Text("\(assessment.concerns.count) concern\(assessment.concerns.count == 1 ? "" : "s")")
+                            Text("\(concernItems.count) concern\(concernItems.count == 1 ? "" : "s")")
                                 .font(.system(size: 12, weight: .medium))
                                 .foregroundStyle(DashboardTheme.warning)
                                 .frame(minHeight: 44)
@@ -136,9 +135,13 @@ private struct SystemRow: View {
         .padding(.vertical, 12)
     }
 
+    private var concernItems: [String] {
+        assessment.displayedConcerns
+    }
+
     private var concerns: some View {
         VStack(alignment: .leading, spacing: 4) {
-            ForEach(assessment.concerns, id: \.self) { concern in
+            ForEach(Array(concernItems.enumerated()), id: \.offset) { _, concern in
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 9, weight: .semibold))
@@ -186,4 +189,8 @@ private extension BodySystem {
     SystemsAssessmentCard(patient: .preview("BED-02"))
         .frame(width: 600)
         .padding()
+}
+
+extension SystemAssessment {
+    var displayedConcerns: [String] { concerns.filter(\.isNotBlank) }
 }

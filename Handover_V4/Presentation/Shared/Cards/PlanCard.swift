@@ -21,7 +21,7 @@ struct PlanCard: View {
 
     var body: some View {
         ListCardScaffold(title: "Treatment Plan", systemImage: "list.bullet.clipboard", badge: .recommendation,
-                         items: patient.plan,
+                         items: patient.displayedPlan,
                          empty: EmptyCardState(systemImage: "list.bullet.clipboard", message: "No tasks set"),
                          tileMinimumWidth: 280) { item in
             PlanRow(item: item, isTile: true)
@@ -120,4 +120,12 @@ private struct PlanRow: View {
     PlanCard(patient: .preview("BED-01"))
         .frame(width: 420)
         .padding()
+}
+
+extension PlanItem {
+    var isBlank: Bool { !task.isNotBlank }
+}
+
+extension Patient {
+    var displayedPlan: [PlanItem] { plan.filter { !$0.isBlank } }
 }

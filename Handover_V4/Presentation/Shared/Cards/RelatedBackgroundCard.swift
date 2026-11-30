@@ -93,12 +93,6 @@ extension RelatedBackground {
     }
 }
 
-private extension String {
-    var isNotBlank: Bool {
-        !trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-}
-
 // MARK: - Background section
 
 private struct BackgroundSection<Content: View>: View {
@@ -127,7 +121,7 @@ private struct BulletList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(items, id: \.self) { item in
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 HStack(alignment: .top, spacing: 8) {
                     Circle()
                         .fill(.secondary.opacity(0.5))
