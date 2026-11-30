@@ -17,19 +17,12 @@ struct RelatedBackgroundCard: View {
     let patient: Patient
 
     private var background: RelatedBackground {
-        patient.relatedBackground
-    }
-
-    private var isEmpty: Bool {
-        background.presentingComplaint.isEmpty &&
-        background.pastMedicalHistory.isEmpty &&
-        background.socialHistory.isEmpty &&
-        background.relevantContext.isEmpty
+        patient.relatedBackground.displayed
     }
 
     var body: some View {
         CardScaffold(title: "Related Background", systemImage: "person.text.rectangle", badge: .background) {
-            if isEmpty {
+            if background.isEmpty {
                 EmptyCardState(systemImage: "person.text.rectangle", message: "No related background recorded")
                     .padding(16)
             } else {
@@ -76,6 +69,33 @@ struct RelatedBackgroundCard: View {
                 .padding(16)
             }
         }
+    }
+}
+
+// MARK: - Display rules
+
+extension RelatedBackground {
+    var displayed: RelatedBackground {
+        RelatedBackground(
+            pastMedicalHistory: pastMedicalHistory.filter(\.isNotBlank),
+            presentingComplaint: presentingComplaint.isNotBlank ? presentingComplaint : "",
+            socialHistory: socialHistory.filter(\.isNotBlank),
+            relevantContext: relevantContext.filter(\.isNotBlank)
+        )
+    }
+
+    var isEmpty: Bool {
+        let shown = displayed
+        return shown.presentingComplaint.isEmpty &&
+            shown.pastMedicalHistory.isEmpty &&
+            shown.socialHistory.isEmpty &&
+            shown.relevantContext.isEmpty
+    }
+}
+
+private extension String {
+    var isNotBlank: Bool {
+        !trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }
 
