@@ -3,6 +3,7 @@ import SwiftUI
 struct SystemsAssessmentCard: View {
     let patient: Patient
     var isHandoverSidebar = false
+    var expandedConcerns: Binding<Set<String>> = .constant([])
 
     var body: some View {
         if isHandoverSidebar {
@@ -40,7 +41,8 @@ struct SystemsAssessmentCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(BodySystem.allCases, id: \.self) { bodySystem in
                         ForEach(patient.systems.filter { $0.system == bodySystem }) { assessment in
-                            SystemRow(assessment: assessment, collapsesConcerns: true)
+                            SystemRow(assessment: assessment, collapsesConcerns: true,
+                                      isConcernsExpanded: concernsExpanded(for: assessment))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .dashboardCardSurface(cornerRadius: 16)
                         }
@@ -62,11 +64,24 @@ struct SystemsAssessmentCard: View {
             }
         }
     }
+
+    private func concernsExpanded(for assessment: SystemAssessment) -> Binding<Bool> {
+        Binding {
+            expandedConcerns.wrappedValue.contains(assessment.id)
+        } set: { isExpanded in
+            if isExpanded {
+                expandedConcerns.wrappedValue.insert(assessment.id)
+            } else {
+                expandedConcerns.wrappedValue.remove(assessment.id)
+            }
+        }
+    }
 }
 
 private struct SystemRow: View {
     let assessment: SystemAssessment
     var collapsesConcerns = false
+    var isConcernsExpanded: Binding<Bool> = .constant(false)
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -88,7 +103,7 @@ private struct SystemRow: View {
 
                 if !concernItems.isEmpty {
                     if collapsesConcerns {
-                        DisclosureGroup {
+                        DisclosureGroup(isExpanded: isConcernsExpanded) {
                             concerns
                         } label: {
                             Text("\(concernItems.count) concern\(concernItems.count == 1 ? "" : "s")")
