@@ -1,14 +1,15 @@
 import Foundation
 @preconcurrency import GroupActivities
-import Observation
 import Combine
 
-@Observable
+/// Owns one group session: its messenger and the replica that versions what is shared.
+/// Not observable, so replication bookkeeping never feeds back into view observation.
 @MainActor
 final class SessionController {
     let session: GroupSession<SharePlayTogether>
     private let messenger: GroupSessionMessenger
     private let systemCoordinator: SystemCoordinator
+    private var replica = SharedHandoverReplica()
 
     private weak var appModel: AppModel?
 
@@ -20,6 +21,7 @@ final class SessionController {
         messenger = GroupSessionMessenger(session: session, deliveryMode: .reliable)
         systemCoordinator = groupSystemCoordinator
         self.appModel = appModel
+        replica.begin(participant: session.localParticipant.id, joinedAt: .now, snapshot: appModel.currentSnapshot)
 
         observeMessages()
         observeArrivingParticipants()
@@ -30,11 +32,24 @@ final class SessionController {
         session.join()
     }
 
+    /// The snapshot most recently sent or adopted in this session.
+    var sharedSnapshot: SharedHandoverSnapshot { replica.shared }
+
     func leave() {
         session.leave()
     }
 
-    func send(_ message: SharedHandoverMessage) {
+    /// Stops applying and sending snapshots once the session is invalidated.
+    func end() {
+        replica.end()
+    }
+
+    func publish(_ snapshot: SharedHandoverSnapshot) {
+        guard let message = replica.localChange(snapshot) else { return }
+        send(message)
+    }
+
+    private func send(_ message: SharedHandoverMessage) {
         Task {
             do {
                 try await messenger.send(message)
@@ -47,7 +62,8 @@ final class SessionController {
     private func observeMessages() {
         Task.immediate(name: "SharePlay snapshot observation") {
             for await (message, _) in messenger.messages(of: SharedHandoverMessage.self) {
-                appModel?.receive(message)
+                guard let snapshot = replica.receive(message) else { continue }
+                appModel?.apply(snapshot)
             }
         }
     }
@@ -59,7 +75,7 @@ final class SessionController {
                 let remote = active.filter { $0.id != session.localParticipant.id }
                 defer { previous = remote }
                 let arrived = remote.subtracting(previous)
-                guard !arrived.isEmpty, let message = appModel?.catchUpMessage else { continue }
+                guard !arrived.isEmpty, let message = replica.catchUp else { continue }
                 do {
                     try await messenger.send(message, to: .only(arrived))
                 } catch {

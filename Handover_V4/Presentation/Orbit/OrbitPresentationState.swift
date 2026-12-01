@@ -12,6 +12,7 @@ struct OrbitPresentationState: Equatable {
     private(set) var expandedCard: ClinicalCard?
     private(set) var revision = 0
     private var expandsOnFinish = true
+    private var heldTarget: OrbitTarget?
 
     var frontIndex: Int {
         let count = ClinicalCard.allCases.count
@@ -31,15 +32,23 @@ struct OrbitPresentationState: Equatable {
         }
     }
 
+    /// The target to share with others. A drag keeps the target it started from until release,
+    /// and an inactive carousel (immersion closed in Orbit mode) keeps the last or adopted target.
+    var sharedTarget: OrbitTarget? { target ?? heldTarget }
+
     mutating func enter() {
         position = 0
         begin(.settling)
     }
 
-    mutating func leave() { begin(.inactive) }
+    mutating func leave() {
+        heldTarget = sharedTarget
+        begin(.inactive)
+    }
 
     mutating func scrub(to value: Double) {
         guard phase != .inactive, value.isFinite else { return }
+        heldTarget = sharedTarget
         position = value.truncatingRemainder(dividingBy: Double(ClinicalCard.allCases.count))
         begin(.scrubbing)
     }
@@ -75,7 +84,11 @@ struct OrbitPresentationState: Equatable {
     }
 
     mutating func adopt(_ target: OrbitTarget) -> Bool {
-        guard phase != .inactive, self.target != target else { return false }
+        guard phase != .inactive else {
+            heldTarget = target
+            return false
+        }
+        guard self.target != target else { return false }
         if phase == .settled && frontCard == target.card {
             expandedCard = target.isExpanded ? frontCard : nil
             return false
