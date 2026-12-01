@@ -4,7 +4,6 @@ enum HandoverWindow: String {
     case launcher
     case dashboard
     case spatialControls
-    case spatialDetails
 }
 
 private struct HandoverWindowTransition: ViewModifier {

@@ -7,7 +7,7 @@ struct AppModelTests {
         #expect(AppModel(initialBedNumber: "BED-99").patient?.bedNumber == "BED-01")
     }
 
-    @Test func roomCardsStartCollapsedAndEachOpensItsOwnReadingWindow() {
+    @Test func roomCardsStartCollapsedAndExpandIndependently() {
         let model = AppModel()
         model.presentationMode = .spatial
         #expect(model.selectedRoomCards.isEmpty)
@@ -16,7 +16,7 @@ struct AppModelTests {
         #expect(model.selectedRoomCards == [.vitals, .infusions])
     }
 
-    @Test func tappingAnOpenRoomCardAgainClosesOnlyThatCard() {
+    @Test func tappingAnExpandedRoomCardCollapsesOnlyThatCard() {
         let model = AppModel()
         model.presentationMode = .spatial
         model.toggleRoomCard(.vitals)
@@ -25,6 +25,15 @@ struct AppModelTests {
         #expect(model.selectedRoomCards == [.labs])
         model.toggleRoomCard(.vitals)
         #expect(model.selectedRoomCards == [.vitals, .labs])
+    }
+
+    @Test func expandedStateFollowsTheRoomSelectionAndKeepsTheIntroductionOpen() {
+        let model = AppModel()
+        model.presentationMode = .spatial
+        #expect(!model.isCardExpanded(ClinicalCard.vitals.rawValue))
+        model.toggleRoomCard(.vitals)
+        #expect(model.isCardExpanded(ClinicalCard.vitals.rawValue))
+        #expect(model.isCardExpanded(ClinicalCard.basicInformationName))
     }
 
     @Test func enteringAModeResetsItsDisclosure() {
@@ -36,21 +45,6 @@ struct AppModelTests {
         #expect(model.dashboard == DashboardPresentationState())
         model.presentationMode = .spatial
         #expect(model.selectedRoomCards.isEmpty)
-    }
-
-    @Test func readingRequiresAnOpenICUThatTheUserHasNotExited() {
-        let model = AppModel()
-        model.presentationMode = .spatial
-        model.toggleRoomCard(.vitals)
-        model.wantsImmersion = true
-        #expect(model.roomCardsForReading.isEmpty)
-
-        model.immersiveSpaceState = .open
-        #expect(model.roomCardsForReading == [.vitals])
-
-        model.wantsImmersion = false
-        #expect(model.roomCardsForReading.isEmpty)
-        #expect(model.selectedRoomCards == [.vitals])
     }
 
     @Test func orbitPreservesTheRoomSelectionForWhenItIsTurnedOff() {

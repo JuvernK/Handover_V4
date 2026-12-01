@@ -10,6 +10,8 @@ struct SpatialCardView: View {
     private let mediumCardWidth: CGFloat = 480
     private let wideCardWidth: CGFloat = 620
     private let systemsCardWidth: CGFloat = 760
+    private let roomCompactWidth: CGFloat = 260
+    private let roomCardGap: CGFloat = 16
 
     var body: some View {
         if poiName == ClinicalCard.basicInformationName {
@@ -17,16 +19,40 @@ struct SpatialCardView: View {
                 .dashboardCardSurface(cornerRadius: 16)
                 .frame(width: appModel.isOrbitActive ? 720 : 480)
         } else if let card = ClinicalCard(rawValue: poiName) {
-            if appModel.isOrbitActive, appModel.orbit.state.expandedCard == card {
-                card.view(for: patient)
-                    .frame(width: expandedWidth(for: card))
+            if appModel.isOrbitActive {
+                if appModel.orbit.state.expandedCard == card {
+                    card.view(for: patient)
+                        .frame(width: expandedWidth(for: card))
+                } else {
+                    CompactSpatialCard(card: card, isExpanded: false)
+                        .frame(width: defaultCardWidth)
+                }
             } else {
-                CompactSpatialCard(card: card, isSelected: appModel.selectedRoomCards.contains(card))
-                    .frame(width: appModel.isOrbitActive ? defaultCardWidth : 260)
+                roomCard(card, patient: patient)
             }
         } else {
             UnknownPOIView(poiName: poiName)
                 .frame(width: defaultCardWidth)
+        }
+    }
+
+    /// The compact title stays where it is and the full card opens to its right. The empty
+    /// leading space mirrors the expanded card so the title never moves when it opens.
+    @ViewBuilder
+    private func roomCard(_ card: ClinicalCard, patient: Patient) -> some View {
+        let isExpanded = appModel.isCardExpanded(card.rawValue)
+        HStack(alignment: .center, spacing: roomCardGap) {
+            if isExpanded {
+                Color.clear
+                    .frame(width: expandedWidth(for: card), height: 1)
+                    .accessibilityHidden(true)
+            }
+            CompactSpatialCard(card: card, isExpanded: isExpanded)
+                .frame(width: roomCompactWidth)
+            if isExpanded {
+                card.view(for: patient)
+                    .frame(width: expandedWidth(for: card))
+            }
         }
     }
 
@@ -36,34 +62,6 @@ struct SpatialCardView: View {
         case ..<5: return defaultCardWidth
         case 5..<8: return mediumCardWidth
         default: return wideCardWidth
-        }
-    }
-}
-
-struct SpatialCardDetailsView: View {
-    @Environment(AppModel.self) private var appModel
-    @Environment(\.dismissWindow) private var dismissWindow
-    let card: ClinicalCard
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let patient = appModel.patient {
-                Text("\(patient.name) · \(patient.bedNumber)")
-                    .font(.headline)
-                    .foregroundStyle(DashboardTheme.foreground)
-                    .padding(20)
-                    .accessibilityIdentifier("spatial-reading-patient")
-                Divider()
-                ScrollView {
-                    card.view(for: patient)
-                        .padding(20)
-                }
-                .accessibilityIdentifier("spatial-reading-\(card.id)")
-            }
-        }
-        .frame(minWidth: 520, minHeight: 360)
-        .onChange(of: appModel.roomCardsForReading.contains(card), initial: true) { _, isWanted in
-            if !isWanted { dismissWindow(id: HandoverWindow.spatialDetails.rawValue, value: card) }
         }
     }
 }
@@ -104,7 +102,7 @@ private extension ClinicalCard {
 
 private struct CompactSpatialCard: View {
     let card: ClinicalCard
-    let isSelected: Bool
+    let isExpanded: Bool
 
     var body: some View {
         HStack(spacing: 12) {
@@ -118,16 +116,16 @@ private struct CompactSpatialCard: View {
 
             Spacer(minLength: 8)
 
-            Image(systemName: isSelected ? "checkmark.circle.fill" : "chevron.right.circle")
+            Image(systemName: isExpanded ? "chevron.left.circle.fill" : "chevron.right.circle")
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(isSelected ? DashboardTheme.accent : DashboardTheme.secondary)
+                .foregroundStyle(isExpanded ? DashboardTheme.accent : DashboardTheme.secondary)
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .dashboardCardSurface(cornerRadius: 16)
         .hoverEffect()
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAddTraits(isExpanded ? .isSelected : [])
     }
 }
 

@@ -50,7 +50,6 @@ final class HandoverFlowUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["all-spatial-cards"].firstMatch.exists)
         XCTAssertTrue(app.staticTexts["Vitals"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Abnormal Labs"].exists)
-        XCTAssertFalse(app.staticTexts["spatial-reading-patient"].exists)
         exitICU()
     }
 

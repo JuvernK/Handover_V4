@@ -4,8 +4,6 @@ import RealityKitContent
 
 struct ImmersiveView: View {
     @Environment(AppModel.self) private var appModel
-    @Environment(\.openWindow) private var openWindow
-    @Environment(\.dismissWindow) private var dismissWindow
     @State private var runtime = ImmersiveSceneController()
     @State private var frameSubscription: EventSubscription?
     @State private var ringDrag = OrbitRingDrag()
@@ -79,19 +77,7 @@ struct ImmersiveView: View {
                 ringDrag = OrbitRingDrag()
             })
         .onChange(of: appModel.isOrbitActive) { _, _ in ringDrag = OrbitRingDrag() }
-        .onChange(of: appModel.roomCardsForReading, initial: true) { old, cards in
-            // One window per card. Opening an already open card only fronts it.
-            for card in cards where !old.contains(card) {
-                openWindow(id: HandoverWindow.spatialDetails.rawValue, value: card)
-            }
-            for card in old where !cards.contains(card) {
-                dismissWindow(id: HandoverWindow.spatialDetails.rawValue, value: card)
-            }
-        }
         .onDisappear {
-            for card in ClinicalCard.allCases {
-                dismissWindow(id: HandoverWindow.spatialDetails.rawValue, value: card)
-            }
             frameSubscription?.cancel()
             frameSubscription = nil
             appModel.orbit.leave()

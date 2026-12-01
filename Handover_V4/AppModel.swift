@@ -75,13 +75,13 @@ class AppModel {
         return ClinicalCard.allCases.filter { !collapsedSpatialCards.contains($0.rawValue) }
     }
 
-    /// The cards that should have a reading window right now.
-    var roomCardsForReading: [ClinicalCard] {
-        guard wantsImmersion, immersiveSpaceState == .open else { return [] }
-        return selectedRoomCards
+    func isCardExpanded(_ name: String) -> Bool {
+        if name == ClinicalCard.basicInformationName { return true }
+        if isOrbitActive { return orbit.state.expandedCard?.rawValue == name }
+        return !collapsedSpatialCards.contains(name)
     }
 
-    /// Opens the card's reading window, or closes it when it is already open.
+    /// Expands a collapsed room card beside its title, or collapses it again.
     func toggleRoomCard(_ card: ClinicalCard) {
         if collapsedSpatialCards.contains(card.rawValue) {
             collapsedSpatialCards.remove(card.rawValue)
