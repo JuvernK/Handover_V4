@@ -51,7 +51,7 @@ final class ImmersiveSceneController {
     func update(deltaTime: Double, appModel: AppModel) {
         guard let geometry else { return }
         let state = appModel.orbit.state
-        let isOrbit = appModel.presentationMode == .orbit
+        let isOrbit = appModel.isOrbitActive
         ring?.isEnabled = isOrbit
         if state.revision != lastRevision {
             lastRevision = state.revision
@@ -84,11 +84,11 @@ final class ImmersiveSceneController {
             }
             updateCollisionBounds(for: card, name: name)
         }
-        switch appModel.presentationMode {
-        case .dashboard: outlines.show([])
-        case .orbit:
+        if appModel.presentationMode == .dashboard {
+            outlines.show([])
+        } else if isOrbit {
             outlines.show(abs(displayedPosition - state.position) < 0.001 ? state.sourceNames : [])
-        case .spatial:
+        } else {
             let expandedCards = ClinicalCard.allCases.filter { appModel.isCardExpanded($0.rawValue) }
             outlines.show(Set(expandedCards.flatMap(\.equipmentNames)))
         }

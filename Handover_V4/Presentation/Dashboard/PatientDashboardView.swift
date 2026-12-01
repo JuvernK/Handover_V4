@@ -123,7 +123,8 @@ struct PatientDashboardView: View {
     }
 
     private var systems: some View {
-        SystemsAssessmentCard(patient: patient, isHandoverSidebar: true)
+        SystemsAssessmentCard(patient: patient, isHandoverSidebar: true,
+                              expandedConcerns: Bindable(appModel).dashboard.expandedConcerns)
     }
 
     private func sectionBoard(availableWidth: CGFloat) -> some View {
@@ -178,8 +179,8 @@ private struct ISBARNavColumn: View {
                         .font(.system(size: 24, weight: .semibold))
                 }
                 .buttonStyle(RailButtonStyle(
-                    foreground: isHighlighted(section) ? DashboardTheme.accent : DashboardTheme.secondary,
-                    fill: isHighlighted(section) ? DashboardTheme.accentSoft : DashboardTheme.glassRaised
+                    foreground: section.color,
+                    fill: isHighlighted(section) ? section.color.opacity(0.16) : DashboardTheme.glassRaised
                 ))
                 .accessibilityLabel(section.title)
                 .accessibilityValue(presentation.focusedSection == section ? "Selected" : "")
@@ -204,6 +205,17 @@ private struct ISBARNavColumn: View {
 }
 
 private extension ISBARSectionID {
+    /// Matches the Spatial SBAR rail so each letter keeps one color across modes.
+    var color: Color {
+        switch self {
+        case .introduction: return DashboardTheme.accent
+        case .situation: return SBARGroup.situation.color
+        case .background: return SBARGroup.background.color
+        case .assessment: return SBARGroup.assessment.color
+        case .recommendation: return SBARGroup.recommendation.color
+        }
+    }
+
     var letter: String {
         String(title.prefix(1))
     }
@@ -276,9 +288,9 @@ private struct ISBARSectionView: View {
                     HStack(alignment: .top, spacing: 12) {
                         Text(section.letter)
                             .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(DashboardTheme.accent)
+                            .foregroundStyle(section.color)
                             .frame(width: 44, height: 44)
-                            .background(DashboardTheme.accentSoft, in: .rect(cornerRadius: 14))
+                            .background(section.color.opacity(0.16), in: .rect(cornerRadius: 14))
                             .accessibilityHidden(true)
 
                         VStack(alignment: .leading, spacing: 7) {

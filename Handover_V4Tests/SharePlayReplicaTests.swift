@@ -16,7 +16,7 @@ struct SharePlayReplicaTests {
 
     @Test func nothingIsSentOutsideASession() {
         var idle = SharedHandoverReplica()
-        let outgoing = idle.localChange(SharedHandoverSnapshot(mode: .orbit))
+        let outgoing = idle.localChange(SharedHandoverSnapshot(mode: .spatial, isOrbitViewEnabled: true))
         #expect(outgoing == nil)
         #expect(idle.catchUp == nil)
     }
@@ -49,20 +49,20 @@ struct SharePlayReplicaTests {
     @Test func simultaneousChangesConvergeOnOneWinner() throws {
         var first = replica(alice, joinedAt: early)
         var second = replica(bob, joinedAt: early.addingTimeInterval(5))
-        let firstSent = first.localChange(SharedHandoverSnapshot(mode: .orbit))
+        let firstSent = first.localChange(SharedHandoverSnapshot(mode: .spatial, isOrbitViewEnabled: true))
         let secondSent = second.localChange(SharedHandoverSnapshot(mode: .spatial))
         let fromFirst = try #require(firstSent)
         let fromSecond = try #require(secondSent)
         _ = first.receive(fromSecond)
         _ = second.receive(fromFirst)
         #expect(first.shared == second.shared)
-        #expect(first.shared.mode == .orbit)
+        #expect(first.shared.isOrbitViewEnabled)
     }
 
     @Test func leavingStopsBothDirections() throws {
         var sender = replica(alice, joinedAt: early)
         var leaver = replica(bob, joinedAt: early)
-        let sent = sender.localChange(SharedHandoverSnapshot(mode: .orbit))
+        let sent = sender.localChange(SharedHandoverSnapshot(mode: .spatial, isOrbitViewEnabled: true))
         let message = try #require(sent)
         leaver.end()
         let applied = leaver.receive(message)
@@ -79,17 +79,19 @@ struct SharePlayReplicaTests {
 
     @Test func wireFormatDecodesFromALiteralMessage() throws {
         let json = """
-        {"snapshot":{"isImmersed":true,"mode":"orbit","orbit":{"card":"Vitals","isExpanded":true},
+        {"snapshot":{"isImmersed":true,"mode":"spatial","isOrbitViewEnabled":true,
+        "orbit":{"card":"Vitals","isExpanded":true},
         "collapsedSpatialCards":["Labs"],
-        "dashboard":{"expandedSections":["assessment"],"focusedSection":"assessment"},
+        "dashboard":{"expandedSections":["assessment"],"focusedSection":"assessment","expandedConcerns":["sys-resp"]},
         "dashboardOrder":{"order":["recommendation","situation","background","assessment"]}},
         "version":{"count":3,"joinedAt":1000,"participant":"6F9619FF-8B86-D011-B42D-00C04FC964FF"}}
         """
         let message = try JSONDecoder().decode(SharedHandoverMessage.self, from: Data(json.utf8))
-        #expect(message.snapshot.mode == .orbit)
+        #expect(message.snapshot.mode == .spatial && message.snapshot.isOrbitViewEnabled)
         #expect(message.snapshot.orbit == OrbitTarget(card: .vitals, isExpanded: true))
         #expect(message.snapshot.collapsedSpatialCards == ["Labs"])
         #expect(message.snapshot.dashboard.expandedSections == [.assessment])
+        #expect(message.snapshot.dashboard.expandedConcerns == ["sys-resp"])
         #expect(message.snapshot.dashboardOrder.order.first == .recommendation)
         #expect(message.version.count == 3 && message.version.joinedAt == early)
     }

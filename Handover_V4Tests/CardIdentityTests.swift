@@ -41,7 +41,7 @@ struct CardIdentityTests {
     }
 
     @Test func sharedEnumsKeepTheirWireValues() {
-        #expect(PresentationMode.allCases.map(\.rawValue) == ["dashboard", "spatial", "orbit"])
+        #expect(PresentationMode.allCases.map(\.rawValue) == ["dashboard", "spatial"])
         #expect(ISBARSectionID.allCases.map(\.rawValue) == [
             "introduction", "situation", "background", "assessment", "recommendation"
         ])
