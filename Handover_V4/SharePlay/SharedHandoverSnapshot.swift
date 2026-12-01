@@ -3,6 +3,7 @@ import Foundation
 struct SharedHandoverSnapshot: Codable, Equatable, Sendable {
     var isImmersed = false
     var mode = PresentationMode.dashboard
+    var isOrbitViewEnabled = false
     var orbit: OrbitTarget?
     var collapsedSpatialCards: Set<String> = []
     var dashboard = DashboardPresentationState()

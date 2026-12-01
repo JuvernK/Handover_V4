@@ -56,7 +56,8 @@ final class HandoverFlowUITests: XCTestCase {
     @MainActor
     func testOrbitControlsStepThroughTheReadingOrder() {
         enterICU()
-        select(mode: "Orbit")
+        select(mode: "Spatial")
+        tap(app.switches["Orbit view"])
         XCTAssertTrue(app.staticTexts["1 of 9 · Situation"].waitForExistence(timeout: 10))
         tap(app.buttons["Next"])
         XCTAssertTrue(app.staticTexts["2 of 9 · Related Background"].waitForExistence(timeout: 5))

@@ -15,7 +15,7 @@ struct SpatialCardView: View {
 
     var body: some View {
         cardContent
-            .scaleEffect(appModel.presentationMode == .orbit ? 1 : immersiveCardScale)
+            .scaleEffect(appModel.isOrbitActive ? 1 : immersiveCardScale)
     }
 
     @ViewBuilder

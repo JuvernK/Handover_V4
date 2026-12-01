@@ -24,8 +24,8 @@ is checked by standalone tests.
 
 The user chose this on 26 October 2026 for a study with a few Vision Pro wearers
 in one room, where everyone sees and can control the same handover. Shared:
-immersion, mode, Orbit target, Spatial and Dashboard disclosure, SBAR focus and
-section order. Local: head pose, window placement, dashboard scrolling and Orbit
+immersion, mode, Orbit view and its target, Spatial and Dashboard disclosure
+(including systems concerns), SBAR focus and section order. Local: head pose, window placement, dashboard scrolling and Orbit
 drags before release.
 
 ## Considered options

@@ -22,6 +22,12 @@ class AppModel {
             enter(presentationMode)
         }
     }
+    /// Spatial mode shows the cards either at their equipment or on the Orbit carousel.
+    var isOrbitViewEnabled = false {
+        didSet { updateOrbitActivity() }
+    }
+    var isOrbitActive: Bool { presentationMode == .spatial && isOrbitViewEnabled }
+    @ObservationIgnored private var wasOrbitActive = false
     let orbit = OrbitController()
     var collapsedSpatialCards: Set<String> = []
     var dashboard = DashboardPresentationState()
@@ -45,21 +51,26 @@ class AppModel {
     }
 
     private func enter(_ mode: PresentationMode) {
-        if mode == .orbit {
-            orbit.enter()
-        } else {
-            orbit.leave()
-        }
         switch mode {
         case .spatial: collapsedSpatialCards = []
         case .dashboard: dashboard = DashboardPresentationState()
-        case .orbit: break
+        }
+        updateOrbitActivity()
+    }
+
+    private func updateOrbitActivity() {
+        guard isOrbitActive != wasOrbitActive else { return }
+        wasOrbitActive = isOrbitActive
+        if isOrbitActive {
+            orbit.enter()
+        } else {
+            orbit.leave()
         }
     }
 
     func isCardExpanded(_ name: String) -> Bool {
         if name == ClinicalCard.basicInformationName { return true }
-        if presentationMode == .orbit {
+        if isOrbitActive {
             return orbit.state.expandedCard?.rawValue == name
         }
         return !collapsedSpatialCards.contains(name)
@@ -89,7 +100,7 @@ class AppModel {
     }
 
     func immersiveSceneDidLoad() {
-        guard presentationMode == .orbit else { return }
+        guard isOrbitActive else { return }
         orbit.enter()
         if let target = sessionController?.sharedSnapshot.orbit {
             orbit.adopt(target)
@@ -115,7 +126,8 @@ class AppModel {
         SharedHandoverSnapshot(
             isImmersed: wantsImmersion,
             mode: presentationMode,
-            orbit: presentationMode == .orbit ? orbit.state.sharedTarget : nil,
+            isOrbitViewEnabled: isOrbitViewEnabled,
+            orbit: isOrbitActive ? orbit.state.sharedTarget : nil,
             collapsedSpatialCards: collapsedSpatialCards,
             dashboard: dashboard,
             dashboardOrder: dashboardOrder
@@ -142,6 +154,7 @@ class AppModel {
     func apply(_ snapshot: SharedHandoverSnapshot) {
         wantsImmersion = snapshot.isImmersed
         presentationMode = snapshot.mode
+        isOrbitViewEnabled = snapshot.isOrbitViewEnabled
         collapsedSpatialCards = snapshot.collapsedSpatialCards
         dashboard = snapshot.dashboard
         dashboardOrder = snapshot.dashboardOrder

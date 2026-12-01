@@ -35,15 +35,23 @@ struct LauncherView: View {
                 .padding(.top, 4)
                 .transition(.opacity)
 
-                if appModel.presentationMode == .orbit {
-                    OrbitNavigationView()
-                }
-
                 if appModel.presentationMode == .spatial {
-                    SBARRail()
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 4)
-                        .transition(.opacity)
+                    Toggle(isOn: Bindable(appModel).isOrbitViewEnabled) {
+                        Label("Orbit view", systemImage: "rotate.3d")
+                    }
+                    .toggleStyle(.button)
+                    .accessibilityLabel("Orbit view")
+                    .transition(.opacity)
+
+                    if appModel.isOrbitViewEnabled {
+                        OrbitNavigationView()
+                            .transition(.opacity)
+                    } else {
+                        SBARRail()
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 4)
+                            .transition(.opacity)
+                    }
                 }
             }
 

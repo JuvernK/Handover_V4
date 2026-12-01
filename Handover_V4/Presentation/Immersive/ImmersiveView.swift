@@ -62,7 +62,7 @@ struct ImmersiveView: View {
                   let component = value.entity.components[PointOfInterestRuntimeComponent.self],
                   component.cardName != ClinicalCard.basicInformationName else { return }
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                if appModel.presentationMode == .orbit, let card = ClinicalCard(rawValue: component.cardName) {
+                if appModel.isOrbitActive, let card = ClinicalCard(rawValue: component.cardName) {
                     appModel.orbit.select(card)
                 } else if appModel.presentationMode == .spatial {
                     appModel.setSpatialCard(component.cardName,
@@ -72,7 +72,7 @@ struct ImmersiveView: View {
         })
         .simultaneousGesture(DragGesture(minimumDistance: 0).targetedToAnyEntity()
             .onChanged { value in
-                guard appModel.presentationMode == .orbit, OrbitGeometry.isRing(value.entity) else { return }
+                guard appModel.isOrbitActive, OrbitGeometry.isRing(value.entity) else { return }
                 let point = value.convert(value.location3D, from: .local, to: .scene)
                 if let pathPosition = runtime.ringPosition(nearest: point),
                    let position = ringDrag.update(pathPosition: pathPosition, position: appModel.orbit.state.position) {
@@ -80,10 +80,10 @@ struct ImmersiveView: View {
                 }
             }
             .onEnded { _ in
-                if ringDrag.isDragging && appModel.presentationMode == .orbit { appModel.orbit.snap() }
+                if ringDrag.isDragging && appModel.isOrbitActive { appModel.orbit.snap() }
                 ringDrag = OrbitRingDrag()
             })
-        .onChange(of: appModel.presentationMode) { _, _ in ringDrag = OrbitRingDrag() }
+        .onChange(of: appModel.isOrbitActive) { _, _ in ringDrag = OrbitRingDrag() }
         .onDisappear {
             frameSubscription?.cancel()
             frameSubscription = nil

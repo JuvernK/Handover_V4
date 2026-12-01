@@ -11,7 +11,7 @@ struct AppModelTests {
         let model = AppModel()
         model.setSpatialCard("Basic_Information", isExpanded: false)
         #expect(model.isCardExpanded("Basic_Information"))
-        model.presentationMode = .orbit
+        model.enterOrbitView()
         #expect(model.isCardExpanded("Basic_Information"))
     }
 
@@ -47,7 +47,7 @@ struct AppModelTests {
 
     @Test func orbitShowsOnlyItsFrontCard() {
         let model = AppModel()
-        model.presentationMode = .orbit
+        model.enterOrbitView()
         #expect(!model.isCardExpanded("Situation"))
         #expect(!model.isCardExpanded("Vitals"))
     }
@@ -64,7 +64,7 @@ struct AppModelTests {
 
     @Test func snapshotKeepsTheOrbitTargetDuringADrag() {
         let model = AppModel()
-        model.presentationMode = .orbit
+        model.enterOrbitView()
         let start = model.currentSnapshot.orbit
         model.orbit.scrub(to: 2.4)
         #expect(start != nil && model.currentSnapshot.orbit == start)
@@ -72,9 +72,43 @@ struct AppModelTests {
 
     @Test func snapshotKeepsTheOrbitTargetAfterImmersionCloses() {
         let model = AppModel()
-        model.presentationMode = .orbit
+        model.enterOrbitView()
         let start = model.currentSnapshot.orbit
         model.orbit.leave()
         #expect(start != nil && model.currentSnapshot.orbit == start)
+    }
+
+    @Test func orbitViewRunsOnlyInsideSpatial() {
+        let model = AppModel()
+        model.isOrbitViewEnabled = true
+        #expect(!model.isOrbitActive && model.currentSnapshot.orbit == nil)
+        model.presentationMode = .spatial
+        #expect(model.isOrbitActive && model.currentSnapshot.orbit != nil)
+        model.isOrbitViewEnabled = false
+        #expect(!model.isOrbitActive && model.orbit.state.phase == .inactive)
+        #expect(model.currentSnapshot.orbit == nil)
+    }
+
+    @Test func appliedSnapshotStartsTheOrbitView() {
+        let model = AppModel()
+        model.apply(SharedHandoverSnapshot(mode: .spatial, isOrbitViewEnabled: true,
+                                           orbit: OrbitTarget(card: .vitals, isExpanded: true)))
+        #expect(model.isOrbitActive && model.orbit.state.frontCard == .vitals)
+    }
+
+    @Test func dashboardConcernsAreSharedAndResetOnEntry() {
+        let model = AppModel()
+        model.dashboard.expandedConcerns.insert("sys-resp")
+        #expect(model.currentSnapshot.dashboard.expandedConcerns == ["sys-resp"])
+        model.presentationMode = .spatial
+        model.presentationMode = .dashboard
+        #expect(model.dashboard.expandedConcerns.isEmpty)
+    }
+}
+
+private extension AppModel {
+    func enterOrbitView() {
+        presentationMode = .spatial
+        isOrbitViewEnabled = true
     }
 }
