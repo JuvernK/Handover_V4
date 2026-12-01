@@ -29,8 +29,7 @@ class AppModel {
     var isOrbitActive: Bool { presentationMode == .spatial && isOrbitViewEnabled }
     @ObservationIgnored private var wasOrbitActive = false
     let orbit = OrbitController()
-    private static let spatialCardNames = Set(ClinicalCard.allCases.map(\.rawValue))
-    private(set) var collapsedSpatialCards = spatialCardNames
+    private(set) var collapsedSpatialCards: Set<String> = []
     var dashboard = DashboardPresentationState()
     var dashboardOrder = DashboardBoardState()
 
@@ -53,7 +52,7 @@ class AppModel {
 
     private func enter(_ mode: PresentationMode) {
         switch mode {
-        case .spatial: collapsedSpatialCards = Self.spatialCardNames
+        case .spatial: collapsedSpatialCards = []
         case .dashboard: dashboard = DashboardPresentationState()
         }
         updateOrbitActivity()
@@ -69,7 +68,7 @@ class AppModel {
         }
     }
 
-    /// Room cards the presenter has opened, in SBAR order.
+    /// Room cards that are expanded beside their title, in SBAR order. All start expanded.
     var selectedRoomCards: [ClinicalCard] {
         guard presentationMode == .spatial, !isOrbitActive else { return [] }
         return ClinicalCard.allCases.filter { !collapsedSpatialCards.contains($0.rawValue) }
@@ -81,7 +80,7 @@ class AppModel {
         return !collapsedSpatialCards.contains(name)
     }
 
-    /// Expands a collapsed room card beside its title, or collapses it again.
+    /// Collapses an expanded room card to its title, or expands it again.
     func toggleRoomCard(_ card: ClinicalCard) {
         if collapsedSpatialCards.contains(card.rawValue) {
             collapsedSpatialCards.remove(card.rawValue)

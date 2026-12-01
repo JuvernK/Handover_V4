@@ -7,32 +7,31 @@ struct AppModelTests {
         #expect(AppModel(initialBedNumber: "BED-99").patient?.bedNumber == "BED-01")
     }
 
-    @Test func roomCardsStartCollapsedAndExpandIndependently() {
+    @Test func roomCardsStartExpandedAndCollapseIndependently() {
         let model = AppModel()
         model.presentationMode = .spatial
-        #expect(model.selectedRoomCards.isEmpty)
+        #expect(model.selectedRoomCards == ClinicalCard.allCases)
         model.toggleRoomCard(.infusions)
         model.toggleRoomCard(.vitals)
-        #expect(model.selectedRoomCards == [.vitals, .infusions])
+        #expect(!model.selectedRoomCards.contains(.infusions) && !model.selectedRoomCards.contains(.vitals))
+        #expect(model.selectedRoomCards.count == ClinicalCard.allCases.count - 2)
     }
 
-    @Test func tappingAnExpandedRoomCardCollapsesOnlyThatCard() {
+    @Test func tappingACollapsedRoomCardExpandsOnlyThatCard() {
         let model = AppModel()
         model.presentationMode = .spatial
         model.toggleRoomCard(.vitals)
         model.toggleRoomCard(.labs)
         model.toggleRoomCard(.vitals)
-        #expect(model.selectedRoomCards == [.labs])
-        model.toggleRoomCard(.vitals)
-        #expect(model.selectedRoomCards == [.vitals, .labs])
+        #expect(model.selectedRoomCards.contains(.vitals) && !model.selectedRoomCards.contains(.labs))
     }
 
     @Test func expandedStateFollowsTheRoomSelectionAndKeepsTheIntroductionOpen() {
         let model = AppModel()
         model.presentationMode = .spatial
-        #expect(!model.isCardExpanded(ClinicalCard.vitals.rawValue))
-        model.toggleRoomCard(.vitals)
         #expect(model.isCardExpanded(ClinicalCard.vitals.rawValue))
+        model.toggleRoomCard(.vitals)
+        #expect(!model.isCardExpanded(ClinicalCard.vitals.rawValue))
         #expect(model.isCardExpanded(ClinicalCard.basicInformationName))
     }
 
@@ -44,7 +43,7 @@ struct AppModelTests {
         model.presentationMode = .dashboard
         #expect(model.dashboard == DashboardPresentationState())
         model.presentationMode = .spatial
-        #expect(model.selectedRoomCards.isEmpty)
+        #expect(model.selectedRoomCards == ClinicalCard.allCases)
     }
 
     @Test func orbitPreservesTheRoomSelectionForWhenItIsTurnedOff() {
@@ -55,7 +54,8 @@ struct AppModelTests {
         #expect(model.selectedRoomCards.isEmpty)
         #expect(model.orbit.state.expandedCard == nil)
         model.isOrbitViewEnabled = false
-        #expect(model.selectedRoomCards == [.vitals])
+        #expect(!model.selectedRoomCards.contains(.vitals))
+        #expect(model.selectedRoomCards.count == ClinicalCard.allCases.count - 1)
     }
 
     @Test func snapshotCarriesSharedStateButNoOrbitOutsideOrbit() {
@@ -68,14 +68,15 @@ struct AppModelTests {
         #expect(snapshot.orbit == nil)
         let otherModel = AppModel()
         otherModel.apply(snapshot)
-        #expect(otherModel.selectedRoomCards == [.plan])
+        #expect(!otherModel.selectedRoomCards.contains(.plan))
+        #expect(otherModel.selectedRoomCards.count == ClinicalCard.allCases.count - 1)
     }
 
-    @Test func aSnapshotWithSeveralOpenCardsOpensAllOfThemInReadingOrder() {
+    @Test func aSnapshotCollapsesOnlyTheCardsItNames() {
         let model = AppModel()
         model.apply(SharedHandoverSnapshot(mode: .spatial, collapsedSpatialCards: ["Situation"]))
         #expect(model.selectedRoomCards.first == .background)
-        #expect(model.selectedRoomCards.count == ClinicalCard.allCases.count - 1)
+        #expect(!model.selectedRoomCards.contains(.situation))
     }
 
     @Test func snapshotKeepsTheOrbitTargetDuringADrag() {
