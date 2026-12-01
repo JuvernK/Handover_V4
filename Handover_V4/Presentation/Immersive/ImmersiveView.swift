@@ -9,6 +9,8 @@ struct ImmersiveView: View {
     @State private var ringDrag = OrbitRingDrag()
     @State private var loadError: String?
 
+    private let playsBackgroundAmbience = false
+
     var body: some View {
         RealityView { content, _ in
             do {
@@ -21,16 +23,8 @@ struct ImmersiveView: View {
                         runtime.update(deltaTime: event.deltaTime, appModel: appModel)
                     }
                 }
-                do {
-                    let audioEntity = Entity()
-                    let resource = try await AudioFileResource(
-                        named: "icu_ambience", configuration: .init(shouldLoop: true)
-                    )
-                    audioEntity.components.set(AmbientAudioComponent())
-                    room.addChild(audioEntity)
-                    audioEntity.prepareAudio(resource).play()
-                } catch {
-                    print("ICU audio unavailable: \(error.localizedDescription)")
+                if playsBackgroundAmbience {
+                    await playBackgroundAmbience(in: room)
                 }
             } catch {
                 loadError = error.localizedDescription
@@ -60,13 +54,12 @@ struct ImmersiveView: View {
         .gesture(SpatialTapGesture().targetedToAnyEntity().onEnded { value in
             guard !ringDrag.isDragging,
                   let component = value.entity.components[PointOfInterestRuntimeComponent.self],
-                  component.cardName != ClinicalCard.basicInformationName else { return }
+                  let card = ClinicalCard(rawValue: component.cardName) else { return }
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                if appModel.isOrbitActive, let card = ClinicalCard(rawValue: component.cardName) {
+                if appModel.isOrbitActive {
                     appModel.orbit.select(card)
                 } else if appModel.presentationMode == .spatial {
-                    appModel.setSpatialCard(component.cardName,
-                                            isExpanded: !appModel.isCardExpanded(component.cardName))
+                    appModel.toggleRoomCard(card)
                 }
             }
         })
@@ -95,5 +88,19 @@ struct ImmersiveView: View {
         )) {
             Button("OK") { loadError = nil }
         } message: { Text(loadError ?? "") }
+    }
+
+    private func playBackgroundAmbience(in room: Entity) async {
+        do {
+            let audioEntity = Entity()
+            let resource = try await AudioFileResource(
+                named: "icu_ambience", configuration: .init(shouldLoop: true)
+            )
+            audioEntity.components.set(AmbientAudioComponent())
+            room.addChild(audioEntity)
+            audioEntity.prepareAudio(resource).play()
+        } catch {
+            print("ICU audio unavailable: \(error.localizedDescription)")
+        }
     }
 }

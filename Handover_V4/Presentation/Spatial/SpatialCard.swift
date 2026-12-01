@@ -9,32 +9,50 @@ struct SpatialCardView: View {
     private let defaultCardWidth: CGFloat = 360
     private let mediumCardWidth: CGFloat = 480
     private let wideCardWidth: CGFloat = 620
-    private let basicInformationCardWidth: CGFloat = 720
     private let systemsCardWidth: CGFloat = 760
-    private let immersiveCardScale: CGFloat = 1.5
+    private let roomCompactWidth: CGFloat = 260
+    private let roomCardGap: CGFloat = 16
 
     var body: some View {
-        cardContent
-            .scaleEffect(appModel.isOrbitActive ? 1 : immersiveCardScale)
-    }
-
-    @ViewBuilder
-    private var cardContent: some View {
         if poiName == ClinicalCard.basicInformationName {
             PatientHeaderView(patient: patient)
                 .dashboardCardSurface(cornerRadius: 16)
-                .frame(width: basicInformationCardWidth)
+                .frame(width: appModel.isOrbitActive ? 720 : 480)
         } else if let card = ClinicalCard(rawValue: poiName) {
-            if appModel.isCardExpanded(poiName) {
-                card.view(for: patient)
-                    .frame(width: expandedWidth(for: card))
+            if appModel.isOrbitActive {
+                if appModel.orbit.state.expandedCard == card {
+                    card.view(for: patient)
+                        .frame(width: expandedWidth(for: card))
+                } else {
+                    CompactSpatialCard(card: card, isExpanded: false)
+                        .frame(width: defaultCardWidth)
+                }
             } else {
-                CompactSpatialCard(title: card.title, badge: card.group)
-                    .frame(width: defaultCardWidth)
+                roomCard(card, patient: patient)
             }
         } else {
             UnknownPOIView(poiName: poiName)
                 .frame(width: defaultCardWidth)
+        }
+    }
+
+    /// The compact title stays where it is and the full card opens to its right. The empty
+    /// leading space mirrors the expanded card so the title never moves when it opens.
+    @ViewBuilder
+    private func roomCard(_ card: ClinicalCard, patient: Patient) -> some View {
+        let isExpanded = appModel.isCardExpanded(card.rawValue)
+        HStack(alignment: .center, spacing: roomCardGap) {
+            if isExpanded {
+                Color.clear
+                    .frame(width: expandedWidth(for: card), height: 1)
+                    .accessibilityHidden(true)
+            }
+            CompactSpatialCard(card: card, isExpanded: isExpanded)
+                .frame(width: roomCompactWidth)
+            if isExpanded {
+                card.view(for: patient)
+                    .frame(width: expandedWidth(for: card))
+            }
         }
     }
 
@@ -83,14 +101,14 @@ private extension ClinicalCard {
 }
 
 private struct CompactSpatialCard: View {
-    let title: String
-    let badge: SBARGroup
+    let card: ClinicalCard
+    let isExpanded: Bool
 
     var body: some View {
         HStack(spacing: 12) {
-            SBARBadgeView(group: badge)
+            SBARBadgeView(group: card.group)
 
-            Text(title)
+            Text(card.title)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(DashboardTheme.foreground)
                 .lineLimit(1)
@@ -98,14 +116,16 @@ private struct CompactSpatialCard: View {
 
             Spacer(minLength: 8)
 
-            Image(systemName: "chevron.up.circle.fill")
+            Image(systemName: isExpanded ? "chevron.left.circle.fill" : "chevron.right.circle")
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(DashboardTheme.secondary)
+                .foregroundStyle(isExpanded ? DashboardTheme.accent : DashboardTheme.secondary)
+                .accessibilityHidden(true)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .dashboardCardSurface(cornerRadius: 16)
         .hoverEffect()
+        .accessibilityAddTraits(isExpanded ? .isSelected : [])
     }
 }
 

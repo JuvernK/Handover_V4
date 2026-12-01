@@ -33,23 +33,23 @@ final class HandoverFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Sarah Chen"].waitForExistence(timeout: 20))
         let collapseAll = app.buttons["Collapse all sections"]
         XCTAssertTrue(collapseAll.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["ICU Handover"].waitForNonExistence(timeout: 5))
         tap(collapseAll)
         XCTAssertTrue(app.buttons["Expand all sections"].waitForExistence(timeout: 5))
         exitICU()
     }
 
     @MainActor
-    func testSpatialModeShowsTheSBARRail() {
+    func testSpatialShowsRoomCardsWithoutCardNavigation() {
         enterICU()
         select(mode: "Spatial")
-        for letter in ["S", "B", "A", "R", "ALL"] {
-            let button = app.buttons[letter]
-            XCTAssertTrue(button.waitForExistence(timeout: 10), letter)
-            XCTAssertGreaterThanOrEqual(button.frame.width, 60, letter)
-            XCTAssertGreaterThanOrEqual(button.frame.height, 60, letter)
+        XCTAssertTrue(app.switches["Orbit view"].waitForExistence(timeout: 10))
+        for group in ["Situation cards", "Background cards", "Assessment cards", "Recommendation cards"] {
+            XCTAssertFalse(app.buttons[group].exists, group)
         }
-        XCTAssertEqual(app.buttons["S"].label, "Situation cards")
-        XCTAssertEqual(app.buttons["ALL"].label, "All cards")
+        XCTAssertFalse(app.descendants(matching: .any)["all-spatial-cards"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Vitals"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Abnormal Labs"].exists)
         exitICU()
     }
 

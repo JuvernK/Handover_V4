@@ -29,7 +29,7 @@ class AppModel {
     var isOrbitActive: Bool { presentationMode == .spatial && isOrbitViewEnabled }
     @ObservationIgnored private var wasOrbitActive = false
     let orbit = OrbitController()
-    var collapsedSpatialCards: Set<String> = []
+    private(set) var collapsedSpatialCards: Set<String> = []
     var dashboard = DashboardPresentationState()
     var dashboardOrder = DashboardBoardState()
 
@@ -68,34 +68,24 @@ class AppModel {
         }
     }
 
+    /// Room cards that are expanded beside their title, in SBAR order. All start expanded.
+    var selectedRoomCards: [ClinicalCard] {
+        guard presentationMode == .spatial, !isOrbitActive else { return [] }
+        return ClinicalCard.allCases.filter { !collapsedSpatialCards.contains($0.rawValue) }
+    }
+
     func isCardExpanded(_ name: String) -> Bool {
         if name == ClinicalCard.basicInformationName { return true }
-        if isOrbitActive {
-            return orbit.state.expandedCard?.rawValue == name
-        }
+        if isOrbitActive { return orbit.state.expandedCard?.rawValue == name }
         return !collapsedSpatialCards.contains(name)
     }
 
-    func setSpatialCard(_ name: String, isExpanded: Bool) {
-        if isExpanded {
-            collapsedSpatialCards.remove(name)
+    /// Collapses an expanded room card to its title, or expands it again.
+    func toggleRoomCard(_ card: ClinicalCard) {
+        if collapsedSpatialCards.contains(card.rawValue) {
+            collapsedSpatialCards.remove(card.rawValue)
         } else {
-            collapsedSpatialCards.insert(name)
-        }
-    }
-
-    func toggleSBARGroup(_ group: SBARGroup) {
-        toggleSpatialCards(group.poiNames)
-    }
-
-    func toggleAllSpatialCards() {
-        toggleSpatialCards(SBARGroup.allCases.flatMap(\.poiNames))
-    }
-
-    private func toggleSpatialCards(_ names: [String]) {
-        let allExpanded = collapsedSpatialCards.isDisjoint(with: names)
-        for name in names {
-            setSpatialCard(name, isExpanded: !allExpanded)
+            collapsedSpatialCards.insert(card.rawValue)
         }
     }
 

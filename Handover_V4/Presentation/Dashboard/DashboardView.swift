@@ -2,8 +2,6 @@ import SwiftUI
 
 struct DashboardView: View {
     @Environment(AppModel.self) private var appModel
-    @Environment(\.openWindow) private var openWindow
-    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
         Group {
@@ -16,11 +14,17 @@ struct DashboardView: View {
         }
         .tint(DashboardTheme.accent)
         .dynamicTypeSize(.medium)
-        .onChange(of: appModel.immersiveSpaceState) { _, newState in
-            guard newState == .closed else { return }
-            openWindow(id: "launcher")
-            dismissWindow(id: "dashboard")
+        .toolbar {
+            ToolbarItem(placement: .bottomOrnament) {
+                HStack(spacing: 16) {
+                    PresentationModePicker()
+                        .frame(width: 260)
+                    ToggleImmersiveSpaceButton()
+                    HandoverOptionsMenu()
+                }
+            }
         }
+        .handoverSharePlaySupport()
     }
 }
 
