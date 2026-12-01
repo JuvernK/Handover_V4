@@ -26,7 +26,8 @@ to the room as it was.
 
 ## Consequences
 
-- `PresentationMode` has two wire values, so devices running an older build
-  cannot share a session with this one.
+- `PresentationMode` has two wire values, and the snapshot gains the required
+  `isOrbitViewEnabled` and `dashboard.expandedConcerns` keys, so devices running
+  an older build cannot share a session with this one.
 - The Orbit view toggle stays on when leaving Spatial mode, so returning to
   Spatial resumes the carousel.
