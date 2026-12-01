@@ -29,7 +29,9 @@ class AppModel {
     var isOrbitActive: Bool { presentationMode == .spatial && isOrbitViewEnabled }
     @ObservationIgnored private var wasOrbitActive = false
     let orbit = OrbitController()
-    var collapsedSpatialCards: Set<String> = []
+    private static let spatialCardNames = Set(ClinicalCard.allCases.map(\.rawValue))
+    private(set) var collapsedSpatialCards = spatialCardNames
+    var isSpatialDetailsVisible = false
     var dashboard = DashboardPresentationState()
     var dashboardOrder = DashboardBoardState()
 
@@ -52,7 +54,7 @@ class AppModel {
 
     private func enter(_ mode: PresentationMode) {
         switch mode {
-        case .spatial: collapsedSpatialCards = []
+        case .spatial: collapsedSpatialCards = Self.spatialCardNames
         case .dashboard: dashboard = DashboardPresentationState()
         }
         updateOrbitActivity()
@@ -68,35 +70,19 @@ class AppModel {
         }
     }
 
-    func isCardExpanded(_ name: String) -> Bool {
-        if name == ClinicalCard.basicInformationName { return true }
-        if isOrbitActive {
-            return orbit.state.expandedCard?.rawValue == name
-        }
-        return !collapsedSpatialCards.contains(name)
+    var selectedRoomCard: ClinicalCard? {
+        guard presentationMode == .spatial, !isOrbitActive else { return nil }
+        // Earlier snapshots can have multiple expanded cards. Read the first in SBAR order.
+        return ClinicalCard.allCases.first { !collapsedSpatialCards.contains($0.rawValue) }
     }
 
-    func setSpatialCard(_ name: String, isExpanded: Bool) {
-        if isExpanded {
-            collapsedSpatialCards.remove(name)
-        } else {
-            collapsedSpatialCards.insert(name)
-        }
+    var roomCardForReading: ClinicalCard? {
+        guard wantsImmersion, immersiveSpaceState == .open else { return nil }
+        return selectedRoomCard
     }
 
-    func toggleSBARGroup(_ group: SBARGroup) {
-        toggleSpatialCards(group.poiNames)
-    }
-
-    func toggleAllSpatialCards() {
-        toggleSpatialCards(SBARGroup.allCases.flatMap(\.poiNames))
-    }
-
-    private func toggleSpatialCards(_ names: [String]) {
-        let allExpanded = collapsedSpatialCards.isDisjoint(with: names)
-        for name in names {
-            setSpatialCard(name, isExpanded: !allExpanded)
-        }
+    func selectRoomCard(_ card: ClinicalCard) {
+        collapsedSpatialCards = Self.spatialCardNames.subtracting([card.rawValue])
     }
 
     func immersiveSceneDidLoad() {

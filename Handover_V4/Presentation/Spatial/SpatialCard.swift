@@ -9,28 +9,20 @@ struct SpatialCardView: View {
     private let defaultCardWidth: CGFloat = 360
     private let mediumCardWidth: CGFloat = 480
     private let wideCardWidth: CGFloat = 620
-    private let basicInformationCardWidth: CGFloat = 720
     private let systemsCardWidth: CGFloat = 760
-    private let immersiveCardScale: CGFloat = 1.5
 
     var body: some View {
-        cardContent
-            .scaleEffect(appModel.isOrbitActive ? 1 : immersiveCardScale)
-    }
-
-    @ViewBuilder
-    private var cardContent: some View {
         if poiName == ClinicalCard.basicInformationName {
             PatientHeaderView(patient: patient)
                 .dashboardCardSurface(cornerRadius: 16)
-                .frame(width: basicInformationCardWidth)
+                .frame(width: appModel.isOrbitActive ? 720 : 480)
         } else if let card = ClinicalCard(rawValue: poiName) {
-            if appModel.isCardExpanded(poiName) {
+            if appModel.isOrbitActive, appModel.orbit.state.expandedCard == card {
                 card.view(for: patient)
                     .frame(width: expandedWidth(for: card))
             } else {
-                CompactSpatialCard(title: card.title, badge: card.group)
-                    .frame(width: defaultCardWidth)
+                CompactSpatialCard(card: card, isSelected: appModel.selectedRoomCard == card)
+                    .frame(width: appModel.isOrbitActive ? defaultCardWidth : 260)
             }
         } else {
             UnknownPOIView(poiName: poiName)
@@ -45,6 +37,45 @@ struct SpatialCardView: View {
         case 5..<8: return mediumCardWidth
         default: return wideCardWidth
         }
+    }
+}
+
+struct SpatialCardDetailsView: View {
+    @Environment(AppModel.self) private var appModel
+    @Environment(\.dismissWindow) private var dismissWindow
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let patient = appModel.patient, let card = appModel.roomCardForReading {
+                Text("\(patient.name) · \(patient.bedNumber)")
+                    .font(.headline)
+                    .foregroundStyle(DashboardTheme.foreground)
+                    .padding(20)
+                    .accessibilityIdentifier("spatial-reading-patient")
+                Divider()
+                ScrollView {
+                    card.view(for: patient)
+                        .padding(20)
+                }
+                .accessibilityIdentifier("spatial-reading-\(card.id)")
+                .id(card)
+            }
+        }
+        .frame(minWidth: 520, minHeight: 360)
+        .onAppear { appModel.isSpatialDetailsVisible = true }
+        .onDisappear { appModel.isSpatialDetailsVisible = false }
+        .onChange(of: appModel.roomCardForReading, initial: true) { _, card in
+            if card == nil { dismissWindow(id: HandoverWindow.spatialDetails.rawValue) }
+        }
+    }
+}
+
+extension OpenWindowAction {
+    func selectRoomCard(_ card: ClinicalCard, in appModel: AppModel) {
+        if appModel.roomCardForReading == card, !appModel.isSpatialDetailsVisible {
+            self(id: HandoverWindow.spatialDetails.rawValue)
+        }
+        appModel.selectRoomCard(card)
     }
 }
 
@@ -83,14 +114,14 @@ private extension ClinicalCard {
 }
 
 private struct CompactSpatialCard: View {
-    let title: String
-    let badge: SBARGroup
+    let card: ClinicalCard
+    let isSelected: Bool
 
     var body: some View {
         HStack(spacing: 12) {
-            SBARBadgeView(group: badge)
+            SBARBadgeView(group: card.group)
 
-            Text(title)
+            Text(card.title)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(DashboardTheme.foreground)
                 .lineLimit(1)
@@ -98,14 +129,16 @@ private struct CompactSpatialCard: View {
 
             Spacer(minLength: 8)
 
-            Image(systemName: "chevron.up.circle.fill")
+            Image(systemName: isSelected ? "checkmark.circle.fill" : "chevron.right.circle")
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(DashboardTheme.secondary)
+                .foregroundStyle(isSelected ? DashboardTheme.accent : DashboardTheme.secondary)
+                .accessibilityHidden(true)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .dashboardCardSurface(cornerRadius: 16)
         .hoverEffect()
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

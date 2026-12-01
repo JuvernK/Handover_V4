@@ -89,8 +89,7 @@ final class ImmersiveSceneController {
         } else if isOrbit {
             outlines.show(abs(displayedPosition - state.position) < 0.001 ? state.sourceNames : [])
         } else {
-            let expandedCards = ClinicalCard.allCases.filter { appModel.isCardExpanded($0.rawValue) }
-            outlines.show(Set(expandedCards.flatMap(\.equipmentNames)))
+            outlines.show(appModel.selectedRoomCard?.equipmentNames ?? [])
         }
     }
 

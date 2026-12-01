@@ -7,59 +7,72 @@ struct AppModelTests {
         #expect(AppModel(initialBedNumber: "BED-99").patient?.bedNumber == "BED-01")
     }
 
-    @Test func basicInformationIsAlwaysOpen() {
-        let model = AppModel()
-        model.setSpatialCard("Basic_Information", isExpanded: false)
-        #expect(model.isCardExpanded("Basic_Information"))
-        model.enterOrbitView()
-        #expect(model.isCardExpanded("Basic_Information"))
-    }
-
-    @Test func sbarRailTogglesAWholeGroup() {
+    @Test func roomCardsStartCollapsedAndSelectOneCard() {
         let model = AppModel()
         model.presentationMode = .spatial
-        model.toggleSBARGroup(.assessment)
-        #expect(SBARGroup.assessment.poiNames.allSatisfy { !model.isCardExpanded($0) })
-        #expect(model.isCardExpanded("Plan"))
-        model.setSpatialCard("Vitals", isExpanded: true)
-        model.toggleSBARGroup(.assessment)
-        #expect(SBARGroup.assessment.poiNames.allSatisfy { model.isCardExpanded($0) })
-    }
-
-    @Test func allButtonCoversEveryGroupButNotTheIntroduction() {
-        let model = AppModel()
-        model.presentationMode = .spatial
-        model.toggleAllSpatialCards()
-        #expect(ClinicalCard.allCases.allSatisfy { !model.isCardExpanded($0.rawValue) })
-        #expect(model.isCardExpanded("Basic_Information"))
+        #expect(model.selectedRoomCard == nil)
+        model.selectRoomCard(.vitals)
+        #expect(model.selectedRoomCard == .vitals)
+        model.selectRoomCard(.infusions)
+        #expect(model.selectedRoomCard == .infusions)
+        let expanded = ClinicalCard.allCases.filter { !model.collapsedSpatialCards.contains($0.rawValue) }
+        #expect(expanded == [.infusions])
     }
 
     @Test func enteringAModeResetsItsDisclosure() {
         let model = AppModel()
         model.presentationMode = .spatial
-        model.setSpatialCard("Labs", isExpanded: false)
+        model.selectRoomCard(.labs)
         model.dashboard.toggleAll()
         model.presentationMode = .dashboard
         #expect(model.dashboard == DashboardPresentationState())
         model.presentationMode = .spatial
-        #expect(model.collapsedSpatialCards.isEmpty)
+        #expect(model.selectedRoomCard == nil)
     }
 
-    @Test func orbitShowsOnlyItsFrontCard() {
+    @Test func readingRequiresAnOpenICUThatTheUserHasNotExited() {
         let model = AppModel()
-        model.enterOrbitView()
-        #expect(!model.isCardExpanded("Situation"))
-        #expect(!model.isCardExpanded("Vitals"))
+        model.presentationMode = .spatial
+        model.selectRoomCard(.vitals)
+        model.wantsImmersion = true
+        #expect(model.roomCardForReading == nil)
+
+        model.immersiveSpaceState = .open
+        #expect(model.roomCardForReading == .vitals)
+
+        model.wantsImmersion = false
+        #expect(model.roomCardForReading == nil)
+        #expect(model.selectedRoomCard == .vitals)
+    }
+
+    @Test func orbitPreservesTheRoomSelectionForWhenItIsTurnedOff() {
+        let model = AppModel()
+        model.presentationMode = .spatial
+        model.selectRoomCard(.vitals)
+        model.isOrbitViewEnabled = true
+        #expect(model.selectedRoomCard == nil)
+        #expect(model.orbit.state.expandedCard == nil)
+        model.isOrbitViewEnabled = false
+        #expect(model.selectedRoomCard == .vitals)
     }
 
     @Test func snapshotCarriesSharedStateButNoOrbitOutsideOrbit() {
         let model = AppModel()
         model.wantsImmersion = true
         model.presentationMode = .spatial
-        model.setSpatialCard("Plan", isExpanded: false)
+        model.selectRoomCard(.plan)
         let snapshot = model.currentSnapshot
         #expect(snapshot.isImmersed && snapshot.mode == .spatial)
-        #expect(snapshot.collapsedSpatialCards == ["Plan"] && snapshot.orbit == nil)
+        #expect(snapshot.orbit == nil)
+        let otherModel = AppModel()
+        otherModel.apply(snapshot)
+        #expect(otherModel.selectedRoomCard == .plan)
+    }
+
+    @Test func anEarlierSnapshotWithMultipleOpenCardsSelectsTheFirstInReadingOrder() {
+        let model = AppModel()
+        model.apply(SharedHandoverSnapshot(mode: .spatial, collapsedSpatialCards: ["Situation"]))
+        #expect(model.selectedRoomCard == .background)
     }
 
     @Test func snapshotKeepsTheOrbitTargetDuringADrag() {

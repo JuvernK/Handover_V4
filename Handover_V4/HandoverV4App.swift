@@ -25,8 +25,9 @@ struct HandoverV4App: App {
         // Declared first so it's the window the system opens automatically at launch.
         // `Window` (not WindowGroup) so re-opening it via openWindow(id:) brings the
         // same single instance forward instead of stacking a new copy each time.
-        Window("Launcher", id: "launcher") {
-            LauncherView()
+        Window("Launcher", id: HandoverWindow.launcher.rawValue) {
+            LauncherView(isSpatialControls: false)
+                .handoverWindow(.launcher)
                 .environment(appModel)
                 .environment(\.colorScheme, colorScheme)
         }
@@ -34,20 +35,45 @@ struct HandoverV4App: App {
         .windowResizability(.contentSize)
         .defaultSize(width: 480, height: 320)
 
-        Window("Dashboard", id: "dashboard") {
+        Window("Dashboard", id: HandoverWindow.dashboard.rawValue) {
             DashboardView()
+                .handoverWindow(.dashboard)
                 .environment(appModel)
                 .environment(\.colorScheme, colorScheme)
                 .groupActivityAssociation(.primary("dashboard"))
         }
         .windowStyle(.plain)
         .defaultSize(width: 1440, height: 860)
-        .defaultWindowPlacement { _, context in
-            guard let launcher = context.windows.first(where: { $0.id == "launcher" }) else {
-                return WindowPlacement(size: CGSize(width: 1440, height: 860))
-            }
-            return WindowPlacement(.trailing(launcher), size: CGSize(width: 1440, height: 860))
+        .defaultLaunchBehavior(.suppressed)
+
+        Window("Spatial Controls", id: HandoverWindow.spatialControls.rawValue) {
+            LauncherView(isSpatialControls: true)
+                .handoverWindow(.spatialControls)
+                .environment(appModel)
+                .environment(\.colorScheme, colorScheme)
         }
+        .windowStyle(.plain)
+        .windowResizability(.contentSize)
+        .defaultWindowPlacement { content, context in
+            let previous = context.windows.first {
+                $0.id == HandoverWindow.dashboard.rawValue || $0.id == HandoverWindow.launcher.rawValue
+            }
+            return WindowPlacement(previous.map { .below($0) }, size: content.sizeThatFits(.unspecified))
+        }
+        .defaultLaunchBehavior(.suppressed)
+
+        Window("Card Details", id: HandoverWindow.spatialDetails.rawValue) {
+            SpatialCardDetailsView()
+                .environment(appModel)
+                .environment(\.colorScheme, colorScheme)
+        }
+        .defaultSize(width: 720, height: 480)
+        .windowResizability(.contentMinSize)
+        .defaultWindowPlacement { _, context in
+            let controls = context.windows.first { $0.id == HandoverWindow.spatialControls.rawValue }
+            return WindowPlacement(controls.map { .above($0) }, size: CGSize(width: 720, height: 480))
+        }
+        .defaultLaunchBehavior(.suppressed)
 
         ImmersiveSpace(id: appModel.immersiveSpaceID) {
             ImmersiveView()
