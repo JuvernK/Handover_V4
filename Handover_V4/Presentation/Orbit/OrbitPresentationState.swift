@@ -32,7 +32,8 @@ struct OrbitPresentationState: Equatable {
         }
     }
 
-    /// The target to share with others. A drag keeps the target it started from until release.
+    /// The target to share with others. A drag keeps the target it started from until release,
+    /// and an inactive carousel (immersion closed in Orbit mode) keeps the last or adopted target.
     var sharedTarget: OrbitTarget? { target ?? heldTarget }
 
     mutating func enter() {
@@ -41,7 +42,7 @@ struct OrbitPresentationState: Equatable {
     }
 
     mutating func leave() {
-        heldTarget = nil
+        heldTarget = sharedTarget
         begin(.inactive)
     }
 
@@ -83,7 +84,11 @@ struct OrbitPresentationState: Equatable {
     }
 
     mutating func adopt(_ target: OrbitTarget) -> Bool {
-        guard phase != .inactive, self.target != target else { return false }
+        guard phase != .inactive else {
+            heldTarget = target
+            return false
+        }
+        guard self.target != target else { return false }
         if phase == .settled && frontCard == target.card {
             expandedCard = target.isExpanded ? frontCard : nil
             return false

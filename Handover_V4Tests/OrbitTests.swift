@@ -91,11 +91,20 @@ struct OrbitPresentationStateTests {
         #expect(state.sharedTarget == peer)
     }
 
-    @Test func leavingClearsTheSharedTarget() {
+    @Test func leavingKeepsTheSharedTarget() {
         var state = settled(on: .labs)
+        let start = state.sharedTarget
         state.scrub(to: 1.6)
         state.leave()
-        #expect(state.sharedTarget == nil)
+        #expect(start != nil && state.target == nil && state.sharedTarget == start)
+    }
+
+    @Test func anInactiveCarouselSharesTheAdoptedPeerTarget() {
+        var state = settled(on: .labs)
+        state.leave()
+        let peer = OrbitTarget(card: .plan, isExpanded: true)
+        let moved = state.adopt(peer)
+        #expect(!moved && state.target == nil && state.sharedTarget == peer)
     }
 
     @Test func inactiveCarouselIgnoresInput() {

@@ -69,4 +69,12 @@ struct AppModelTests {
         model.orbit.scrub(to: 2.4)
         #expect(start != nil && model.currentSnapshot.orbit == start)
     }
+
+    @Test func snapshotKeepsTheOrbitTargetAfterImmersionCloses() {
+        let model = AppModel()
+        model.presentationMode = .orbit
+        let start = model.currentSnapshot.orbit
+        model.orbit.leave()
+        #expect(start != nil && model.currentSnapshot.orbit == start)
+    }
 }
