@@ -89,7 +89,7 @@ final class ImmersiveSceneController {
         } else if isOrbit {
             outlines.show(abs(displayedPosition - state.position) < 0.001 ? state.sourceNames : [])
         } else {
-            outlines.show(appModel.selectedRoomCard?.equipmentNames ?? [])
+            outlines.show(appModel.selectedRoomCards.reduce(into: Set<String>()) { $0.formUnion($1.equipmentNames) })
         }
     }
 

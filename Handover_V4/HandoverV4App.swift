@@ -62,16 +62,23 @@ struct HandoverV4App: App {
         }
         .defaultLaunchBehavior(.suppressed)
 
-        Window("Card Details", id: HandoverWindow.spatialDetails.rawValue) {
-            SpatialCardDetailsView()
-                .environment(appModel)
-                .environment(\.colorScheme, colorScheme)
+        // One window per card: opening the same card again fronts the existing window.
+        WindowGroup("Card Details", id: HandoverWindow.spatialDetails.rawValue, for: ClinicalCard.self) { $card in
+            if let card {
+                SpatialCardDetailsView(card: card)
+                    .environment(appModel)
+                    .environment(\.colorScheme, colorScheme)
+            }
         }
         .defaultSize(width: 720, height: 480)
         .windowResizability(.contentMinSize)
         .defaultWindowPlacement { _, context in
+            let size = CGSize(width: 720, height: 480)
+            if let lastDetail = context.windows.last(where: { $0.id == HandoverWindow.spatialDetails.rawValue }) {
+                return WindowPlacement(.trailing(lastDetail), size: size)
+            }
             let controls = context.windows.first { $0.id == HandoverWindow.spatialControls.rawValue }
-            return WindowPlacement(controls.map { .above($0) }, size: CGSize(width: 720, height: 480))
+            return WindowPlacement(controls.map { .above($0) }, size: size)
         }
         .defaultLaunchBehavior(.suppressed)
 

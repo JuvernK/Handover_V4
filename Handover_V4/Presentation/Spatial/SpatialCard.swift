@@ -21,7 +21,7 @@ struct SpatialCardView: View {
                 card.view(for: patient)
                     .frame(width: expandedWidth(for: card))
             } else {
-                CompactSpatialCard(card: card, isSelected: appModel.selectedRoomCard == card)
+                CompactSpatialCard(card: card, isSelected: appModel.selectedRoomCards.contains(card))
                     .frame(width: appModel.isOrbitActive ? defaultCardWidth : 260)
             }
         } else {
@@ -43,10 +43,11 @@ struct SpatialCardView: View {
 struct SpatialCardDetailsView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(\.dismissWindow) private var dismissWindow
+    let card: ClinicalCard
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let patient = appModel.patient, let card = appModel.roomCardForReading {
+            if let patient = appModel.patient {
                 Text("\(patient.name) · \(patient.bedNumber)")
                     .font(.headline)
                     .foregroundStyle(DashboardTheme.foreground)
@@ -58,24 +59,12 @@ struct SpatialCardDetailsView: View {
                         .padding(20)
                 }
                 .accessibilityIdentifier("spatial-reading-\(card.id)")
-                .id(card)
             }
         }
         .frame(minWidth: 520, minHeight: 360)
-        .onAppear { appModel.isSpatialDetailsVisible = true }
-        .onDisappear { appModel.isSpatialDetailsVisible = false }
-        .onChange(of: appModel.roomCardForReading, initial: true) { _, card in
-            if card == nil { dismissWindow(id: HandoverWindow.spatialDetails.rawValue) }
+        .onChange(of: appModel.roomCardsForReading.contains(card), initial: true) { _, isWanted in
+            if !isWanted { dismissWindow(id: HandoverWindow.spatialDetails.rawValue, value: card) }
         }
-    }
-}
-
-extension OpenWindowAction {
-    func selectRoomCard(_ card: ClinicalCard, in appModel: AppModel) {
-        if appModel.roomCardForReading == card, !appModel.isSpatialDetailsVisible {
-            self(id: HandoverWindow.spatialDetails.rawValue)
-        }
-        appModel.selectRoomCard(card)
     }
 }
 

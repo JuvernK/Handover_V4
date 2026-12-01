@@ -31,7 +31,6 @@ class AppModel {
     let orbit = OrbitController()
     private static let spatialCardNames = Set(ClinicalCard.allCases.map(\.rawValue))
     private(set) var collapsedSpatialCards = spatialCardNames
-    var isSpatialDetailsVisible = false
     var dashboard = DashboardPresentationState()
     var dashboardOrder = DashboardBoardState()
 
@@ -70,19 +69,25 @@ class AppModel {
         }
     }
 
-    var selectedRoomCard: ClinicalCard? {
-        guard presentationMode == .spatial, !isOrbitActive else { return nil }
-        // Earlier snapshots can have multiple expanded cards. Read the first in SBAR order.
-        return ClinicalCard.allCases.first { !collapsedSpatialCards.contains($0.rawValue) }
+    /// Room cards the presenter has opened, in SBAR order.
+    var selectedRoomCards: [ClinicalCard] {
+        guard presentationMode == .spatial, !isOrbitActive else { return [] }
+        return ClinicalCard.allCases.filter { !collapsedSpatialCards.contains($0.rawValue) }
     }
 
-    var roomCardForReading: ClinicalCard? {
-        guard wantsImmersion, immersiveSpaceState == .open else { return nil }
-        return selectedRoomCard
+    /// The cards that should have a reading window right now.
+    var roomCardsForReading: [ClinicalCard] {
+        guard wantsImmersion, immersiveSpaceState == .open else { return [] }
+        return selectedRoomCards
     }
 
-    func selectRoomCard(_ card: ClinicalCard) {
-        collapsedSpatialCards = Self.spatialCardNames.subtracting([card.rawValue])
+    /// Opens the card's reading window, or closes it when it is already open.
+    func toggleRoomCard(_ card: ClinicalCard) {
+        if collapsedSpatialCards.contains(card.rawValue) {
+            collapsedSpatialCards.remove(card.rawValue)
+        } else {
+            collapsedSpatialCards.insert(card.rawValue)
+        }
     }
 
     func immersiveSceneDidLoad() {
