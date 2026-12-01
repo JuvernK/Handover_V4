@@ -40,47 +40,17 @@ final class HandoverFlowUITests: XCTestCase {
     }
 
     @MainActor
-    func testSpatialModeShowsTheSBARRail() {
+    func testSpatialShowsRoomCardsWithoutCardNavigation() {
         enterICU()
         select(mode: "Spatial")
-        for letter in ["S", "B", "A", "R"] {
-            let button = app.buttons[letter]
-            XCTAssertTrue(button.waitForExistence(timeout: 10), letter)
-            XCTAssertGreaterThanOrEqual(button.frame.width, 60, letter)
-            XCTAssertGreaterThanOrEqual(button.frame.height, 60, letter)
+        XCTAssertTrue(app.switches["Orbit view"].waitForExistence(timeout: 10))
+        for group in ["Situation cards", "Background cards", "Assessment cards", "Recommendation cards"] {
+            XCTAssertFalse(app.buttons[group].exists, group)
         }
-        XCTAssertEqual(app.buttons["S"].label, "Situation cards")
-        let allCards = app.descendants(matching: .any)["all-spatial-cards"].firstMatch
-        tap(allCards)
-        XCTAssertTrue(app.buttons["open-spatial-Situation"].waitForExistence(timeout: 5))
-        tap(app.buttons["open-spatial-Situation"])
-        let details = app.scrollViews["spatial-reading-Situation"]
-        XCTAssertTrue(details.waitForExistence(timeout: 10))
-        exitICU()
-        XCTAssertTrue(details.waitForNonExistence(timeout: 5))
-    }
-
-    @MainActor
-    func testSpatialCardSelectionReusesOneReadingWindow() {
-        enterICU()
-        select(mode: "Spatial")
-        let readingPatient = app.staticTexts["spatial-reading-patient"]
-        XCTAssertFalse(readingPatient.exists)
-
-        tap(app.buttons["A"])
-        tap(app.buttons["open-spatial-Vitals"])
-        let vitals = app.scrollViews["spatial-reading-Vitals"]
-        XCTAssertTrue(vitals.waitForExistence(timeout: 10))
-
-        tap(app.buttons["A"])
-        tap(app.buttons["open-spatial-Infusions"])
-        let infusions = app.scrollViews["spatial-reading-Infusions"]
-        XCTAssertTrue(infusions.waitForExistence(timeout: 10))
-        XCTAssertTrue(vitals.waitForNonExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts.matching(identifier: "spatial-reading-patient").count, 1)
-
-        select(mode: "Dashboard")
-        XCTAssertTrue(infusions.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["all-spatial-cards"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Vitals"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Abnormal Labs"].exists)
+        XCTAssertFalse(app.staticTexts["spatial-reading-patient"].exists)
         exitICU()
     }
 

@@ -15,14 +15,9 @@ struct LauncherView: View {
                 .toggleStyle(.button)
                 .accessibilityLabel("Orbit view")
 
-                Group {
-                    if appModel.isOrbitViewEnabled {
-                        OrbitNavigationView()
-                    } else {
-                        SBARRail()
-                    }
+                if appModel.isOrbitViewEnabled {
+                    OrbitNavigationView()
                 }
-                .frame(minHeight: 124)
 
                 HStack(spacing: 16) {
                     ToggleImmersiveSpaceButton()
@@ -139,51 +134,6 @@ private struct HandoverSharePlaySupport: ViewModifier {
 extension View {
     func handoverSharePlaySupport() -> some View {
         modifier(HandoverSharePlaySupport())
-    }
-}
-
-private struct SBARRail: View {
-    @Environment(AppModel.self) private var appModel
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        VStack(spacing: 16) {
-            HStack(spacing: 16) {
-                ForEach(SBARGroup.allCases) { group in
-                    Menu {
-                        cardButtons(ClinicalCard.allCases.filter { $0.group == group })
-                    } label: {
-                        Text(group.letter)
-                            .font(.headline)
-                            .foregroundStyle(group.color)
-                            .frame(width: 60, height: 60)
-                    }
-                    .accessibilityLabel("\(group.title) cards")
-                    .accessibilityIdentifier(group.letter)
-                }
-            }
-
-            Menu("All cards", systemImage: "rectangle.stack") {
-                cardButtons(ClinicalCard.allCases)
-            }
-            .accessibilityLabel("All cards")
-            .accessibilityIdentifier("all-spatial-cards")
-        }
-    }
-
-    private func cardButtons(_ cards: [ClinicalCard]) -> some View {
-        ForEach(cards) { card in
-            Button {
-                openWindow.selectRoomCard(card, in: appModel)
-            } label: {
-                if appModel.selectedRoomCard == card {
-                    Label(card.title, systemImage: "checkmark")
-                } else {
-                    Text(card.title)
-                }
-            }
-            .accessibilityIdentifier("open-spatial-\(card.id)")
-        }
     }
 }
 
