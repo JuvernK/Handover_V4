@@ -21,6 +21,7 @@ Handover V4 is a visionOS research prototype for ICU handover.
 ## Implementation
 
 - Reuse existing types and components before introducing new ones; explain why a new abstraction is needed. Extract shared code on the third occurrence and justify abstractions in the PR.
+- New features sync across devices in a SharePlay session by default: put their user-visible state in `SharedHandoverSnapshot` and cover it with replica tests. Keep state local only when it is per-person by nature, such as a pending selection or a personal mode toggle, and say why in the PR.
 - Get explicit approval before adding third-party dependencies or changing the data schema. Use consistent domain terminology and record decisions affecting the study setup or shared architecture in `docs/adr/`.
 - Use standard Swift conventions and comments only where needed to explain intent. Keep generated output, machine-specific settings and secrets out of Git; update `.gitignore` as needed.
 - For new screens, controls or navigation patterns, consult the specific [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/) page and name it in the PR. Prefer native SwiftUI components and system styles. Small UI tweaks need no lookup.
