@@ -54,7 +54,7 @@ struct ImmersiveView: View {
             }
         }
         .gesture(SpatialTapGesture().targetedToAnyEntity().onEnded { value in
-            guard !ringDrag.isDragging,
+            guard !ringDrag.isDragging, !runtime.isDraggingCard,
                   let component = value.entity.components[PointOfInterestRuntimeComponent.self],
                   let card = ClinicalCard(rawValue: component.cardName) else { return }
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
@@ -78,6 +78,13 @@ struct ImmersiveView: View {
                 if ringDrag.isDragging && appModel.isOrbitActive { appModel.orbit.snap() }
                 ringDrag = OrbitRingDrag()
             })
+        .simultaneousGesture(DragGesture().targetedToAnyEntity()
+            .onChanged { value in
+                let start = value.convert(value.startLocation3D, from: .local, to: .scene)
+                let point = value.convert(value.location3D, from: .local, to: .scene)
+                runtime.dragCard(value.entity, from: start, to: point, appModel: appModel)
+            }
+            .onEnded { _ in runtime.endCardDrag(appModel: appModel) })
         .onChange(of: appModel.isOrbitActive) { _, _ in ringDrag = OrbitRingDrag() }
         .onDisappear {
             frameSubscription?.cancel()

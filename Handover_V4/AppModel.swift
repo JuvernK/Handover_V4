@@ -33,6 +33,8 @@ class AppModel {
     var dashboard = DashboardPresentationState()
     var dashboardOrder = DashboardBoardState()
     private(set) var cardLinks: [CardLink] = []
+    /// Shared offsets of dragged room cards from their points of interest. Cleared when the room closes.
+    private(set) var roomCardOffsets: [String: SIMD3<Float>] = [:]
     /// Local to this device: while on, tapping room card items draws links instead of collapsing cards.
     var isLinkingItems = false {
         didSet { if !isLinkingItems { linkSource = nil } }
@@ -114,6 +116,10 @@ class AppModel {
         cardLinks.append(link)
     }
 
+    func moveRoomCard(_ name: String, to offset: SIMD3<Float>) {
+        roomCardOffsets[name] = offset
+    }
+
     func clearCardLinks() {
         cardLinks.removeAll()
         linkSource = nil
@@ -132,6 +138,7 @@ class AppModel {
             wantsImmersion = false
         }
         isLinkingItems = false
+        roomCardOffsets.removeAll()
         immersiveSpaceState = .closed
     }
 
@@ -152,7 +159,8 @@ class AppModel {
             collapsedSpatialCards: collapsedSpatialCards,
             dashboard: dashboard,
             dashboardOrder: dashboardOrder,
-            links: cardLinks
+            links: cardLinks,
+            roomCardOffsets: roomCardOffsets
         )
     }
 
@@ -181,6 +189,7 @@ class AppModel {
         dashboard = snapshot.dashboard
         dashboardOrder = snapshot.dashboardOrder
         cardLinks = snapshot.links
+        roomCardOffsets = snapshot.roomCardOffsets
         if let target = snapshot.orbit {
             orbit.adopt(target)
         }

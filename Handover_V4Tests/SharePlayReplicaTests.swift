@@ -94,7 +94,7 @@ struct SharePlayReplicaTests {
         #expect(message.snapshot.dashboard.expandedConcerns == ["sys-resp"])
         #expect(message.snapshot.dashboardOrder.order.first == .recommendation)
         #expect(message.version.count == 3 && message.version.joinedAt == early)
-        #expect(message.snapshot.links.isEmpty)
+        #expect(message.snapshot.links.isEmpty && message.snapshot.roomCardOffsets.isEmpty)
     }
 
     @Test func linksTravelWithTheSnapshotAndUnknownFieldsAreIgnored() throws {
@@ -102,10 +102,12 @@ struct SharePlayReplicaTests {
         {"isImmersed":true,"mode":"spatial","isOrbitViewEnabled":false,
         "collapsedSpatialCards":[],"dashboard":{"expandedSections":[],"expandedConcerns":[]},
         "dashboardOrder":{"order":["situation","background","assessment","recommendation"]},
-        "links":[{"source":"p2-vital-5","target":"p2-lab-3"}],"addedByALaterBuild":1}
+        "links":[{"source":"p2-vital-5","target":"p2-lab-3"}],"roomCardOffsets":{"Plan":[0.25,0,-0.5]},
+        "addedByALaterBuild":1}
         """
         let snapshot = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: Data(json.utf8))
         #expect(snapshot.links == [CardLink(source: "p2-vital-5", target: "p2-lab-3")])
+        #expect(snapshot.roomCardOffsets == ["Plan": [0.25, 0, -0.5]])
         let roundTrip = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: JSONEncoder().encode(snapshot))
         #expect(roundTrip == snapshot)
     }

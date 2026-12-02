@@ -129,3 +129,31 @@ private extension AppModel {
         isOrbitViewEnabled = true
     }
 }
+
+struct RoomCardDragTests {
+    @Test func draggedRoomCardsAreSharedAndResetWhenTheRoomCloses() {
+        let model = AppModel()
+        model.presentationMode = .spatial
+        model.moveRoomCard(ClinicalCard.plan.rawValue, to: [0.3, 0, -0.1])
+        #expect(model.currentSnapshot.roomCardOffsets == [ClinicalCard.plan.rawValue: [0.3, 0, -0.1]])
+
+        let other = AppModel()
+        other.apply(model.currentSnapshot)
+        #expect(other.roomCardOffsets == model.roomCardOffsets)
+
+        model.immersiveSpaceState = .open
+        model.immersiveSpaceDidClose()
+        #expect(model.roomCardOffsets.isEmpty)
+    }
+
+    @Test func switchingModesInsideTheRoomKeepsTheCardsWhereTheyWereDragged() {
+        let model = AppModel()
+        model.presentationMode = .spatial
+        model.moveRoomCard(ClinicalCard.labs.rawValue, to: [0, 0.2, 0])
+        model.isOrbitViewEnabled = true
+        model.isOrbitViewEnabled = false
+        model.presentationMode = .dashboard
+        model.presentationMode = .spatial
+        #expect(model.roomCardOffsets[ClinicalCard.labs.rawValue] == [0, 0.2, 0])
+    }
+}

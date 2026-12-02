@@ -1,4 +1,5 @@
 import CoreGraphics
+import QuartzCore
 import RealityKit
 import RealityKitContent
 import Observation
@@ -19,6 +20,8 @@ final class ImmersiveSceneController {
     @ObservationIgnored let linkAnchors = CardLinkAnchors()
     @ObservationIgnored private let linkRenderer = CardLinkRenderer()
     @ObservationIgnored private let headTracker = HeadTracker()
+    @ObservationIgnored private var cardDrag: CardDrag?
+    @ObservationIgnored private var lastCardDragEnd: CFTimeInterval = 0
     /// Standing eye height in the room, used until world tracking reports the head.
     private let defaultEye = SIMD3<Float>(0, 1.6, 0)
 
@@ -48,10 +51,8 @@ final class ImmersiveSceneController {
         guard cards[name] == nil else { return }
         cards[name] = attachment
         attachment.components.set(BillboardComponent())
-        if name != ClinicalCard.basicInformationName {
-            attachment.components.set(InputTargetComponent())
-            attachment.components.set(HoverEffectComponent())
-        }
+        attachment.components.set(InputTargetComponent())
+        attachment.components.set(HoverEffectComponent())
         attachment.position = homes[name] ?? .zero
     }
 
@@ -75,8 +76,12 @@ final class ImmersiveSceneController {
             let eased = progress * progress * (3 - 2 * progress)
             displayedPosition = movementStart + (state.position - movementStart) * eased
         }
+        if appModel.presentationMode != .spatial || isOrbit { cardDrag = nil }
         for (name, card) in cards {
             card.isEnabled = appModel.presentationMode != .dashboard
+            if name == ClinicalCard.basicInformationName {
+                card.components[InputTargetComponent.self]?.isEnabled = !isOrbit
+            }
             guard card.isEnabled else { continue }
             if isOrbit, let clinicalCard = ClinicalCard(rawValue: name),
                let index = ClinicalCard.allCases.firstIndex(of: clinicalCard) {
@@ -85,7 +90,7 @@ final class ImmersiveSceneController {
                 card.scale = SIMD3<Float>(repeating: focused ? 1 : 0.72)
                 card.components.set(OpacityComponent(opacity: state.expandedCard == nil || focused ? 1 : 0.3))
             } else {
-                card.position = isOrbit ? geometry.patientPosition : (homes[name] ?? .zero)
+                card.position = isOrbit ? geometry.patientPosition : (homes[name] ?? .zero) + offset(of: name, appModel)
                 card.scale = .one
                 card.components.set(OpacityComponent(opacity: 1))
             }
@@ -102,7 +107,6 @@ final class ImmersiveSceneController {
     }
 
     private func updateCollisionBounds(for card: Entity, name: String) {
-        guard name != ClinicalCard.basicInformationName else { return }
         let bounds = card.visualBounds(relativeTo: card)
         guard bounds.extents.x > 0, bounds.extents.y > 0,
               bounds.extents.x.isFinite, bounds.extents.y.isFinite else { return }
@@ -112,6 +116,35 @@ final class ImmersiveSceneController {
             card.components.set(CollisionComponent(shapes: [shape]))
             collisionBounds[name] = bounds
         }
+    }
+
+    /// Moves a room card with the pinch. The new place is shared only when the drag ends.
+    func dragCard(_ entity: Entity, from start: SIMD3<Float>, to point: SIMD3<Float>, appModel: AppModel) {
+        guard appModel.presentationMode == .spatial, !appModel.isOrbitActive,
+              let name = entity.components[PointOfInterestRuntimeComponent.self]?.cardName,
+              cards[name] === entity else { return }
+        let offset = point - start
+        guard offset.x.isFinite, offset.y.isFinite, offset.z.isFinite else { return }
+        let isSameDrag = cardDrag?.name == name && cardDrag?.startPoint == start
+        let base = (isSameDrag ? cardDrag?.startOffset : nil) ?? appModel.roomCardOffsets[name] ?? .zero
+        cardDrag = CardDrag(name: name, startPoint: start, startOffset: base, offset: base + offset)
+    }
+
+    func endCardDrag(appModel: AppModel) {
+        guard let cardDrag else { return }
+        appModel.moveRoomCard(cardDrag.name, to: cardDrag.offset)
+        self.cardDrag = nil
+        lastCardDragEnd = CACurrentMediaTime()
+    }
+
+    /// True during a card drag and just after it, so releasing the pinch does not also count as a tap.
+    var isDraggingCard: Bool {
+        cardDrag != nil || CACurrentMediaTime() - lastCardDragEnd < 0.3
+    }
+
+    private func offset(of name: String, _ appModel: AppModel) -> SIMD3<Float> {
+        if let cardDrag, cardDrag.name == name { return cardDrag.offset }
+        return appModel.roomCardOffsets[name] ?? .zero
     }
 
     func startTrackingHead() async {
@@ -168,6 +201,7 @@ final class ImmersiveSceneController {
     }
 
     func clear() {
+        cardDrag = nil
         outlines.clear()
         linkRenderer.clear()
         headTracker.stop()
@@ -179,4 +213,11 @@ final class ImmersiveSceneController {
         geometry = nil
         lastRevision = -1
     }
+}
+
+private struct CardDrag {
+    let name: String
+    let startPoint: SIMD3<Float>
+    let startOffset: SIMD3<Float>
+    var offset: SIMD3<Float>
 }

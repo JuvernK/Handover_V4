@@ -9,10 +9,13 @@ struct SharedHandoverSnapshot: Codable, Equatable, Sendable {
     var dashboard = DashboardPresentationState()
     var dashboardOrder = DashboardBoardState()
     var links: [CardLink] = []
+    /// How far each room card has been dragged from its point of interest, in metres.
+    var roomCardOffsets: [String: SIMD3<Float>] = [:]
 }
 
 extension SharedHandoverSnapshot {
-    /// Snapshots from builds that predate `links` still decode, so mixed builds keep syncing everything else.
+    /// Snapshots from builds that predate `links` and `roomCardOffsets` still decode,
+    /// so mixed builds keep syncing everything else.
     nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         isImmersed = try container.decode(Bool.self, forKey: .isImmersed)
@@ -23,6 +26,8 @@ extension SharedHandoverSnapshot {
         dashboard = try container.decode(DashboardPresentationState.self, forKey: .dashboard)
         dashboardOrder = try container.decode(DashboardBoardState.self, forKey: .dashboardOrder)
         links = try container.decodeIfPresent([CardLink].self, forKey: .links) ?? []
+        roomCardOffsets = try container.decodeIfPresent([String: SIMD3<Float>].self,
+                                                        forKey: .roomCardOffsets) ?? [:]
     }
 }
 
