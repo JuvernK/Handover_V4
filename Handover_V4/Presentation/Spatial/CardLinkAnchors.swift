@@ -22,6 +22,18 @@ final class CardLinkAnchors {
     func recordRoot(_ card: String, size: CGSize) {
         rootSizes[card] = size
     }
+
+    /// The item on `card` under `point`, or the nearest one within `slack` points of it.
+    func item(at point: CGPoint, on card: String, slack: CGFloat = 8) -> String? {
+        items.filter { $0.value.card == card && $0.value.rect.insetBy(dx: -slack, dy: -slack).contains(point) }
+            .min { distance($0.value.rect, point) < distance($1.value.rect, point) }?.key
+    }
+
+    private func distance(_ rect: CGRect, _ point: CGPoint) -> CGFloat {
+        let horizontal = max(rect.minX - point.x, 0, point.x - rect.maxX)
+        let vertical = max(rect.minY - point.y, 0, point.y - rect.maxY)
+        return horizontal * horizontal + vertical * vertical
+    }
 }
 
 private struct LinkableCard {
@@ -72,7 +84,6 @@ private struct LinkableItem: ViewModifier {
         if let card {
             let isSource = appModel.linkSource == id
             content
-                .contentShape(.rect)
                 .onGeometryChange(for: CGRect.self) {
                     $0.frame(in: .named(CardLinkAnchors.coordinateSpace))
                 } action: { rect in
@@ -86,7 +97,6 @@ private struct LinkableItem: ViewModifier {
                     }
                 }
                 .hoverEffect(.highlight, isEnabled: appModel.isLinkingItems)
-                .gesture(TapGesture().onEnded { appModel.selectLinkItem(id) }, isEnabled: appModel.isLinkingItems)
                 .accessibilityIdentifier("link-item-\(id)")
                 .accessibilityAddTraits(isSource ? .isSelected : [])
                 .accessibilityActions {

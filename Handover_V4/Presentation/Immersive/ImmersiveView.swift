@@ -60,7 +60,12 @@ struct ImmersiveView: View {
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
                 if appModel.isOrbitActive {
                     appModel.orbit.select(card)
-                } else if appModel.presentationMode == .spatial, !appModel.isLinkingItems {
+                } else if appModel.presentationMode == .spatial, appModel.isLinkingItems {
+                    let point = value.convert(value.location3D, from: .local, to: .scene)
+                    if let item = runtime.linkItem(at: point, on: value.entity, appModel: appModel) {
+                        appModel.selectLinkItem(item)
+                    }
+                } else if appModel.presentationMode == .spatial {
                     appModel.toggleRoomCard(card)
                 }
             }

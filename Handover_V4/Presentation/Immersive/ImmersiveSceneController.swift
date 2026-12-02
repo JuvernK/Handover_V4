@@ -120,7 +120,7 @@ final class ImmersiveSceneController {
 
     /// Moves a room card with the pinch. The new place is shared only when the drag ends.
     func dragCard(_ entity: Entity, from start: SIMD3<Float>, to point: SIMD3<Float>, appModel: AppModel) {
-        guard appModel.presentationMode == .spatial, !appModel.isOrbitActive,
+        guard appModel.presentationMode == .spatial, !appModel.isOrbitActive, !appModel.isLinkingItems,
               let name = entity.components[PointOfInterestRuntimeComponent.self]?.cardName,
               cards[name] === entity else { return }
         let offset = point - start
@@ -174,17 +174,30 @@ final class ImmersiveSceneController {
               let card = cards[cardName] else { return nil }
         let position = card.position(relativeTo: nil)
         guard appModel.isCardExpanded(cardName) else { return position }
-        guard let item, let size = linkAnchors.rootSizes[cardName], size.width > 0 else { return nil }
-        let bounds = card.visualBounds(relativeTo: card)
-        let metresPerPoint = bounds.extents.x / Float(size.width)
-        let rotation = facing(from: position, toward: eye)
-        let ends = [item.rect.minX, item.rect.maxX].map { pointX in
-            let local = SIMD3<Float>(bounds.min.x + Float(pointX) * metresPerPoint,
-                                     bounds.max.y - Float(item.rect.midY) * metresPerPoint, 0)
-            return position + rotation.act(local * card.scale(relativeTo: nil))
+        guard let item, let surface = surface(of: cardName, eye: eye) else { return nil }
+        let ends = [item.rect.minX, item.rect.maxX].map {
+            surface.roomPoint(CGPoint(x: $0, y: item.rect.midY))
         }
         guard let other else { return (ends[0] + ends[1]) / 2 }
         return ends.min { simd_distance($0, other) < simd_distance($1, other) }
+    }
+
+    /// The linkable item under a pinch on an expanded room card, found from where the pinch hit the card.
+    func linkItem(at point: SIMD3<Float>, on entity: Entity, appModel: AppModel) -> String? {
+        guard let name = entity.components[PointOfInterestRuntimeComponent.self]?.cardName,
+              cards[name] === entity, appModel.isCardExpanded(name),
+              let surface = surface(of: name, eye: headTracker.position ?? defaultEye) else { return nil }
+        return linkAnchors.item(at: surface.cardPoint(point), on: name)
+    }
+
+    private func surface(of name: String, eye: SIMD3<Float>) -> CardSurface? {
+        guard let card = cards[name], let size = linkAnchors.rootSizes[name], size.width > 0 else { return nil }
+        let bounds = card.visualBounds(relativeTo: card)
+        guard bounds.extents.x > 0 else { return nil }
+        let position = card.position(relativeTo: nil)
+        return CardSurface(position: position, rotation: facing(from: position, toward: eye),
+                           scale: card.scale(relativeTo: nil), origin: SIMD2(bounds.min.x, bounds.max.y),
+                           metresPerPoint: bounds.extents.x / Float(size.width))
     }
 
     /// The rotation `BillboardComponent` gives a card: its +Z toward the eye, with world up.
@@ -220,4 +233,26 @@ private struct CardDrag {
     let startPoint: SIMD3<Float>
     let startOffset: SIMD3<Float>
     var offset: SIMD3<Float>
+}
+
+/// Maps between SwiftUI points in a room card attachment and room positions, using the card's billboard rotation.
+struct CardSurface {
+    let position: SIMD3<Float>
+    let rotation: simd_quatf
+    let scale: SIMD3<Float>
+    /// The attachment's top-left corner in the card's local metres.
+    let origin: SIMD2<Float>
+    let metresPerPoint: Float
+
+    func roomPoint(_ point: CGPoint) -> SIMD3<Float> {
+        let local = SIMD3<Float>(origin.x + Float(point.x) * metresPerPoint,
+                                 origin.y - Float(point.y) * metresPerPoint, 0)
+        return position + rotation.act(local * scale)
+    }
+
+    func cardPoint(_ room: SIMD3<Float>) -> CGPoint {
+        let local = rotation.inverse.act(room - position) / scale
+        return CGPoint(x: CGFloat((local.x - origin.x) / metresPerPoint),
+                       y: CGFloat((origin.y - local.y) / metresPerPoint))
+    }
 }
