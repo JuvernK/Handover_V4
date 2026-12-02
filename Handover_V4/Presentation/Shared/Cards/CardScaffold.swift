@@ -38,6 +38,7 @@ struct ListCardScaffold<Item: Identifiable, Tile: View, Row: View>: View {
                 VStack(spacing: 0) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                         row(item)
+                            .linkableItem(String(describing: item.id))
                         if index < items.count - 1 {
                             Divider().padding(.horizontal, 16)
                         }

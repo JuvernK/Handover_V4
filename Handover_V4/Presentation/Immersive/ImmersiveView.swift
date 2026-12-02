@@ -18,6 +18,7 @@ struct ImmersiveView: View {
                 content.add(room)
                 content.add(runtime.prepare(room))
                 appModel.immersiveSceneDidLoad()
+                Task { await runtime.startTrackingHead() }
                 frameSubscription = content.subscribe(to: SceneEvents.Update.self) { event in
                     MainActor.assumeIsolated {
                         runtime.update(deltaTime: event.deltaTime, appModel: appModel)
@@ -46,6 +47,7 @@ struct ImmersiveView: View {
                     if let component = point.components[PointOfInterestRuntimeComponent.self] {
                         Attachment(id: component.attachmentTag) {
                             SpatialCardView(poiName: component.cardName, patient: patient)
+                                .environment(\.cardLinkAnchors, runtime.linkAnchors)
                         }
                     }
                 }
@@ -58,7 +60,7 @@ struct ImmersiveView: View {
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
                 if appModel.isOrbitActive {
                     appModel.orbit.select(card)
-                } else if appModel.presentationMode == .spatial {
+                } else if appModel.presentationMode == .spatial, !appModel.isLinkingItems {
                     appModel.toggleRoomCard(card)
                 }
             }

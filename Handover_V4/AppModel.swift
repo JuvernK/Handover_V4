@@ -32,6 +32,13 @@ class AppModel {
     private(set) var collapsedSpatialCards: Set<String> = []
     var dashboard = DashboardPresentationState()
     var dashboardOrder = DashboardBoardState()
+    private(set) var cardLinks: [CardLink] = []
+    /// Local to this device: while on, tapping room card items draws links instead of collapsing cards.
+    var isLinkingItems = false {
+        didSet { if !isLinkingItems { linkSource = nil } }
+    }
+    /// The item tapped first, waiting for its target. Local to this device and never shared.
+    private(set) var linkSource: String?
 
     let patient: Patient?
 
@@ -51,6 +58,7 @@ class AppModel {
     }
 
     private func enter(_ mode: PresentationMode) {
+        isLinkingItems = false
         switch mode {
         case .spatial: collapsedSpatialCards = []
         case .dashboard: dashboard = DashboardPresentationState()
@@ -62,6 +70,7 @@ class AppModel {
         guard isOrbitActive != wasOrbitActive else { return }
         wasOrbitActive = isOrbitActive
         if isOrbitActive {
+            isLinkingItems = false
             orbit.enter()
         } else {
             orbit.leave()
@@ -89,6 +98,27 @@ class AppModel {
         }
     }
 
+    /// Links are drawn and shown on the room cards in Spatial mode, not in Orbit or the Dashboard.
+    var canLinkItems: Bool { presentationMode == .spatial && !isOrbitActive }
+
+    /// The first tap picks the source, the second draws source to target. Tapping the source again cancels.
+    func selectLinkItem(_ item: String) {
+        guard isLinkingItems else { return }
+        guard let source = linkSource else {
+            linkSource = item
+            return
+        }
+        linkSource = nil
+        let link = CardLink(source: source, target: item)
+        guard source != item, !cardLinks.contains(link) else { return }
+        cardLinks.append(link)
+    }
+
+    func clearCardLinks() {
+        cardLinks.removeAll()
+        linkSource = nil
+    }
+
     func immersiveSceneDidLoad() {
         guard isOrbitActive else { return }
         orbit.enter()
@@ -101,6 +131,7 @@ class AppModel {
         if immersiveSpaceState == .open {
             wantsImmersion = false
         }
+        isLinkingItems = false
         immersiveSpaceState = .closed
     }
 
@@ -120,7 +151,8 @@ class AppModel {
             orbit: isOrbitActive ? orbit.state.sharedTarget : nil,
             collapsedSpatialCards: collapsedSpatialCards,
             dashboard: dashboard,
-            dashboardOrder: dashboardOrder
+            dashboardOrder: dashboardOrder,
+            links: cardLinks
         )
     }
 
@@ -148,6 +180,7 @@ class AppModel {
         collapsedSpatialCards = snapshot.collapsedSpatialCards
         dashboard = snapshot.dashboard
         dashboardOrder = snapshot.dashboardOrder
+        cardLinks = snapshot.links
         if let target = snapshot.orbit {
             orbit.adopt(target)
         }

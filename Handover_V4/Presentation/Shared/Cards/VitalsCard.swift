@@ -13,6 +13,7 @@ struct VitalsCard: View {
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(patient.vitals) { vital in
                     VitalBox(vital: vital)
+                        .linkableItem(vital.id)
                 }
             }
             .padding(16)

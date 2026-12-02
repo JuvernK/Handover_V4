@@ -1,3 +1,4 @@
+import CoreGraphics
 import RealityKit
 import RealityKitContent
 import Observation
@@ -15,6 +16,11 @@ final class ImmersiveSceneController {
     @ObservationIgnored private var movementStart: Double = 0
     @ObservationIgnored private var movementTime: Double = 0
     @ObservationIgnored private var lastRevision = -1
+    @ObservationIgnored let linkAnchors = CardLinkAnchors()
+    @ObservationIgnored private let linkRenderer = CardLinkRenderer()
+    @ObservationIgnored private let headTracker = HeadTracker()
+    /// Standing eye height in the room, used until world tracking reports the head.
+    private let defaultEye = SIMD3<Float>(0, 1.6, 0)
 
     func prepare(_ root: Entity) -> Entity {
         ICURoomLighting.install(in: root)
@@ -30,6 +36,7 @@ final class ImmersiveSceneController {
         }
         pointsOfInterest = points
         outlines.prepare(in: root)
+        root.addChild(linkRenderer.root)
         let geometry = OrbitGeometry(in: root)
         self.geometry = geometry
         let ring = geometry.makeRing()
@@ -84,6 +91,7 @@ final class ImmersiveSceneController {
             }
             updateCollisionBounds(for: card, name: name)
         }
+        updateLinks(appModel)
         if appModel.presentationMode == .dashboard {
             outlines.show([])
         } else if isOrbit {
@@ -106,12 +114,63 @@ final class ImmersiveSceneController {
         }
     }
 
+    func startTrackingHead() async {
+        await headTracker.run()
+    }
+
+    private func updateLinks(_ appModel: AppModel) {
+        linkRenderer.root.isEnabled = appModel.canLinkItems
+        guard appModel.canLinkItems else { return }
+        linkRenderer.root.setTransformMatrix(matrix_identity_float4x4, relativeTo: nil)
+        let eye = headTracker.position ?? defaultEye
+        var endpoints = [CardLink: CardLinkRenderer.Endpoints]()
+        for link in appModel.cardLinks {
+            guard let roughTarget = linkPoint(link.target, toward: nil, eye: eye, appModel: appModel),
+                  let start = linkPoint(link.source, toward: roughTarget, eye: eye, appModel: appModel),
+                  let end = linkPoint(link.target, toward: start, eye: eye, appModel: appModel) else { continue }
+            endpoints[link] = CardLinkRenderer.Endpoints(start: start, end: end)
+        }
+        linkRenderer.show(endpoints)
+    }
+
+    /// The room position of an item: the end of its row nearer `other`, or its card title while the card is collapsed.
+    private func linkPoint(_ id: String, toward other: SIMD3<Float>?, eye: SIMD3<Float>,
+                           appModel: AppModel) -> SIMD3<Float>? {
+        let item = linkAnchors.items[id]
+        guard let cardName = item?.card ?? appModel.patient?.card(forLinkItem: id)?.rawValue,
+              let card = cards[cardName] else { return nil }
+        let position = card.position(relativeTo: nil)
+        guard appModel.isCardExpanded(cardName) else { return position }
+        guard let item, let size = linkAnchors.rootSizes[cardName], size.width > 0 else { return nil }
+        let bounds = card.visualBounds(relativeTo: card)
+        let metresPerPoint = bounds.extents.x / Float(size.width)
+        let rotation = facing(from: position, toward: eye)
+        let ends = [item.rect.minX, item.rect.maxX].map { pointX in
+            let local = SIMD3<Float>(bounds.min.x + Float(pointX) * metresPerPoint,
+                                     bounds.max.y - Float(item.rect.midY) * metresPerPoint, 0)
+            return position + rotation.act(local * card.scale(relativeTo: nil))
+        }
+        guard let other else { return (ends[0] + ends[1]) / 2 }
+        return ends.min { simd_distance($0, other) < simd_distance($1, other) }
+    }
+
+    /// The rotation `BillboardComponent` gives a card: its +Z toward the eye, with world up.
+    /// The component never writes it back to the entity, so it is recomputed here.
+    private func facing(from position: SIMD3<Float>, toward eye: SIMD3<Float>) -> simd_quatf {
+        let forward = simd_normalize(eye - position)
+        let right = simd_normalize(simd_cross(SIMD3<Float>(0, 1, 0), forward))
+        let upward = simd_cross(forward, right)
+        return simd_quatf(simd_float3x3(columns: (right, upward, forward)))
+    }
+
     func ringPosition(nearest point: SIMD3<Float>) -> Double? {
         geometry?.path.position(nearest: point)
     }
 
     func clear() {
         outlines.clear()
+        linkRenderer.clear()
+        headTracker.stop()
         cards.removeAll()
         homes.removeAll()
         collisionBounds.removeAll()

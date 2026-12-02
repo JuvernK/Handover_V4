@@ -16,12 +16,14 @@ struct EscalationCard: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if !escalation.mainConcerns.isEmpty {
                         MarkedList(label: "Main concerns", items: escalation.mainConcerns,
+                                   linkPrefix: "\(patient.id).escalation.concern",
                                    systemImage: "exclamationmark.triangle.fill", iconSize: 11, iconTopPadding: 3,
                                    tint: DashboardTheme.warning)
                     }
 
                     if !escalation.triggers.isEmpty {
                         MarkedList(label: "Call \(escalation.escalateTo) if:", items: escalation.triggers,
+                                   linkPrefix: "\(patient.id).escalation.trigger",
                                    systemImage: "phone.fill", iconSize: 10, iconTopPadding: 4,
                                    tint: DashboardTheme.critical)
                     }
@@ -35,6 +37,7 @@ struct EscalationCard: View {
 private struct MarkedList: View {
     let label: String
     let items: [String]
+    let linkPrefix: String
     let systemImage: String
     let iconSize: CGFloat
     let iconTopPadding: CGFloat
@@ -45,7 +48,7 @@ private struct MarkedList: View {
             CardSectionLabel(text: label)
 
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: systemImage)
                             .font(.system(size: iconSize, weight: .semibold))
@@ -57,6 +60,7 @@ private struct MarkedList: View {
                             .foregroundStyle(DashboardTheme.foreground)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    .linkableItem("\(linkPrefix).\(index)")
                 }
             }
         }

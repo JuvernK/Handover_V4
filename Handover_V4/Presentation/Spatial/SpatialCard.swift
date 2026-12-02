@@ -54,6 +54,7 @@ struct SpatialCardView: View {
                     .frame(width: expandedWidth(for: card))
             }
         }
+        .linkableCardRoot(card.rawValue)
     }
 
     private func expandedWidth(for card: ClinicalCard) -> CGFloat {

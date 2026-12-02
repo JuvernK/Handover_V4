@@ -8,6 +8,22 @@ struct SharedHandoverSnapshot: Codable, Equatable, Sendable {
     var collapsedSpatialCards: Set<String> = []
     var dashboard = DashboardPresentationState()
     var dashboardOrder = DashboardBoardState()
+    var links: [CardLink] = []
+}
+
+extension SharedHandoverSnapshot {
+    /// Snapshots from builds that predate `links` still decode, so mixed builds keep syncing everything else.
+    nonisolated init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        isImmersed = try container.decode(Bool.self, forKey: .isImmersed)
+        mode = try container.decode(PresentationMode.self, forKey: .mode)
+        isOrbitViewEnabled = try container.decode(Bool.self, forKey: .isOrbitViewEnabled)
+        orbit = try container.decodeIfPresent(OrbitTarget.self, forKey: .orbit)
+        collapsedSpatialCards = try container.decode(Set<String>.self, forKey: .collapsedSpatialCards)
+        dashboard = try container.decode(DashboardPresentationState.self, forKey: .dashboard)
+        dashboardOrder = try container.decode(DashboardBoardState.self, forKey: .dashboardOrder)
+        links = try container.decodeIfPresent([CardLink].self, forKey: .links) ?? []
+    }
 }
 
 struct SharedHandoverVersion: Codable, Comparable, Sendable {

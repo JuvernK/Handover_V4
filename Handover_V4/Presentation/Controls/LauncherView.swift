@@ -19,6 +19,10 @@ struct LauncherView: View {
                     OrbitNavigationView()
                 }
 
+                if appModel.canLinkItems {
+                    CardLinkControls()
+                }
+
                 HStack(spacing: 16) {
                     ToggleImmersiveSpaceButton()
                     HandoverOptionsMenu()
@@ -63,6 +67,28 @@ struct PresentationModePicker: View {
             }
         }
         .pickerStyle(.segmented)
+    }
+}
+
+/// Link mode stays on this device; the links themselves are shared over SharePlay.
+private struct CardLinkControls: View {
+    @Environment(AppModel.self) private var appModel
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Toggle(isOn: Bindable(appModel).isLinkingItems) {
+                Label("Link items", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+            }
+            .toggleStyle(.button)
+            .accessibilityLabel("Link items")
+
+            Button(role: .destructive) {
+                appModel.clearCardLinks()
+            } label: {
+                Label("Clear links", systemImage: "xmark.circle")
+            }
+            .disabled(appModel.cardLinks.isEmpty)
+        }
     }
 }
 

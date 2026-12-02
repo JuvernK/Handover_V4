@@ -94,5 +94,34 @@ struct SharePlayReplicaTests {
         #expect(message.snapshot.dashboard.expandedConcerns == ["sys-resp"])
         #expect(message.snapshot.dashboardOrder.order.first == .recommendation)
         #expect(message.version.count == 3 && message.version.joinedAt == early)
+        #expect(message.snapshot.links.isEmpty)
+    }
+
+    @Test func linksTravelWithTheSnapshotAndUnknownFieldsAreIgnored() throws {
+        let json = """
+        {"isImmersed":true,"mode":"spatial","isOrbitViewEnabled":false,
+        "collapsedSpatialCards":[],"dashboard":{"expandedSections":[],"expandedConcerns":[]},
+        "dashboardOrder":{"order":["situation","background","assessment","recommendation"]},
+        "links":[{"source":"p2-vital-5","target":"p2-lab-3"}],"addedByALaterBuild":1}
+        """
+        let snapshot = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: Data(json.utf8))
+        #expect(snapshot.links == [CardLink(source: "p2-vital-5", target: "p2-lab-3")])
+        let roundTrip = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: JSONEncoder().encode(snapshot))
+        #expect(roundTrip == snapshot)
+    }
+
+    @Test func aLinkReachesTheOtherDeviceAndALateJoiner() throws {
+        let link = CardLink(source: "p2-lab-3", target: "p2-plan-2")
+        var author = replica(alice, joinedAt: early, showing: SharedHandoverSnapshot(mode: .spatial))
+        var viewer = replica(bob, joinedAt: early.addingTimeInterval(5))
+        let sent = author.localChange(SharedHandoverSnapshot(mode: .spatial, links: [link]))
+        let message = try #require(sent)
+        let applied = viewer.receive(message)
+        #expect(applied?.links == [link])
+
+        var joiner = replica(UUID(), joinedAt: early.addingTimeInterval(10))
+        let catchUp = try #require(author.catchUp)
+        let joined = joiner.receive(catchUp)
+        #expect(joined?.links == [link])
     }
 }
