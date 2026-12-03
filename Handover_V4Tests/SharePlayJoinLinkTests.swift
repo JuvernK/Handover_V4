@@ -2,7 +2,6 @@ import Foundation
 @testable import Handover_V4
 import Testing
 
-/// Links already on a device when it joins a session.
 struct SharePlayJoinLinkTests {
     private struct Device {
         let model: AppModel

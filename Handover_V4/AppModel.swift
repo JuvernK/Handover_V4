@@ -22,7 +22,6 @@ class AppModel {
             enter(presentationMode)
         }
     }
-    /// Spatial mode shows the cards either at their equipment or on the Orbit carousel.
     var isOrbitViewEnabled = false {
         didSet { updateOrbitActivity() }
     }
@@ -39,9 +38,7 @@ class AppModel {
     private var linkParticipant = UUID()
     private var activeLinkParticipants: Set<UUID>?
     private let linkItems: [String: CardLinkItem]
-    /// Shared offsets of dragged room cards from their points of interest. Cleared when the room closes.
     private(set) var roomCardOffsets: [String: SIMD3<Float>] = [:]
-    /// Local input mode. A selected start item is visible to the whole session.
     var isLinkingItems = false {
         didSet { if !isLinkingItems { changeLinkStart() } }
     }
@@ -86,7 +83,6 @@ class AppModel {
         }
     }
 
-    /// Room cards that are expanded beside their title, in SBAR order. All start expanded.
     var selectedRoomCards: [ClinicalCard] {
         guard presentationMode == .spatial, !isOrbitActive else { return [] }
         return ClinicalCard.allCases.filter { !collapsedSpatialCards.contains($0.rawValue) }
@@ -98,7 +94,6 @@ class AppModel {
         return !collapsedSpatialCards.contains(name)
     }
 
-    /// Collapses an expanded room card to its title, or expands it again.
     func toggleRoomCard(_ card: ClinicalCard) {
         if collapsedSpatialCards.contains(card.rawValue) {
             collapsedSpatialCards.remove(card.rawValue)
@@ -107,7 +102,6 @@ class AppModel {
         }
     }
 
-    /// Links are drawn and shown on the room cards in Spatial mode, not in Orbit or the Dashboard.
     var canLinkItems: Bool { presentationMode == .spatial && !isOrbitActive }
 
     func moveRoomCard(_ name: String, to offset: SIMD3<Float>) {
@@ -196,8 +190,8 @@ class AppModel {
         }
     }
 
-    /// Sends local changes whenever the snapshot's inputs change. `Observations` delivers one
-    /// value per main-actor transaction, so a mode switch and its resets go out as one snapshot.
+    /// `Observations` delivers one value per main-actor transaction,
+    /// so a mode switch and its resets go out as one snapshot.
     private func observeLocalChanges() {
         let snapshots = Observations { [weak self] in self?.currentSnapshot }
         Task { [weak self] in

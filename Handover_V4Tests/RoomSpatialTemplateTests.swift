@@ -1,12 +1,15 @@
 @testable import Handover_V4
-import simd
+import Foundation
 import Testing
 
 struct RoomSpatialTemplateTests {
-    // Metres, from the `FloorTile` and `HospitalBed` extents as placed by `Immersive.usda`.
-    private let floorX = -3.78...2.22
-    private let floorZ = -4.25...1.75
-    private let bedFootZ = -0.36
+    private typealias Offset = FloorOffsetFromSharedApp
+
+    private enum ImmersiveUSDA {
+        static let floorTileMetresRight = -3.78...2.22
+        static let floorTileMetresTowardAudience = -4.25...1.75
+        static let hospitalBedFootMetresTowardAudience = -0.36
+    }
 
     private static let templates = [RoomSpatialTemplate.atBed, RoomSpatialTemplate.facingDashboard]
 
@@ -21,9 +24,14 @@ struct RoomSpatialTemplateTests {
     func everySeatStandsInsideTheRoomClearOfTheBed(template: RoomSpatialTemplate) {
         let wallClearance = 0.5
         let bedClearance = 0.3
+        let floorRight = ImmersiveUSDA.floorTileMetresRight
+        let floorTowardAudience = ImmersiveUSDA.floorTileMetresTowardAudience
+        let bedFoot = ImmersiveUSDA.hospitalBedFootMetresTowardAudience
         for seat in template.seats {
-            #expect(seat.x >= floorX.lowerBound + wallClearance && seat.x <= floorX.upperBound - wallClearance)
-            #expect(seat.y >= bedFootZ + bedClearance && seat.y <= floorZ.upperBound - wallClearance)
+            #expect(seat.metresRight >= floorRight.lowerBound + wallClearance)
+            #expect(seat.metresRight <= floorRight.upperBound - wallClearance)
+            #expect(seat.metresTowardAudience >= bedFoot + bedClearance)
+            #expect(seat.metresTowardAudience <= floorTowardAudience.upperBound - wallClearance)
         }
     }
 
@@ -33,27 +41,28 @@ struct RoomSpatialTemplateTests {
         #expect(template.elements.count == template.seats.count)
         for (index, seat) in template.seats.enumerated() {
             for other in template.seats.dropFirst(index + 1) {
-                #expect(simd_distance(seat, other) >= 1)
+                #expect(seat.distance(to: other) >= 1)
             }
         }
     }
 
     @Test func bedsideSeatsStartAtTheSoloViewpointFacingThePatient() {
         let template = RoomSpatialTemplate.atBed
-        #expect(template.seats.first == SIMD2(0, 0))
-        #expect(template.focus == RoomSpatialTemplate.patient)
-        #expect(RoomSpatialTemplate.patient.y < bedFootZ)
-        #expect((-1.31 ... -0.01).contains(RoomSpatialTemplate.patient.x))
+        let patient = RoomSpatialTemplate.patient
+        #expect(template.seats.first == Offset.sharedApp)
+        #expect(template.focus == patient)
+        #expect(patient.metresTowardAudience < ImmersiveUSDA.hospitalBedFootMetresTowardAudience)
+        #expect((-1.31 ... -0.01).contains(patient.metresRight))
     }
 
     @Test func dashboardSeatsStandInFrontOfTheWindowAndTheFirstThreeReadIt() {
         let template = RoomSpatialTemplate.facingDashboard
-        #expect(template.focus == .zero)
+        #expect(template.focus == RoomSpatialTemplate.dashboardWindow)
         for seat in template.seats {
-            #expect(seat.y >= 1)
+            #expect(seat.metresTowardAudience >= 1)
         }
         for seat in template.seats.prefix(3) {
-            let degreesOffWindowNormal = atan2(abs(seat.x), seat.y) * 180 / .pi
+            let degreesOffWindowNormal = atan2(abs(seat.metresRight), seat.metresTowardAudience) * 180 / .pi
             #expect(degreesOffWindowNormal <= 45)
         }
     }

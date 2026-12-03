@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Where each linkable item sits inside its room card attachment, in SwiftUI points from the attachment's
-/// top-left corner. The scene controller turns these into room positions for the link lines.
-/// Items keep their last rect while their card is collapsed; the controller then uses the card title instead.
 @MainActor
 final class CardLinkAnchors {
     struct Item {
@@ -39,7 +36,6 @@ final class CardLinkAnchors {
         return .item(item)
     }
 
-    /// The item on `card` under `point`, or the nearest one within `slack` points of it.
     func item(at point: CGPoint, on card: String, slack: CGFloat = 8) -> String? {
         items.filter { $0.value.card == card && $0.value.rect.insetBy(dx: -slack, dy: -slack).contains(point) }
             .min { distance($0.value.rect, point) < distance($1.value.rect, point) }?.key
@@ -63,8 +59,6 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Marks a Spatial room card attachment as the space its items are measured in.
-    /// Without it, `linkableItem` does nothing, so shared card views stay unchanged on the Dashboard.
     func linkableCardRoot(_ card: String) -> some View {
         modifier(LinkableCardRoot(card: card))
     }
@@ -73,7 +67,6 @@ extension View {
         modifier(LinkableCardTitle())
     }
 
-    /// An item that can be the source or target of a card link while link mode is on.
     func linkableItem(_ id: String) -> some View {
         modifier(LinkableItem(id: id))
     }

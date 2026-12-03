@@ -29,13 +29,12 @@ final class SessionController {
         observeArrivingParticipants()
 
         systemCoordinator.configuration.supportsGroupImmersiveSpace = true
-        seatParticipants(for: appModel.currentSnapshot)
+        reseatParticipantsIfSeatingChanged(for: appModel.currentSnapshot)
 
         session.join()
     }
 
-    /// Changes the template only when the seating changes, because every change sends participants back to their seats.
-    private func seatParticipants(for snapshot: SharedHandoverSnapshot) {
+    private func reseatParticipantsIfSeatingChanged(for snapshot: SharedHandoverSnapshot) {
         let seating = ParticipantSeating(snapshot)
         guard self.seating != seating else { return }
         self.seating = seating
@@ -55,7 +54,7 @@ final class SessionController {
     }
 
     func publish(_ snapshot: SharedHandoverSnapshot) {
-        seatParticipants(for: snapshot)
+        reseatParticipantsIfSeatingChanged(for: snapshot)
         guard let message = replica.localChange(snapshot) else { return }
         send(message)
     }

@@ -1,7 +1,6 @@
 import RealityKit
 import UIKit
 
-/// Draws each card link as a dashed line with an arrowhead at its target, in room coordinates.
 @MainActor
 final class CardLinkRenderer {
     struct Endpoints: Equatable {
@@ -22,7 +21,6 @@ final class CardLinkRenderer {
     private let dashLength: Float = 0.03
     private let gapLength: Float = 0.02
     private let arrowLength: Float = 0.03
-    /// Endpoints that move less than this keep their current dashes.
     private let tolerance: Float = 0.001
 
     func show(_ endpoints: [CardLink: Endpoints]) {

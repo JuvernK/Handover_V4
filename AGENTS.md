@@ -11,7 +11,7 @@ Handover V4 is a visionOS research prototype for ICU handover.
 
 ## Workflow
 
-- For new tasks, branch from the latest `main` using `feat/`, `fix/`, `refactor/`, `docs/`, `test/` or `chore/` plus a short kebab-case description. Work on the current branch when explicitly requested. Never implement or commit directly on `main`.
+- For new tasks, branch from the latest `main` as `<type>/<kebab-case>` and title the PR `<type>: ...` with the same type. Work on the current branch when explicitly requested. Never implement or commit directly on `main`.
 - Before non-trivial edits, state the plan and affected files. Keep changes focused and maintainable; get buy-in before adding complexity for speculative edge cases.
 - Reproduce bugs through the affected user flow before fixing them. During E2E checks, flag UI problems and address them where appropriate.
 - Push the branch and open a Draft PR against `main`. Fix failing CI checks before requesting final review; the user merges.
@@ -25,8 +25,20 @@ Handover V4 is a visionOS research prototype for ICU handover.
 - Get explicit approval before adding third-party dependencies or changing the data schema. Use consistent domain terminology.
 - Use the [module map](docs/module-map.md) to find the entry point for a change. Update it when ownership or entry points change.
 - Write an [ADR](docs/adr/) only for a significant study or architecture decision. Capture the decision, why it was made, and its trade-offs. Leave implementation details to code and tests.
-- Use standard Swift conventions and comments only where needed to explain intent. Keep generated output, machine-specific settings and secrets out of Git; update `.gitignore` as needed.
+- Use standard Swift conventions. Say intent in code (names, types, extracted functions, tests) rather than comments. Keep generated output, machine-specific settings and secrets out of Git; update `.gitignore` as needed.
 - For new screens, controls or navigation patterns, consult the specific [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/) page and name it in the PR. Prefer native SwiftUI components and system styles. Small UI tweaks need no lookup.
+
+## Enforced rules
+
+`scripts/check-conventions.sh` enforces these. Turn on the local hook once per clone with `git config core.hooksPath .githooks`.
+
+| Rule | Enforced by |
+| --- | --- |
+| No new Swift comments (whole-line `//`, `///`, `/*` openings, and trailing `// `), except `// swiftlint:` directives and `keep: <reason> (expires YYYY-MM-DD, approved by <name>)` lines for platform behaviour the code cannot show. Expired keeps fail. Without a head argument it also checks uncommitted edits. Lines inside a `/* */` block are not checked. | `comments` check in the pre-push hook and the Conventions workflow |
+| Pushed branch is `<type>/<kebab-case>` with type `feat`, `fix`, `refactor`, `docs`, `test` or `chore`, so the hook also refuses direct pushes to `main`. | `branch` check in the pre-push hook; `pr` check in the workflow |
+| PR title starts with the branch's `<type>: `, and the PR targets `main` (no stacked PRs). | `pr` check in the Conventions workflow |
+
+When a correction repeats, add its check here instead of another sentence above.
 
 ## Validation
 
@@ -34,6 +46,7 @@ Before committing, pushing, opening a PR or reporting work complete, run strict 
 
 ```sh
 swiftlint lint --strict --no-cache
+scripts/check-conventions.sh comments origin/main
 xcodebuild -project Handover_V4.xcodeproj -scheme Handover_V4 -destination 'generic/platform=visionOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO build
 ```
 

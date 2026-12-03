@@ -21,15 +21,11 @@ private struct HandoverWindowTransition: ViewModifier {
         }
     }
 
-    // The destination closes the other windows once it is on screen. visionOS ignores a window
-    // dismissing itself while its replacement is still opening and no immersive space is open.
     func body(content: Content) -> some View {
         content.onChange(of: destination, initial: true) { previous, destination in
             guard let destination else { return }
             if destination == window {
-                for other in HandoverWindow.allCases where other != window {
-                    dismissWindow(id: other.rawValue)
-                }
+                closeWindowsThatHandedOverToThisOne()
             } else {
                 openWindow(id: destination.rawValue)
                 let appearedAfterHandoverMovedOn = previous == destination
@@ -37,6 +33,12 @@ private struct HandoverWindowTransition: ViewModifier {
                     dismissWindow(id: window.rawValue)
                 }
             }
+        }
+    }
+
+    private func closeWindowsThatHandedOverToThisOne() {
+        for other in HandoverWindow.allCases where other != window {
+            dismissWindow(id: other.rawValue)
         }
     }
 }

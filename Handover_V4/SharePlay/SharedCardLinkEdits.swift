@@ -1,7 +1,5 @@
 import Foundation
 
-/// Retains the latest change to each link creation and each participant's start item for the session.
-/// Removed values keep their version so older messages cannot bring them back.
 struct SharedCardLinkEdits: Codable, Sendable {
     private struct LinkInstance: Codable, Hashable, Sendable {
         let link: CardLink

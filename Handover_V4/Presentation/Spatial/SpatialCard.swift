@@ -36,7 +36,6 @@ struct SpatialCardView: View {
         }
     }
 
-    /// The compact title stays where it is and the full card opens below it.
     @ViewBuilder
     private func roomCard(_ card: ClinicalCard, patient: Patient) -> some View {
         let isExpanded = appModel.isCardExpanded(card.rawValue)
@@ -135,9 +134,6 @@ private struct CompactSpatialCard: View {
     }
 }
 
-/// Places the title at the centre and the expanded card below it. A room card attachment is centred on its
-/// point of interest, so the layout reserves matching empty space above the title to keep the title from moving
-/// when the card opens. A measured spacer would lag a frame and make the title jump.
 private struct ExpandBelowTitleLayout: Layout {
     let gap: CGFloat
 
