@@ -25,6 +25,7 @@ struct Patient: Identifiable, Codable, Hashable {
     let vitals: [VitalSign]
     let infusions: [Infusion]
     let medications: [Medication]
+    var fluidBalance: FluidBalance?
     let lines: [LineAccess]
     let labs: [LabResult]
     let systems: [SystemAssessment]
@@ -141,6 +142,30 @@ struct Medication: Identifiable, Codable, Hashable {
     let purpose: String
     let isHighAlert: Bool
     let notes: String
+}
+
+struct FluidBalance: Codable, Hashable {
+    struct Period: Codable, Hashable {
+        let label: String
+    }
+
+    struct Entry: Codable, Hashable {
+        let label: String
+        let millilitres: Int
+
+        enum CodingKeys: String, CodingKey {
+            case label
+            case millilitres = "mL"
+        }
+    }
+
+    let period: Period
+    let intakeMl: Int
+    let outputMl: Int
+    let netMl: Int
+    let intake: [Entry]
+    let outputs: [Entry]
+    var urineRateMlPerKgHr: Double?
 }
 
 struct LineAccess: Identifiable, Codable, Hashable {

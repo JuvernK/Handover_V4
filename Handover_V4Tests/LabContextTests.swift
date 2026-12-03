@@ -19,3 +19,22 @@ struct LabContextTests {
         #expect(lab.context.isEmpty)
     }
 }
+
+struct FluidBalanceTests {
+    @Test func cabgBalanceShowsSignedNetAndUrineRate() throws {
+        let patient = try #require(PatientDataLoader.load().first { $0.bedNumber == "BED-01" })
+        let balance = try #require(patient.fluidBalance)
+        #expect(balance.netMl == balance.intakeMl - balance.outputMl)
+        #expect(balance.netDisplay == "+1,210 mL")
+        #expect(balance.urineRateDisplay == "Urine 0.8 mL/kg/h")
+        #expect(balance.fraction(of: balance.intakeMl) == 1)
+    }
+
+    @Test func everyCaseHasABalancedRecord() throws {
+        for patient in try PatientDataLoader.load() {
+            let balance = try #require(patient.fluidBalance, "\(patient.bedNumber)")
+            #expect(balance.intake.map(\.millilitres).reduce(0, +) == balance.intakeMl, "\(patient.bedNumber)")
+            #expect(balance.outputs.map(\.millilitres).reduce(0, +) == balance.outputMl, "\(patient.bedNumber)")
+        }
+    }
+}
