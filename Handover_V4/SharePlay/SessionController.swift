@@ -40,14 +40,12 @@ final class SessionController {
         systemCoordinator.configuration.spatialTemplatePreference = seating.preference
     }
 
-    /// The snapshot most recently sent or adopted in this session.
     var sharedSnapshot: SharedHandoverSnapshot { replica.shared }
 
     func leave() {
         session.leave()
     }
 
-    /// Stops applying and sending snapshots once the session is invalidated.
     func end() {
         replica.end()
     }
