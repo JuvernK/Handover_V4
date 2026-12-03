@@ -8,38 +8,53 @@ struct RoomSpatialTemplateTests {
     private let floorZ = -4.25...1.75
     private let bedFootZ = -0.36
 
-    @Test func participantsGatherAtTheBedOnlyWhileRoomCardsShow() {
-        #expect(SharedHandoverSnapshot(isImmersed: true, mode: .spatial).showsRoomCards)
-        #expect(!SharedHandoverSnapshot(isImmersed: true, mode: .dashboard).showsRoomCards)
-        #expect(!SharedHandoverSnapshot(isImmersed: false, mode: .spatial).showsRoomCards)
+    private static let templates = [RoomSpatialTemplate.atBed, RoomSpatialTemplate.facingDashboard]
+
+    @Test func seatingFollowsImmersionAndMode() {
+        #expect(ParticipantSeating(SharedHandoverSnapshot(isImmersed: false, mode: .dashboard)) == .sideBySide)
+        #expect(ParticipantSeating(SharedHandoverSnapshot(isImmersed: false, mode: .spatial)) == .sideBySide)
+        #expect(ParticipantSeating(SharedHandoverSnapshot(isImmersed: true, mode: .dashboard)) == .facingDashboard)
+        #expect(ParticipantSeating(SharedHandoverSnapshot(isImmersed: true, mode: .spatial)) == .atBed)
     }
 
-    @Test func everySeatStandsInsideTheRoomClearOfTheBed() {
+    @Test(arguments: templates)
+    func everySeatStandsInsideTheRoomClearOfTheBed(template: RoomSpatialTemplate) {
         let wallClearance = 0.5
         let bedClearance = 0.3
-        for seat in RoomSpatialTemplate.seats {
+        for seat in template.seats {
             #expect(seat.x >= floorX.lowerBound + wallClearance && seat.x <= floorX.upperBound - wallClearance)
             #expect(seat.y >= bedFootZ + bedClearance && seat.y <= floorZ.upperBound - wallClearance)
         }
     }
 
-    @Test func seatsKeepParticipantsAMetreApart() {
-        let seats = RoomSpatialTemplate.seats
-        #expect(seats.count == 5)
-        #expect(seats.first == SIMD2(0, 0))
-        for (index, seat) in seats.enumerated() {
-            for other in seats.dropFirst(index + 1) {
+    @Test(arguments: templates)
+    func seatsKeepParticipantsAMetreApart(template: RoomSpatialTemplate) {
+        #expect(template.seats.count == 5)
+        #expect(template.elements.count == template.seats.count)
+        for (index, seat) in template.seats.enumerated() {
+            for other in template.seats.dropFirst(index + 1) {
                 #expect(simd_distance(seat, other) >= 1)
             }
         }
     }
 
-    @Test func seatsFaceThePatientOnTheBed() {
+    @Test func bedsideSeatsStartAtTheSoloViewpointFacingThePatient() {
+        let template = RoomSpatialTemplate.atBed
+        #expect(template.seats.first == SIMD2(0, 0))
+        #expect(template.focus == RoomSpatialTemplate.patient)
         #expect(RoomSpatialTemplate.patient.y < bedFootZ)
         #expect((-1.31 ... -0.01).contains(RoomSpatialTemplate.patient.x))
     }
 
-    @Test func theTemplateOffersOneSeatPerOffset() {
-        #expect(RoomSpatialTemplate().elements.count == RoomSpatialTemplate.seats.count)
+    @Test func dashboardSeatsStandInFrontOfTheWindowAndTheFirstThreeReadIt() {
+        let template = RoomSpatialTemplate.facingDashboard
+        #expect(template.focus == .zero)
+        for seat in template.seats {
+            #expect(seat.y >= 1)
+        }
+        for seat in template.seats.prefix(3) {
+            let degreesOffWindowNormal = atan2(abs(seat.x), seat.y) * 180 / .pi
+            #expect(degreesOffWindowNormal <= 45)
+        }
     }
 }

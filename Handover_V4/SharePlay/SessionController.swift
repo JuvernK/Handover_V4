@@ -10,7 +10,7 @@ final class SessionController {
     private let messenger: GroupSessionMessenger
     private let systemCoordinator: SystemCoordinator
     private var replica = SharedHandoverReplica()
-    private var seatsParticipantsInRoom: Bool?
+    private var seating: ParticipantSeating?
 
     private weak var appModel: AppModel?
 
@@ -36,10 +36,10 @@ final class SessionController {
 
     /// Changes the template only when the seating changes, because every change sends participants back to their seats.
     private func seatParticipants(for snapshot: SharedHandoverSnapshot) {
-        guard seatsParticipantsInRoom != snapshot.showsRoomCards else { return }
-        seatsParticipantsInRoom = snapshot.showsRoomCards
-        systemCoordinator.configuration.spatialTemplatePreference =
-            snapshot.showsRoomCards ? .custom(RoomSpatialTemplate()) : .sideBySide
+        let seating = ParticipantSeating(snapshot)
+        guard self.seating != seating else { return }
+        self.seating = seating
+        systemCoordinator.configuration.spatialTemplatePreference = seating.preference
     }
 
     /// The snapshot most recently sent or adopted in this session.

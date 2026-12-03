@@ -14,8 +14,6 @@ struct SharedHandoverSnapshot: Codable, Equatable, Sendable {
     var linkSources: [UUID: String] = [:]
     var linkCreations: [CardLink: Set<UUID>] = [:]
 
-    var showsRoomCards: Bool { isImmersed && mode == .spatial }
-
     var withoutCardLinks: Self {
         var snapshot = self
         snapshot.links.removeAll()
