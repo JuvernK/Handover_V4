@@ -63,6 +63,19 @@ struct CardDragTests {
 }
 
 struct CardLinkHitTests {
+    @Test func pinchingTheTitleTargetsItWithTheCardOpenOrClosed() {
+        let anchors = CardLinkAnchors()
+        anchors.recordTitle("Labs", rect: CGRect(x: 10, y: 10, width: 100, height: 45))
+        anchors.record("lactate", card: "Labs", rect: CGRect(x: 120, y: 30, width: 180, height: 35))
+        let title = CGPoint(x: 40, y: 30)
+        let row = CGPoint(x: 160, y: 40)
+        #expect(anchors.hit(at: title, on: "Labs", isExpanded: false) == .title)
+        #expect(anchors.hit(at: row, on: "Labs", isExpanded: false) == nil)
+        #expect(anchors.hit(at: title, on: "Labs", isExpanded: true) == .title)
+        #expect(anchors.hit(at: row, on: "Labs", isExpanded: true) == .item("lactate"))
+        #expect(anchors.hit(at: CGPoint(x: 40, y: 100), on: "Labs", isExpanded: true) == nil)
+    }
+
     @Test func aPinchPicksTheRowUnderItOrTheNearestWithinSlack() {
         let anchors = CardLinkAnchors()
         anchors.record("lactate", card: "Labs", rect: CGRect(x: 300, y: 100, width: 480, height: 34))
@@ -79,7 +92,18 @@ struct CardLinkHitTests {
         let surface = CardSurface(position: [-1, 1.5, -2], rotation: simd_quatf(angle: 0.7, axis: [0, 1, 0]),
                                   scale: .one, origin: [-0.6, 0.15], metresPerPoint: 0.000735)
         let point = CGPoint(x: 640, y: 117)
-        let back = surface.cardPoint(surface.roomPoint(point))
+        let back = surface.cardPoint(surface.roomPoint(point), viewedFrom: [0, 1.6, 0])
         #expect(abs(back.x - point.x) < 0.01 && abs(back.y - point.y) < 0.01)
+    }
+
+    @Test func anOffCentrePinchUsesTheRayIntersectionWithTheVisibleRow() {
+        let surface = CardSurface(position: .zero, rotation: simd_quatf(angle: 0, axis: [0, 1, 0]),
+                                  scale: .one, origin: .zero, metresPerPoint: 0.001)
+        let row = CGPoint(x: 550, y: 110)
+        let eye = SIMD3<Float>(0, 0, 1)
+        let rowPosition = surface.roomPoint(row)
+        let collisionHit = rowPosition + (eye - rowPosition) * 0.025
+        let picked = surface.cardPoint(collisionHit, viewedFrom: eye)
+        #expect(abs(picked.x - row.x) < 0.01 && abs(picked.y - row.y) < 0.01)
     }
 }

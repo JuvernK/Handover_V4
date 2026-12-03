@@ -21,6 +21,7 @@ final class SessionController {
         messenger = GroupSessionMessenger(session: session, deliveryMode: .reliable)
         systemCoordinator = groupSystemCoordinator
         self.appModel = appModel
+        appModel.useLinkParticipant(session.localParticipant.id)
         replica.begin(participant: session.localParticipant.id, joinedAt: .now, snapshot: appModel.currentSnapshot)
 
         observeMessages()
@@ -62,6 +63,8 @@ final class SessionController {
     private func observeMessages() {
         Task.immediate(name: "SharePlay snapshot observation") {
             for await (message, _) in messenger.messages(of: SharedHandoverMessage.self) {
+                // Commit local actions that observation has not delivered yet before merging a peer's snapshot.
+                if let appModel { publish(appModel.currentSnapshot) }
                 guard let snapshot = replica.receive(message) else { continue }
                 appModel?.apply(snapshot)
             }
@@ -72,6 +75,8 @@ final class SessionController {
         Task.immediate(name: "SharePlay participant observation") {
             var previous = Set<Participant>()
             for await active in session.$activeParticipants.values {
+                guard replica.isActive else { return }
+                appModel?.setActiveLinkParticipants(Set(active.map(\.id)))
                 let remote = active.filter { $0.id != session.localParticipant.id }
                 defer { previous = remote }
                 let arrived = remote.subtracting(previous)

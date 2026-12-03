@@ -11,11 +11,20 @@ struct SharedHandoverSnapshot: Codable, Equatable, Sendable {
     var links: [CardLink] = []
     /// How far each room card has been dragged from its point of interest, in metres.
     var roomCardOffsets: [String: SIMD3<Float>] = [:]
+    var linkSources: [UUID: String] = [:]
+    var linkCreations: [CardLink: Set<UUID>] = [:]
+
+    var withoutCardLinks: Self {
+        var snapshot = self
+        snapshot.links.removeAll()
+        snapshot.linkSources.removeAll()
+        snapshot.linkCreations.removeAll()
+        return snapshot
+    }
 }
 
 extension SharedHandoverSnapshot {
-    /// Snapshots from builds that predate `links` and `roomCardOffsets` still decode,
-    /// so mixed builds keep syncing everything else.
+    /// Older snapshots decode with empty values for fields added to SharePlay later.
     nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         isImmersed = try container.decode(Bool.self, forKey: .isImmersed)
@@ -28,6 +37,8 @@ extension SharedHandoverSnapshot {
         links = try container.decodeIfPresent([CardLink].self, forKey: .links) ?? []
         roomCardOffsets = try container.decodeIfPresent([String: SIMD3<Float>].self,
                                                         forKey: .roomCardOffsets) ?? [:]
+        linkSources = try container.decodeIfPresent([UUID: String].self, forKey: .linkSources) ?? [:]
+        linkCreations = try container.decodeIfPresent([CardLink: Set<UUID>].self, forKey: .linkCreations) ?? [:]
     }
 }
 
@@ -36,8 +47,8 @@ struct SharedHandoverVersion: Codable, Comparable, Sendable {
     var joinedAt: Date
     var participant: UUID
 
-    func next(joinedAt: Date, participant: UUID) -> Self {
-        Self(count: count + 1, joinedAt: joinedAt, participant: participant)
+    func next(joinedAt: Date, participant: UUID, after observedCount: Int = 0) -> Self {
+        Self(count: max(count, observedCount) + 1, joinedAt: joinedAt, participant: participant)
     }
 
     static func < (lhs: Self, rhs: Self) -> Bool {
@@ -50,4 +61,5 @@ struct SharedHandoverVersion: Codable, Comparable, Sendable {
 struct SharedHandoverMessage: Codable, Sendable {
     let snapshot: SharedHandoverSnapshot
     let version: SharedHandoverVersion
+    var cardLinkEdits: SharedCardLinkEdits?
 }

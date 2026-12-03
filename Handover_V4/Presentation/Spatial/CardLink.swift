@@ -7,20 +7,43 @@ struct CardLink: Codable, Hashable, Sendable {
     let target: String
 }
 
+struct CardLinkItem {
+    let card: ClinicalCard
+    let title: String
+}
+
 extension Patient {
-    /// The room card that shows a linkable item, so a link can end at that card's title while it is collapsed.
-    func card(forLinkItem item: String) -> ClinicalCard? {
-        let parts = item.split(separator: ".")
-        if parts.count > 1, parts[0] == id {
-            let textCards: [Substring: ClinicalCard] = [
-                "situation": .situation, "background": .background, "escalation": .escalation
-            ]
-            return textCards[parts[1]]
+    var cardLinkItems: [String: CardLinkItem] {
+        var items: [String: CardLinkItem] = [:]
+        func add(_ itemID: String, _ card: ClinicalCard, _ title: String) {
+            items[itemID] = CardLinkItem(card: card, title: title)
         }
-        let dataCards: [ClinicalCard: [String]] = [
-            .vitals: vitals.map(\.id), .infusions: infusions.map(\.id), .lines: lines.map(\.id),
-            .labs: labs.map(\.id), .systems: systems.map(\.id), .plan: plan.map(\.id)
-        ]
-        return dataCards.first { $0.value.contains(item) }?.key
+        func addRows(_ rows: [String], _ card: ClinicalCard, prefix: String) {
+            for (index, title) in rows.enumerated() {
+                add("\(id).\(prefix).\(index)", card, title)
+            }
+        }
+
+        vitals.forEach { add($0.id, .vitals, $0.label) }
+        infusions.forEach { add($0.id, .infusions, $0.drugName) }
+        displayedLines.forEach { add($0.id, .lines, $0.type) }
+        abnormalLabs.forEach { add($0.id, .labs, $0.name) }
+        systems.forEach { add($0.id, .systems, $0.system.displayName) }
+        displayedPlan.forEach { add($0.id, .plan, $0.task) }
+
+        let escalation = escalation.displayed
+        add("\(id).situation.diagnosis", .situation, diagnosis)
+        addRows(escalation.mainConcerns, .situation, prefix: "situation.concern")
+        addRows(escalation.mainConcerns, .escalation, prefix: "escalation.concern")
+        addRows(escalation.triggers, .escalation, prefix: "escalation.trigger")
+
+        let background = relatedBackground.displayed
+        if !background.presentingComplaint.isEmpty {
+            add("\(id).background.complaint", .background, background.presentingComplaint)
+        }
+        addRows(background.pastMedicalHistory, .background, prefix: "background.history")
+        addRows(background.socialHistory, .background, prefix: "background.social")
+        addRows(background.relevantContext, .background, prefix: "background.context")
+        return items
     }
 }

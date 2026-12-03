@@ -1,6 +1,6 @@
 # 1. Card links ride the shared snapshot
 
-Date: 2026-12-02. Status: accepted.
+Date: 2026-12-02. Status: superseded by [ADR 0003](0003-share-card-link-editing.md) for SharePlay link editing and undo.
 
 ## Context
 

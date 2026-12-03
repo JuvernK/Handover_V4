@@ -53,12 +53,13 @@ final class CardLinkRenderer {
 
     private func layout(_ line: Entity, from start: SIMD3<Float>, to end: SIMD3<Float>) {
         let length = simd_distance(start, end)
-        guard length > arrowLength else {
+        guard length > 0.0001 else {
             line.children.removeAll()
             return
         }
         let direction = (end - start) / length
-        let dashed = length - arrowLength
+        let headLength = min(arrowLength, length / 3)
+        let dashed = length - headLength
         let dashCount = Int((dashed / (dashLength + gapLength)).rounded(.up))
         let pieces = dashCount + 1
         while line.children.count < pieces {
@@ -79,9 +80,9 @@ final class CardLinkRenderer {
         }
         if let arrow = line.children[dashCount] as? ModelEntity {
             arrow.model?.mesh = arrowMesh
-            arrow.position = end - direction * (arrowLength / 2)
+            arrow.position = end - direction * (headLength / 2)
             arrow.orientation = along
-            arrow.scale = .one
+            arrow.scale = SIMD3(repeating: headLength / arrowLength)
         }
     }
 }

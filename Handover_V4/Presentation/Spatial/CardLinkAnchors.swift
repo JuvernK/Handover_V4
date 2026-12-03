@@ -10,10 +10,16 @@ final class CardLinkAnchors {
         let rect: CGRect
     }
 
+    enum Hit: Equatable {
+        case title
+        case item(String)
+    }
+
     nonisolated static let coordinateSpace = "card-link-root"
 
     private(set) var items: [String: Item] = [:]
     private(set) var rootSizes: [String: CGSize] = [:]
+    private var titles: [String: CGRect] = [:]
 
     func record(_ id: String, card: String, rect: CGRect) {
         items[id] = Item(card: card, rect: rect)
@@ -21,6 +27,16 @@ final class CardLinkAnchors {
 
     func recordRoot(_ card: String, size: CGSize) {
         rootSizes[card] = size
+    }
+
+    func recordTitle(_ card: String, rect: CGRect) {
+        titles[card] = rect
+    }
+
+    func hit(at point: CGPoint, on card: String, isExpanded: Bool) -> Hit? {
+        if titles[card]?.contains(point) == true { return .title }
+        guard isExpanded, let item = item(at: point, on: card) else { return nil }
+        return .item(item)
     }
 
     /// The item on `card` under `point`, or the nearest one within `slack` points of it.
@@ -53,6 +69,10 @@ extension View {
         modifier(LinkableCardRoot(card: card))
     }
 
+    func linkableCardTitle() -> some View {
+        modifier(LinkableCardTitle())
+    }
+
     /// An item that can be the source or target of a card link while link mode is on.
     func linkableItem(_ id: String) -> some View {
         modifier(LinkableItem(id: id))
@@ -75,6 +95,22 @@ private struct LinkableCardRoot: ViewModifier {
     }
 }
 
+private struct LinkableCardTitle: ViewModifier {
+    @Environment(\.linkableCard) private var card
+
+    func body(content: Content) -> some View {
+        if let card {
+            content.onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .named(CardLinkAnchors.coordinateSpace))
+            } action: { rect in
+                card.anchors.recordTitle(card.name, rect: rect)
+            }
+        } else {
+            content
+        }
+    }
+}
+
 private struct LinkableItem: ViewModifier {
     let id: String
     @Environment(AppModel.self) private var appModel
@@ -82,8 +118,12 @@ private struct LinkableItem: ViewModifier {
 
     func body(content: Content) -> some View {
         if let card {
-            let isSource = appModel.linkSource == id
+            let isSource = appModel.isLinkSource(id)
+            let isRemoteOnly = appModel.isRemoteLinkSource(id) && appModel.linkSource != id
+            let canSelect = appModel.canSelectLinkItem(id)
             content
+                .frame(maxWidth: appModel.isLinkingItems ? .infinity : nil,
+                       minHeight: appModel.isLinkingItems ? 36 : nil, alignment: .leading)
                 .onGeometryChange(for: CGRect.self) {
                     $0.frame(in: .named(CardLinkAnchors.coordinateSpace))
                 } action: { rect in
@@ -92,15 +132,19 @@ private struct LinkableItem: ViewModifier {
                 .overlay {
                     if isSource {
                         RoundedRectangle(cornerRadius: 8)
-                            .stroke(DashboardTheme.accent, lineWidth: 2)
+                            .strokeBorder(DashboardTheme.accent,
+                                          style: StrokeStyle(lineWidth: 2, dash: isRemoteOnly ? [6, 4] : []))
                             .padding(-2)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                     }
                 }
-                .hoverEffect(.highlight, isEnabled: appModel.isLinkingItems)
+                .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 8))
+                .hoverEffect(.highlight, isEnabled: canSelect)
                 .accessibilityIdentifier("link-item-\(id)")
                 .accessibilityAddTraits(isSource ? .isSelected : [])
                 .accessibilityActions {
-                    if appModel.isLinkingItems {
+                    if canSelect {
                         Button("Link") { appModel.selectLinkItem(id) }
                     }
                 }

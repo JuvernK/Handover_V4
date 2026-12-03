@@ -76,7 +76,7 @@ final class ImmersiveSceneController {
             let eased = progress * progress * (3 - 2 * progress)
             displayedPosition = movementStart + (state.position - movementStart) * eased
         }
-        if appModel.presentationMode != .spatial || isOrbit { cardDrag = nil }
+        if !appModel.canLinkItems || appModel.isLinkingItems { cardDrag = nil }
         for (name, card) in cards {
             card.isEnabled = appModel.presentationMode != .dashboard
             if name == ClinicalCard.basicInformationName {
@@ -120,7 +120,7 @@ final class ImmersiveSceneController {
 
     /// Moves a room card with the pinch. The new place is shared only when the drag ends.
     func dragCard(_ entity: Entity, from start: SIMD3<Float>, to point: SIMD3<Float>, appModel: AppModel) {
-        guard appModel.presentationMode == .spatial, !appModel.isOrbitActive, !appModel.isLinkingItems,
+        guard appModel.canLinkItems, !appModel.isLinkingItems,
               let name = entity.components[PointOfInterestRuntimeComponent.self]?.cardName,
               cards[name] === entity else { return }
         let offset = point - start
@@ -132,9 +132,10 @@ final class ImmersiveSceneController {
 
     func endCardDrag(appModel: AppModel) {
         guard let cardDrag else { return }
-        appModel.moveRoomCard(cardDrag.name, to: cardDrag.offset)
         self.cardDrag = nil
         lastCardDragEnd = CACurrentMediaTime()
+        guard appModel.canLinkItems, !appModel.isLinkingItems else { return }
+        appModel.moveRoomCard(cardDrag.name, to: cardDrag.offset)
     }
 
     /// True during a card drag and just after it, so releasing the pinch does not also count as a tap.
@@ -170,7 +171,7 @@ final class ImmersiveSceneController {
     private func linkPoint(_ id: String, toward other: SIMD3<Float>?, eye: SIMD3<Float>,
                            appModel: AppModel) -> SIMD3<Float>? {
         let item = linkAnchors.items[id]
-        guard let cardName = item?.card ?? appModel.patient?.card(forLinkItem: id)?.rawValue,
+        guard let cardName = item?.card ?? appModel.card(forLinkItem: id)?.rawValue,
               let card = cards[cardName] else { return nil }
         let position = card.position(relativeTo: nil)
         guard appModel.isCardExpanded(cardName) else { return position }
@@ -182,12 +183,14 @@ final class ImmersiveSceneController {
         return ends.min { simd_distance($0, other) < simd_distance($1, other) }
     }
 
-    /// The linkable item under a pinch on an expanded room card, found from where the pinch hit the card.
-    func linkItem(at point: SIMD3<Float>, on entity: Entity, appModel: AppModel) -> String? {
+    /// A pinch in link mode can select a row or toggle the compact title on the same attachment.
+    func linkHit(at point: SIMD3<Float>, on entity: Entity, appModel: AppModel) -> CardLinkAnchors.Hit? {
+        let eye = headTracker.position ?? defaultEye
         guard let name = entity.components[PointOfInterestRuntimeComponent.self]?.cardName,
-              cards[name] === entity, appModel.isCardExpanded(name),
-              let surface = surface(of: name, eye: headTracker.position ?? defaultEye) else { return nil }
-        return linkAnchors.item(at: surface.cardPoint(point), on: name)
+              cards[name] === entity,
+              let surface = surface(of: name, eye: eye) else { return nil }
+        let hit = surface.cardPoint(point, viewedFrom: eye)
+        return linkAnchors.hit(at: hit, on: name, isExpanded: appModel.isCardExpanded(name))
     }
 
     private func surface(of name: String, eye: SIMD3<Float>) -> CardSurface? {
@@ -250,8 +253,14 @@ struct CardSurface {
         return position + rotation.act(local * scale)
     }
 
-    func cardPoint(_ room: SIMD3<Float>) -> CGPoint {
-        let local = rotation.inverse.act(room - position) / scale
+    func cardPoint(_ room: SIMD3<Float>, viewedFrom eye: SIMD3<Float>) -> CGPoint {
+        var local = rotation.inverse.act(room - position) / scale
+        let localEye = rotation.inverse.act(eye - position) / scale
+        let ray = local - localEye
+        // The collision box is thicker than the view. Continue the hit ray to the row plane.
+        if abs(ray.z) > 0.0001 {
+            local -= ray * (local.z / ray.z)
+        }
         return CGPoint(x: CGFloat((local.x - origin.x) / metresPerPoint),
                        y: CGFloat((origin.y - local.y) / metresPerPoint))
     }
