@@ -53,6 +53,17 @@ struct Patient: Identifiable, Codable, Hashable {
         return calendar
     }()
 
+    private static let wardClockFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        formatter.timeZone = wardCalendar.timeZone
+        return formatter
+    }()
+
+    static func wardClockTime(_ date: Date) -> String {
+        wardClockFormatter.string(from: date)
+    }
+
     var lengthOfStay: Int {
         let calendar = Patient.wardCalendar
         let start = calendar.startOfDay(for: icuAdmissionDate)
@@ -145,6 +156,10 @@ struct LabResult: Identifiable, Codable, Hashable {
     let unit: String
     let status: VitalStatus
     let trend: Trend?
+    var previousValue: String?
+    var previousTimestamp: Date?
+    var target: [Double]?
+    var baseline: Double?
 }
 
 struct SystemAssessment: Identifiable, Codable, Hashable {

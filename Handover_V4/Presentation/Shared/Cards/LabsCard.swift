@@ -42,6 +42,15 @@ private struct LabTile: View {
                 .font(.system(size: 11, weight: .medium, design: .monospaced))
                 .tracking(1)
                 .foregroundStyle(DashboardTheme.secondary)
+            if !lab.context.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(lab.context, id: \.self) { line in
+                        Text(line)
+                            .font(.system(size: 12))
+                            .foregroundStyle(DashboardTheme.foreground)
+                    }
+                }
+            }
         }
         .frame(minHeight: 108, alignment: .topLeading)
     }
@@ -78,9 +87,17 @@ private struct LabRow: View {
                 .fill(lab.hasValue ? lab.status.color : DashboardTheme.secondary)
                 .frame(width: 8, height: 8)
 
-            Text(lab.name)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(DashboardTheme.foreground)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(lab.name)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(DashboardTheme.foreground)
+                if !lab.context.isEmpty {
+                    Text(lab.context.joined(separator: " · "))
+                        .font(.system(size: 11))
+                        .foregroundStyle(DashboardTheme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
 
             Spacer(minLength: 8)
 
@@ -138,4 +155,35 @@ extension LabResult {
     static let missingValueText = "Not recorded"
     var hasValue: Bool { value.isNotBlank }
     var needsAttention: Bool { status != .normal || !hasValue }
+
+    var context: [String] {
+        var lines: [String] = []
+        if let previousValue, previousValue.isNotBlank {
+            let time = previousTimestamp.map(Self.relativeWardTime) ?? ""
+            lines.append("Was \(previousValue)\(time)")
+        }
+        if let target, target.count == 2 {
+            lines.append("Target \(Self.format(target[0]))–\(Self.format(target[1]))")
+        }
+        if let baseline {
+            lines.append("Baseline \(Self.format(baseline))")
+        }
+        return lines
+    }
+
+    private static func relativeWardTime(_ date: Date) -> String {
+        let calendar = Patient.wardCalendar
+        let today = Patient.demoReferenceDate
+        let clock = Patient.wardClockTime(date)
+        if calendar.isDate(date, inSameDayAs: today) { return " at \(clock)" }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: today),
+           calendar.isDate(date, inSameDayAs: yesterday) {
+            return " yesterday \(clock)"
+        }
+        return ""
+    }
+
+    private static func format(_ number: Double) -> String {
+        number.formatted(.number.precision(.fractionLength(0...2)))
+    }
 }
