@@ -24,6 +24,7 @@ struct Patient: Identifiable, Codable, Hashable {
 
     let vitals: [VitalSign]
     let infusions: [Infusion]
+    let medications: [Medication]
     let lines: [LineAccess]
     let labs: [LabResult]
     let systems: [SystemAssessment]
@@ -118,6 +119,17 @@ struct Infusion: Identifiable, Codable, Hashable {
     let route: String
     let purpose: String
     let isHighAlert: Bool
+}
+
+struct Medication: Identifiable, Codable, Hashable {
+    let id: String
+    let drugName: String
+    let dose: String
+    let route: String
+    let frequency: String
+    let purpose: String
+    let isHighAlert: Bool
+    let notes: String
 }
 
 struct LineAccess: Identifiable, Codable, Hashable {

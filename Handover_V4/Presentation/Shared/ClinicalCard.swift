@@ -29,7 +29,7 @@ enum ClinicalCard: String, CaseIterable, Identifiable, Codable, Sendable {
         case .situation: "Situation"
         case .background: "Related Background"
         case .vitals: "Vitals"
-        case .infusions: "Active Infusions"
+        case .infusions: "Infusions & Medications"
         case .lines: "Lines & Access"
         case .labs: "Abnormal Labs"
         case .systems: "Systems Assessment"

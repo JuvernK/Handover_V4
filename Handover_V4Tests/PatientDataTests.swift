@@ -18,6 +18,25 @@ struct PatientDataTests {
         }
     }
 
+    @Test func scheduledMedicationsDecodeApartFromInfusions() throws {
+        let patients = try PatientDataLoader.load()
+        let cabg = try #require(patients.first { $0.bedNumber == "BED-01" })
+        let transplant = try #require(patients.first { $0.bedNumber == "BED-04" })
+        #expect(cabg.medications.contains { $0.drugName == "Aspirin" && $0.route == "Oral" })
+        let tacrolimus = try #require(transplant.medications.first { $0.drugName == "Tacrolimus" })
+        #expect(tacrolimus.isHighAlert)
+        #expect(tacrolimus.notes.isNotBlank)
+        #expect(!transplant.infusions.contains { $0.drugName == "Tacrolimus" })
+    }
+
+    @Test func scheduledMedicationsAreLinkableOnTheInfusionsCard() throws {
+        let patient = try #require(PatientDataLoader.load().first)
+        let medication = try #require(patient.medications.first)
+        let item = try #require(patient.cardLinkItems[medication.id])
+        #expect(item.card == .infusions)
+        #expect(item.title == medication.drugName)
+    }
+
     @Test func everyVitalHasTwelveHoursOfHistory() throws {
         for patient in try PatientDataLoader.load() {
             #expect(!patient.vitals.isEmpty)
