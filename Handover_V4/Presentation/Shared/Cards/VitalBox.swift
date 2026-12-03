@@ -80,9 +80,9 @@ struct Sparkline: View {
         Path { path in
             guard data.count > 1 else { return }
 
-            let minVal = data.min() ?? 0
-            let maxVal = data.max() ?? 1
-            let range = max(maxVal - minVal, 0.0001)
+            let bounds = Sparkline.verticalBounds(for: data)
+            let minVal = bounds.lowerBound
+            let range = max(bounds.upperBound - bounds.lowerBound, 0.0001)
 
             let xStep = size.width / CGFloat(data.count - 1)
             let usableHeight = size.height - 2
@@ -99,6 +99,18 @@ struct Sparkline: View {
                 }
             }
         }
+    }
+}
+
+extension Sparkline {
+    static let minimumSpanFraction = 0.05
+
+    static func verticalBounds(for data: [Double]) -> ClosedRange<Double> {
+        guard let low = data.min(), let high = data.max() else { return 0...1 }
+        let middle = (low + high) / 2
+        let minimumSpan = abs(middle) * minimumSpanFraction
+        let halfSpan = max(high - low, minimumSpan) / 2
+        return (middle - halfSpan)...(middle + halfSpan)
     }
 }
 
