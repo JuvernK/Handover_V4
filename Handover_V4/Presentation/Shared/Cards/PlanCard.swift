@@ -28,8 +28,8 @@ private struct PlanRow: View {
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(DashboardTheme.secondary)
                     Spacer(minLength: 8)
-                    if let dueTime = item.dueTime {
-                        Text(formatTime(dueTime))
+                    if let dueTime = item.dueTimeDisplay {
+                        Text(dueTime)
                             .font(.system(size: 12, weight: .medium, design: .monospaced))
                             .foregroundStyle(DashboardTheme.secondary)
                     }
@@ -56,8 +56,8 @@ private struct PlanRow: View {
 
             Spacer(minLength: 8)
 
-            if let dueTime = item.dueTime {
-                Text(formatTime(dueTime))
+            if let dueTime = item.dueTimeDisplay {
+                Text(dueTime)
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(DashboardTheme.secondary)
                     .padding(.horizontal, 8)
@@ -85,12 +85,6 @@ private struct PlanRow: View {
                 .accessibilityLabel("Routine")
         }
     }
-
-    private func formatTime(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        return formatter.string(from: date)
-    }
 }
 
 #Preview("Plan, BED-01") {
@@ -101,6 +95,17 @@ private struct PlanRow: View {
 
 extension PlanItem {
     var isBlank: Bool { !task.isNotBlank }
+
+    private static let wardClockFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        formatter.timeZone = Patient.wardCalendar.timeZone
+        return formatter
+    }()
+
+    var dueTimeDisplay: String? {
+        dueTime.map(Self.wardClockFormatter.string(from:))
+    }
 }
 
 extension Patient {

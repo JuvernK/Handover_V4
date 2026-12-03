@@ -46,12 +46,18 @@ struct Patient: Identifiable, Codable, Hashable {
         return (first + last).uppercased()
     }
 
+    static let wardCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 10 * 60 * 60) ?? .gmt
+        return calendar
+    }()
+
     var lengthOfStay: Int {
-            let cal = Calendar.current
-            let start = cal.startOfDay(for: icuAdmissionDate)
-            let now = cal.startOfDay(for: Patient.demoReferenceDate)
-            return cal.dateComponents([.day], from: start, to: now).day ?? 0
-        }
+        let calendar = Patient.wardCalendar
+        let start = calendar.startOfDay(for: icuAdmissionDate)
+        let now = calendar.startOfDay(for: Patient.demoReferenceDate)
+        return calendar.dateComponents([.day], from: start, to: now).day ?? 0
+    }
 
     var lengthOfStayDisplay: String {
         "ICU Day \(lengthOfStay)"
