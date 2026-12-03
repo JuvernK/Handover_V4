@@ -9,6 +9,7 @@ struct SituationCard: View {
                 Text(patient.diagnosis)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(DashboardTheme.foreground)
+                    .fixedSize(horizontal: false, vertical: true)
                     .linkableItem("\(patient.id).situation.diagnosis")
 
                 HStack(spacing: 8) {
