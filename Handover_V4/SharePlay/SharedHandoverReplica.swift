@@ -14,10 +14,9 @@ struct SharedHandoverReplica {
         self.joinedAt = joinedAt
         let initial = SharedHandoverVersion(count: 0, joinedAt: joinedAt, participant: participant)
         version = initial
-        var beforeSelection = snapshot
-        beforeSelection.linkSources.removeAll()
         cardLinkEdits = SharedCardLinkEdits()
-        cardLinkEdits.record(from: beforeSelection, to: snapshot, version: initial)
+        // Links drawn before joining are edits too, so a newer room snapshot cannot drop them.
+        cardLinkEdits.record(from: snapshot.withoutCardLinks, to: snapshot, version: initial)
         shared = snapshot
         cardLinkEdits.apply(to: &shared)
     }
