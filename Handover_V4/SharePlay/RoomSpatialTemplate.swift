@@ -1,3 +1,4 @@
+import Foundation
 import GroupActivities
 
 enum ParticipantSeating {
@@ -22,26 +23,48 @@ enum ParticipantSeating {
     }
 }
 
-nonisolated struct RoomSpatialTemplate: SpatialTemplate {
-    static let patient = SIMD2<Double>(-0.65, -1.8)
-    static let atBed = Self(
-        seats: [SIMD2(0, 0), SIMD2(-1, 0), SIMD2(1, 0), SIMD2(-2, 0), SIMD2(-0.5, 1)],
-        focus: patient
-    )
-    // The Dashboard window is the shared app, so it stands at the template origin.
-    static let facingDashboard = Self(
-        seats: [SIMD2(0, 1.2), SIMD2(-1, 1.2), SIMD2(1, 1.2), SIMD2(-2, 1.2), SIMD2(-3, 1.2)],
-        focus: .zero
-    )
+nonisolated struct FloorOffsetFromSharedApp: Equatable, Sendable {
+    static let sharedApp = Self(metresRight: 0, metresTowardAudience: 0)
 
-    /// Offsets in the template's app space: x to the right, z toward the audience, away from the bed.
-    let seats: [SIMD2<Double>]
-    let focus: SIMD2<Double>
+    let metresRight: Double
+    let metresTowardAudience: Double
+
+    func distance(to other: Self) -> Double {
+        hypot(metresRight - other.metresRight, metresTowardAudience - other.metresTowardAudience)
+    }
+
+    var templatePosition: SpatialTemplateElementPosition {
+        .app.offsetBy(x: metresRight, z: metresTowardAudience)
+    }
+}
+
+nonisolated struct RoomSpatialTemplate: SpatialTemplate {
+    typealias Offset = FloorOffsetFromSharedApp
+
+    static let patient = Offset(metresRight: -0.65, metresTowardAudience: -1.8)
+    static let dashboardWindow = Offset.sharedApp
+
+    static let atBed = Self(focus: patient, seats: [
+        Offset(metresRight: 0, metresTowardAudience: 0),
+        Offset(metresRight: -1, metresTowardAudience: 0),
+        Offset(metresRight: 1, metresTowardAudience: 0),
+        Offset(metresRight: -2, metresTowardAudience: 0),
+        Offset(metresRight: -0.5, metresTowardAudience: 1)
+    ])
+    static let facingDashboard = Self(focus: dashboardWindow, seats: [
+        Offset(metresRight: 0, metresTowardAudience: 1.2),
+        Offset(metresRight: -1, metresTowardAudience: 1.2),
+        Offset(metresRight: 1, metresTowardAudience: 1.2),
+        Offset(metresRight: -2, metresTowardAudience: 1.2),
+        Offset(metresRight: -3, metresTowardAudience: 1.2)
+    ])
+
+    let focus: Offset
+    let seats: [Offset]
 
     var elements: [any SpatialTemplateElement] {
-        let focus = SpatialTemplateElementPosition.app.offsetBy(x: focus.x, z: focus.y)
-        return seats.map {
-            SpatialTemplateSeatElement(position: .app.offsetBy(x: $0.x, z: $0.y), direction: .lookingAt(focus))
+        seats.map {
+            SpatialTemplateSeatElement(position: $0.templatePosition, direction: .lookingAt(focus.templatePosition))
         }
     }
 }
