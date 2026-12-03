@@ -32,9 +32,8 @@ private struct HandoverWindowTransition: ViewModifier {
                 }
             } else {
                 openWindow(id: destination.rawValue)
-                // On the initial call this window appeared after the handover moved on, so the
-                // destination tried to close it too early and it closes itself.
-                if previous == destination {
+                let appearedAfterHandoverMovedOn = previous == destination
+                if appearedAfterHandoverMovedOn {
                     dismissWindow(id: window.rawValue)
                 }
             }
