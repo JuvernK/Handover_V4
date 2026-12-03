@@ -82,7 +82,7 @@ struct FluidBalanceSummary: View {
             .clipShape(Capsule())
     }
 
-    private func entries(_ title: String, _ items: [FluidBalance.Entry]) -> some View {
+    private func entries(_ title: String, _ items: [FluidEntry]) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.system(size: 11, weight: .medium))

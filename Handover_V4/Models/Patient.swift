@@ -149,23 +149,23 @@ struct FluidBalance: Codable, Hashable {
         let label: String
     }
 
-    struct Entry: Codable, Hashable {
-        let label: String
-        let millilitres: Int
-
-        enum CodingKeys: String, CodingKey {
-            case label
-            case millilitres = "mL"
-        }
-    }
-
     let period: Period
     let intakeMl: Int
     let outputMl: Int
     let netMl: Int
-    let intake: [Entry]
-    let outputs: [Entry]
+    let intake: [FluidEntry]
+    let outputs: [FluidEntry]
     var urineRateMlPerKgHr: Double?
+}
+
+struct FluidEntry: Codable, Hashable {
+    let label: String
+    let millilitres: Int
+
+    enum CodingKeys: String, CodingKey {
+        case label
+        case millilitres = "mL"
+    }
 }
 
 struct LineAccess: Identifiable, Codable, Hashable {
