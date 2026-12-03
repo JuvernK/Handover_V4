@@ -363,7 +363,7 @@ private struct ISBARSectionView: View {
             .contentShape(.hoverEffect, .rect(cornerRadius: 16))
             .hoverEffect(.highlight)
             .accessibilityLabel("Move \(section.title)")
-            .accessibilityHint("Drag onto another section to take its position, or use the actions to move it earlier or later.")
+            .accessibilityHint("Drag onto another section to take its position, or use actions to move it.")
             .accessibilityActions {
                 if canMove(-1) {
                     Button("Move \(section.title) earlier") { onMove(-1) }
