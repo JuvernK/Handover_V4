@@ -205,7 +205,6 @@ private struct ISBARNavColumn: View {
 }
 
 private extension ISBARSectionID {
-    /// Matches the Spatial SBAR rail so each letter keeps one color across modes.
     var color: Color {
         switch self {
         case .introduction: return DashboardTheme.accent

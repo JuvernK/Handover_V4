@@ -22,7 +22,6 @@ final class ImmersiveSceneController {
     @ObservationIgnored private let headTracker = HeadTracker()
     @ObservationIgnored private var cardDrag: CardDrag?
     @ObservationIgnored private var lastCardDragEnd: CFTimeInterval = 0
-    /// Standing eye height in the room, used until world tracking reports the head.
     private let defaultEye = SIMD3<Float>(0, 1.6, 0)
 
     func prepare(_ root: Entity) -> Entity {
@@ -118,7 +117,6 @@ final class ImmersiveSceneController {
         }
     }
 
-    /// Moves a room card with the pinch. The new place is shared only when the drag ends.
     func dragCard(_ entity: Entity, from start: SIMD3<Float>, to point: SIMD3<Float>, appModel: AppModel) {
         guard appModel.canLinkItems, !appModel.isLinkingItems,
               let name = entity.components[PointOfInterestRuntimeComponent.self]?.cardName,
@@ -138,7 +136,6 @@ final class ImmersiveSceneController {
         appModel.moveRoomCard(cardDrag.name, to: cardDrag.offset)
     }
 
-    /// True during a card drag and just after it, so releasing the pinch does not also count as a tap.
     var isDraggingCard: Bool {
         cardDrag != nil || CACurrentMediaTime() - lastCardDragEnd < 0.3
     }
@@ -167,7 +164,6 @@ final class ImmersiveSceneController {
         linkRenderer.show(endpoints)
     }
 
-    /// The room position of an item: the end of its row nearer `other`, or its card title while the card is collapsed.
     private func linkPoint(_ id: String, toward other: SIMD3<Float>?, eye: SIMD3<Float>,
                            appModel: AppModel) -> SIMD3<Float>? {
         let item = linkAnchors.items[id]
@@ -183,7 +179,6 @@ final class ImmersiveSceneController {
         return ends.min { simd_distance($0, other) < simd_distance($1, other) }
     }
 
-    /// A pinch in link mode can select a row or toggle the compact title on the same attachment.
     func linkHit(at point: SIMD3<Float>, on entity: Entity, appModel: AppModel) -> CardLinkAnchors.Hit? {
         let eye = headTracker.position ?? defaultEye
         guard let name = entity.components[PointOfInterestRuntimeComponent.self]?.cardName,
@@ -238,12 +233,10 @@ private struct CardDrag {
     var offset: SIMD3<Float>
 }
 
-/// Maps between SwiftUI points in a room card attachment and room positions, using the card's billboard rotation.
 struct CardSurface {
     let position: SIMD3<Float>
     let rotation: simd_quatf
     let scale: SIMD3<Float>
-    /// The attachment's top-left corner in the card's local metres.
     let origin: SIMD2<Float>
     let metresPerPoint: Float
 
@@ -257,7 +250,6 @@ struct CardSurface {
         var local = rotation.inverse.act(room - position) / scale
         let localEye = rotation.inverse.act(eye - position) / scale
         let ray = local - localEye
-        // The collision box is thicker than the view. Continue the hit ray to the row plane.
         if abs(ray.z) > 0.0001 {
             local -= ray * (local.z / ray.z)
         }

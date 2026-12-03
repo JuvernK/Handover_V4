@@ -36,8 +36,6 @@ struct SpatialCardView: View {
         }
     }
 
-    /// The compact title stays where it is and the full card opens to its right. The empty
-    /// leading space mirrors the expanded card so the title never moves when it opens.
     @ViewBuilder
     private func roomCard(_ card: ClinicalCard, patient: Patient) -> some View {
         let isExpanded = appModel.isCardExpanded(card.rawValue)
