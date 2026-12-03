@@ -9,7 +9,6 @@ struct SharedHandoverSnapshot: Codable, Equatable, Sendable {
     var dashboard = DashboardPresentationState()
     var dashboardOrder = DashboardBoardState()
     var links: [CardLink] = []
-    /// How far each room card has been dragged from its point of interest, in metres.
     var roomCardOffsets: [String: SIMD3<Float>] = [:]
     var linkSources: [UUID: String] = [:]
     var linkCreations: [CardLink: Set<UUID>] = [:]
@@ -24,7 +23,6 @@ struct SharedHandoverSnapshot: Codable, Equatable, Sendable {
 }
 
 extension SharedHandoverSnapshot {
-    /// Older snapshots decode with empty values for fields added to SharePlay later.
     nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         isImmersed = try container.decode(Bool.self, forKey: .isImmersed)

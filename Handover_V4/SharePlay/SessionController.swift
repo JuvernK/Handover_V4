@@ -2,8 +2,6 @@ import Foundation
 @preconcurrency import GroupActivities
 import Combine
 
-/// Owns one group session: its messenger and the replica that versions what is shared.
-/// Not observable, so replication bookkeeping never feeds back into view observation.
 @MainActor
 final class SessionController {
     let session: GroupSession<SharePlayTogether>
@@ -73,7 +71,6 @@ final class SessionController {
     private func observeMessages() {
         Task.immediate(name: "SharePlay snapshot observation") {
             for await (message, _) in messenger.messages(of: SharedHandoverMessage.self) {
-                // Commit local actions that observation has not delivered yet before merging a peer's snapshot.
                 if let appModel { publish(appModel.currentSnapshot) }
                 guard let snapshot = replica.receive(message) else { continue }
                 appModel?.apply(snapshot)

@@ -15,7 +15,6 @@ enum ISBARSectionID: String, CaseIterable, Identifiable, Codable, Sendable {
 struct DashboardPresentationState: Codable, Equatable, Sendable {
     private(set) var expandedSections: Set<ISBARSectionID> = Set(ISBARSectionID.detailSections)
     private(set) var focusedSection: ISBARSectionID? = .introduction
-    /// Ids of the system assessments whose concerns are disclosed in the systems sidebar.
     var expandedConcerns: Set<String> = []
 
     var allExpanded: Bool {

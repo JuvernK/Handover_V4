@@ -10,7 +10,6 @@ struct HandoverV4App: App {
 
     @AppStorage("handoverUsesDarkAppearance") private var usesDarkAppearance = true
 
-    // register so RealityKit can use it at runtime
     init() {
         PointOfInterestComponent.registerComponent()
         OrbitSlotComponent.registerComponent()
@@ -22,9 +21,8 @@ struct HandoverV4App: App {
     }
 
     var body: some SwiftUI.Scene {
-        // Declared first so it's the window the system opens automatically at launch.
-        // `Window` (not WindowGroup) so re-opening it via openWindow(id:) brings the
-        // same single instance forward instead of stacking a new copy each time.
+        // The system opens the first declared scene at launch. A `Window`, unlike a `WindowGroup`,
+        // brings its single instance forward on `openWindow(id:)` instead of opening a copy.
         Window("Launcher", id: HandoverWindow.launcher.rawValue) {
             LauncherView(isSpatialControls: false)
                 .handoverWindow(.launcher)

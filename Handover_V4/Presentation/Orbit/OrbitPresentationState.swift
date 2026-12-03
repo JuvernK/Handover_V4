@@ -32,8 +32,6 @@ struct OrbitPresentationState: Equatable {
         }
     }
 
-    /// The target to share with others. A drag keeps the target it started from until release,
-    /// and an inactive carousel (immersion closed in Orbit mode) keeps the last or adopted target.
     var sharedTarget: OrbitTarget? { target ?? heldTarget }
 
     mutating func enter() {

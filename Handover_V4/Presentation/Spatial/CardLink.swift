@@ -1,7 +1,5 @@
 import Foundation
 
-/// A directed link a nurse draws from one room card item to another.
-/// Items are identified by their patient data id, or `<patient>.<card>.<section>.<index>` for plain text rows.
 struct CardLink: Codable, Hashable, Sendable {
     let source: String
     let target: String
