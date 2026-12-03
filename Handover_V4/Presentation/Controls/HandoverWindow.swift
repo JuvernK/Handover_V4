@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum HandoverWindow: String {
+enum HandoverWindow: String, CaseIterable {
     case launcher
     case dashboard
     case spatialControls
@@ -21,11 +21,18 @@ private struct HandoverWindowTransition: ViewModifier {
         }
     }
 
+    // The destination closes the other windows once it is on screen. visionOS ignores a window
+    // dismissing itself while its replacement is still opening and no immersive space is open.
     func body(content: Content) -> some View {
         content.onChange(of: destination, initial: true) { _, destination in
-            guard let destination, destination != window else { return }
-            openWindow(id: destination.rawValue)
-            dismissWindow(id: window.rawValue)
+            guard let destination else { return }
+            if destination == window {
+                for other in HandoverWindow.allCases where other != window {
+                    dismissWindow(id: other.rawValue)
+                }
+            } else {
+                openWindow(id: destination.rawValue)
+            }
         }
     }
 }

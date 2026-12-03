@@ -40,6 +40,18 @@ final class HandoverFlowUITests: XCTestCase {
     }
 
     @MainActor
+    func testSwitchingModesKeepsOneControlsWindow() {
+        enterICU()
+        select(mode: "Spatial")
+        XCTAssertTrue(app.switches["Orbit view"].waitForExistence(timeout: 10))
+        waitForSingle(app.buttons.matching(identifier: "Spatial"))
+        select(mode: "Dashboard")
+        XCTAssertTrue(app.switches["Orbit view"].waitForNonExistence(timeout: 10))
+        waitForSingle(app.buttons.matching(identifier: "Dashboard"))
+        exitICU()
+    }
+
+    @MainActor
     func testSpatialShowsRoomCardsWithoutCardNavigation() {
         enterICU()
         select(mode: "Spatial")
@@ -118,5 +130,15 @@ final class HandoverFlowUITests: XCTestCase {
     private func exitICU() {
         tap(app.buttons["Exit ICU Immersive Space"])
         XCTAssertTrue(app.buttons["Enter ICU Immersive Space"].waitForExistence(timeout: 30))
+        // Only the launcher remains: the Dashboard and Spatial Controls windows close.
+        waitForSingle(app.buttons.matching(identifier: "Enter ICU Immersive Space"))
+        waitForSingle(app.staticTexts.matching(identifier: "ICU Handover"))
+        XCTAssertFalse(app.buttons["Dashboard"].exists)
+    }
+
+    @MainActor
+    private func waitForSingle(_ query: XCUIElementQuery) {
+        let single = expectation(for: NSPredicate(format: "count == 1"), evaluatedWith: query)
+        wait(for: [single], timeout: 10)
     }
 }
