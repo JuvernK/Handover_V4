@@ -58,6 +58,23 @@ struct DashboardBoardTests {
         #expect(movedBack && board.order == ISBARSectionID.detailSections)
     }
 
+    @Test func stepsMoveASectionOnePlaceWithoutDragging() {
+        var board = DashboardBoardState()
+        let movedLater = board.moveSection(.background, by: 1)
+        #expect(movedLater && board.order == [.situation, .assessment, .background, .recommendation])
+        let movedEarlier = board.moveSection(.background, by: -1)
+        #expect(movedEarlier && board.order == ISBARSectionID.detailSections)
+        let blocked = [
+            board.moveSection(.situation, by: -1),
+            board.moveSection(.recommendation, by: 1),
+            board.moveSection(.introduction, by: 1)
+        ]
+        #expect(blocked == [false, false, false])
+        #expect(board.order == ISBARSectionID.detailSections)
+        #expect(!board.canMoveSection(.situation, by: -1) && board.canMoveSection(.situation, by: 1))
+        #expect(board.canMoveSection(.recommendation, by: -1) && !board.canMoveSection(.recommendation, by: 1))
+    }
+
     @Test func selfDropsAndTheIntroductionLeaveTheOrderAlone() {
         var board = DashboardBoardState()
         let moves = [

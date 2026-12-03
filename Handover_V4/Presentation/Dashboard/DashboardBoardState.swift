@@ -12,6 +12,17 @@ struct DashboardBoardState: Codable, Equatable, Sendable {
         order.insert(source, at: min(destinationIndex, order.count))
         return true
     }
+
+    func canMoveSection(_ section: ISBARSectionID, by offset: Int) -> Bool {
+        guard offset != 0, let index = order.firstIndex(of: section) else { return false }
+        return order.indices.contains(index + offset)
+    }
+
+    @discardableResult
+    mutating func moveSection(_ section: ISBARSectionID, by offset: Int) -> Bool {
+        guard canMoveSection(section, by: offset), let index = order.firstIndex(of: section) else { return false }
+        return moveSection(section, toPositionOf: order[index + offset])
+    }
 }
 
 enum DashboardBoardGeometry {
