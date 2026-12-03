@@ -124,14 +124,8 @@ private struct LabRow: View {
         .padding()
 }
 
-#Preview("Labs, BED-02 (critical)") {
-    LabsCard(patient: .preview("BED-02"))
-        .frame(width: 360)
-        .padding()
-}
-
-#Preview("Labs, BED-05 (all normal)") {
-    LabsCard(patient: .preview("BED-05"))
+#Preview("Labs, BED-04 (critical)") {
+    LabsCard(patient: .preview("BED-04"))
         .frame(width: 360)
         .padding()
 }

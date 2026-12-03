@@ -95,14 +95,8 @@ private struct InfusionRow: View {
         .padding()
 }
 
-#Preview("Infusions, BED-02 (7 drugs, mixed)") {
-    InfusionsCard(patient: .preview("BED-02"))
-        .frame(width: 380)
-        .padding()
-}
-
-#Preview("Infusions, BED-05 (none)") {
-    InfusionsCard(patient: .preview("BED-05"))
+#Preview("Infusions, BED-04 (one drug)") {
+    InfusionsCard(patient: .preview("BED-04"))
         .frame(width: 380)
         .padding()
 }

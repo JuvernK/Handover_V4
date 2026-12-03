@@ -40,8 +40,8 @@ struct SituationCard: View {
         .padding()
 }
 
-#Preview("Situation, BED-02") {
-    SituationCard(patient: .preview("BED-02"))
+#Preview("Situation, BED-04") {
+    SituationCard(patient: .preview("BED-04"))
         .frame(width: 420)
         .padding()
 }

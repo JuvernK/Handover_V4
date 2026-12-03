@@ -3,9 +3,9 @@ import Foundation
 import Testing
 
 struct CardLinkTests {
-    private let lactate = "p2-lab-3"
-    private let plan = "p2-plan-2"
-    private let map = "p2-vital-5"
+    private let creatinine = "p1-lab-3"
+    private let plan = "p1-plan-2"
+    private let map = "p1-vital-5"
 
     private func linkingModel() -> AppModel {
         let model = AppModel()
@@ -16,46 +16,46 @@ struct CardLinkTests {
 
     @Test func twoTapsDrawADirectedLink() {
         let model = linkingModel()
-        model.selectLinkItem("p2-vital-5")
-        #expect(model.linkSource == "p2-vital-5" && model.cardLinks.isEmpty)
-        model.selectLinkItem("p2-lab-3")
-        #expect(model.cardLinks == [CardLink(source: "p2-vital-5", target: "p2-lab-3")])
+        model.selectLinkItem("p1-vital-5")
+        #expect(model.linkSource == "p1-vital-5" && model.cardLinks.isEmpty)
+        model.selectLinkItem("p1-lab-3")
+        #expect(model.cardLinks == [CardLink(source: "p1-vital-5", target: "p1-lab-3")])
         #expect(model.linkSource == nil)
     }
 
     @Test func tappingTheSourceAgainCancelsWithoutALink() {
         let model = linkingModel()
-        model.selectLinkItem("p2-lab-3")
-        model.selectLinkItem("p2-lab-3")
+        model.selectLinkItem("p1-lab-3")
+        model.selectLinkItem("p1-lab-3")
         #expect(model.cardLinks.isEmpty && model.linkSource == nil)
     }
 
     @Test func duplicatesAreIgnoredButTheReverseDirectionIsKept() {
         let model = linkingModel()
-        let link = CardLink(source: lactate, target: plan)
-        model.selectLinkItem(lactate)
+        let link = CardLink(source: creatinine, target: plan)
+        model.selectLinkItem(creatinine)
         model.selectLinkItem(plan)
-        model.selectLinkItem(lactate)
+        model.selectLinkItem(creatinine)
         model.selectLinkItem(plan)
-        #expect(model.cardLinks == [link] && model.linkSource == lactate)
+        #expect(model.cardLinks == [link] && model.linkSource == creatinine)
 
         model.changeLinkStart()
         model.selectLinkItem(plan)
-        model.selectLinkItem(lactate)
-        #expect(model.cardLinks == [link, CardLink(source: plan, target: lactate)])
+        model.selectLinkItem(creatinine)
+        #expect(model.cardLinks == [link, CardLink(source: plan, target: creatinine)])
     }
 
     @Test func tapsDoNothingOutsideLinkMode() {
         let model = AppModel()
         model.presentationMode = .spatial
-        model.selectLinkItem(lactate)
+        model.selectLinkItem(creatinine)
         model.selectLinkItem(plan)
         #expect(model.cardLinks.isEmpty && model.linkSource == nil)
     }
 
     @Test func turningLinkModeOffDropsThePendingSourceButKeepsLinks() {
         let model = linkingModel()
-        model.selectLinkItem(lactate)
+        model.selectLinkItem(creatinine)
         model.selectLinkItem(plan)
         model.selectLinkItem(map)
         model.isLinkingItems = false
@@ -74,7 +74,7 @@ struct CardLinkTests {
 
     @Test func clearRemovesEveryLinkAndThePendingSource() {
         let model = linkingModel()
-        model.selectLinkItem(lactate)
+        model.selectLinkItem(creatinine)
         model.selectLinkItem(plan)
         model.selectLinkItem(map)
         model.clearCardLinks()
@@ -84,20 +84,20 @@ struct CardLinkTests {
     @Test func expandingTheDestinationKeepsTheStartAndOnlyCrossCardLinksAreAllowed() {
         let model = linkingModel()
         model.toggleRoomCard(.plan)
-        model.selectLinkItem(lactate)
-        model.selectLinkItem("p2-lab-4")
-        #expect(model.linkSource == lactate && model.cardLinks.isEmpty)
+        model.selectLinkItem(creatinine)
+        model.selectLinkItem("p1-lab-4")
+        #expect(model.linkSource == creatinine && model.cardLinks.isEmpty)
         #expect(!model.isCardExpanded(ClinicalCard.plan.rawValue))
         model.toggleRoomCard(.plan)
-        #expect(model.linkSource == lactate && model.isLinkingItems)
+        #expect(model.linkSource == creatinine && model.isLinkingItems)
         model.selectLinkItem(plan)
-        #expect(model.cardLinks == [CardLink(source: lactate, target: plan)])
+        #expect(model.cardLinks == [CardLink(source: creatinine, target: plan)])
     }
 
     @Test func changingTheStartLetsTheNextPinchPickANewStart() {
         let model = linkingModel()
-        model.selectLinkItem(lactate)
-        #expect(model.linkSourceDescription == "Abnormal Labs · Lactate")
+        model.selectLinkItem(creatinine)
+        #expect(model.linkSourceDescription == "Abnormal Labs · Creatinine")
         model.changeLinkStart()
         #expect(model.linkSource == nil && model.currentSnapshot.linkSources.isEmpty)
         model.selectLinkItem(plan)
@@ -108,20 +108,20 @@ struct CardLinkTests {
         let model = linkingModel()
         model.selectLinkItem(map)
         model.selectLinkItem(plan)
-        model.selectLinkItem(lactate)
+        model.selectLinkItem(creatinine)
         model.selectLinkItem(plan)
         model.isLinkingItems = false
         #expect(model.canUndoCardLink)
         model.undoCardLink()
         #expect(model.cardLinks == [CardLink(source: map, target: plan)])
-        #expect(model.isLinkingItems && model.linkSource == lactate && !model.canUndoCardLink)
+        #expect(model.isLinkingItems && model.linkSource == creatinine && !model.canUndoCardLink)
         model.selectLinkItem(map)
-        #expect(model.cardLinks.contains(CardLink(source: lactate, target: map)))
+        #expect(model.cardLinks.contains(CardLink(source: creatinine, target: map)))
     }
 
     @Test func aSharedStartIsVisibleWithoutArmingTheOtherParticipant() {
         let model = linkingModel()
-        model.selectLinkItem(lactate)
+        model.selectLinkItem(creatinine)
         model.selectLinkItem(plan)
         model.selectLinkItem(map)
 
@@ -135,27 +135,27 @@ struct CardLinkTests {
 
     @Test func undoCannotRemoveALinkRecreatedByAnotherParticipant() {
         let model = linkingModel()
-        model.selectLinkItem(lactate)
+        model.selectLinkItem(creatinine)
         model.selectLinkItem(plan)
         let other = linkingModel()
-        other.selectLinkItem(lactate)
+        other.selectLinkItem(creatinine)
         other.selectLinkItem(plan)
         model.apply(other.currentSnapshot)
         model.undoCardLink()
         #expect(!model.canUndoCardLink && model.linkSource == nil)
-        #expect(model.cardLinks == [CardLink(source: lactate, target: plan)])
+        #expect(model.cardLinks == [CardLink(source: creatinine, target: plan)])
     }
 
     @Test func disconnectedParticipantsStopShowingTheirStart() {
         let model = linkingModel()
         let participant = UUID()
         var snapshot = model.currentSnapshot
-        snapshot.linkSources = [participant: lactate]
+        snapshot.linkSources = [participant: creatinine]
         model.apply(snapshot)
         model.setActiveLinkParticipants([participant])
-        #expect(model.isRemoteLinkSource(lactate))
+        #expect(model.isRemoteLinkSource(creatinine))
         model.setActiveLinkParticipants([])
-        #expect(!model.isRemoteLinkSource(lactate))
+        #expect(!model.isRemoteLinkSource(creatinine))
     }
 }
 
@@ -163,16 +163,16 @@ struct CardLinkItemCardTests {
     @Test func everyLinkableItemMapsToTheCardThatShowsIt() throws {
         let model = AppModel()
         let patient = try #require(model.patient)
-        #expect(model.card(forLinkItem: "p2-vital-5") == .vitals)
-        #expect(model.card(forLinkItem: "p2-inf-1") == .infusions)
-        #expect(model.card(forLinkItem: "p2-lab-3") == .labs)
-        #expect(model.card(forLinkItem: "p2-sys-4") == .systems)
-        #expect(model.card(forLinkItem: "p2-plan-2") == .plan)
+        #expect(model.card(forLinkItem: "p1-vital-5") == .vitals)
+        #expect(model.card(forLinkItem: "p1-inf-1") == .infusions)
+        #expect(model.card(forLinkItem: "p1-lab-3") == .labs)
+        #expect(model.card(forLinkItem: "p1-sys-4") == .systems)
+        #expect(model.card(forLinkItem: "p1-plan-2") == .plan)
         #expect(model.card(forLinkItem: patient.displayedLines[0].id) == .lines)
-        #expect(model.card(forLinkItem: "p2.escalation.trigger.1") == .escalation)
-        #expect(model.card(forLinkItem: "p2.situation.diagnosis") == .situation)
-        #expect(model.card(forLinkItem: "p2.background.history.0") == .background)
-        #expect(model.card(forLinkItem: "p2.escalation.trigger.99") == nil)
+        #expect(model.card(forLinkItem: "p1.escalation.trigger.1") == .escalation)
+        #expect(model.card(forLinkItem: "p1.situation.diagnosis") == .situation)
+        #expect(model.card(forLinkItem: "p1.background.history.0") == .background)
+        #expect(model.card(forLinkItem: "p1.escalation.trigger.99") == nil)
         #expect(model.card(forLinkItem: "p3.escalation.trigger.1") == nil)
         #expect(model.card(forLinkItem: "unknown") == nil)
     }

@@ -46,7 +46,7 @@ class AppModel {
 
     let patient: Patient?
 
-    init(initialBedNumber: String = "BED-02") {
+    init(initialBedNumber: String = "BED-01") {
         let patients: [Patient]
         do {
             patients = try PatientDataLoader.load()

@@ -3,7 +3,7 @@ import Testing
 
 struct AppModelTests {
     @Test func selectsTheRequestedBedOrFallsBackToTheFirst() {
-        #expect(AppModel(initialBedNumber: "BED-03").patient?.bedNumber == "BED-03")
+        #expect(AppModel(initialBedNumber: "BED-04").patient?.bedNumber == "BED-04")
         #expect(AppModel(initialBedNumber: "BED-99").patient?.bedNumber == "BED-01")
     }
 

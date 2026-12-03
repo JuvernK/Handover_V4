@@ -5,7 +5,7 @@ import Testing
 struct PatientDataTests {
     @Test func bundledCasesDecodeWithUniqueBeds() throws {
         let patients = try PatientDataLoader.load()
-        #expect(patients.map(\.bedNumber) == ["BED-01", "BED-02", "BED-03", "BED-04", "BED-05"])
+        #expect(patients.map(\.bedNumber) == ["BED-01", "BED-04"])
         #expect(Set(patients.map(\.id)).count == patients.count)
     }
 
@@ -27,13 +27,12 @@ struct PatientDataTests {
 
     @Test(arguments: [
         ("John Mitchell", "JM"),
-        ("Lim Wei Jian", "LJ"),
+        ("Margaret Brown", "MB"),
         ("Cher", "CH"),
         ("", "?")
     ])
     func initialsUseFirstAndLastName(name: String, expected: String) throws {
-        let patient = try #require(PatientDataLoader.load().first)
-        let renamed = try decodePatient(from: patient, replacing: "name", with: name)
+        let renamed = try Patient.fixture(replacing: "name", with: name)
         #expect(renamed.initials == expected)
     }
 
@@ -60,15 +59,5 @@ struct PatientDataTests {
     private func vital(history: [Double]) -> VitalSign {
         VitalSign(id: "v", label: "HR", value: "88", unit: "bpm", status: .normal,
                   timestamp: .now, history: history, trend: .stable)
-    }
-
-    private func decodePatient(from patient: Patient, replacing key: String, with value: String) throws -> Patient {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        var record = try #require(JSONSerialization.jsonObject(with: encoder.encode(patient)) as? [String: Any])
-        record[key] = value
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try decoder.decode(Patient.self, from: JSONSerialization.data(withJSONObject: record))
     }
 }

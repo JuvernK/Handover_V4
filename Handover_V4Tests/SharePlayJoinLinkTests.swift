@@ -34,8 +34,8 @@ struct SharePlayJoinLinkTests {
     private let early = Date(timeIntervalSinceReferenceDate: 1_000)
     private let alice = UUID()
     private let bob = UUID()
-    private let link = CardLink(source: "p2-lab-3", target: "p2-plan-2")
-    private let otherLink = CardLink(source: "p2-vital-5", target: "p2-lab-3")
+    private let link = CardLink(source: "p1-lab-3", target: "p1-plan-2")
+    private let otherLink = CardLink(source: "p1-vital-5", target: "p1-lab-3")
 
     private func device() -> Device {
         let model = AppModel()

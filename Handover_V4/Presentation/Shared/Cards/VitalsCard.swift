@@ -28,8 +28,8 @@ struct VitalsCard: View {
         .padding()
 }
 
-#Preview("Vitals, BED-02 (critical)") {
-    VitalsCard(patient: .preview("BED-02"))
+#Preview("Vitals, BED-04") {
+    VitalsCard(patient: .preview("BED-04"))
         .frame(width: 600)
         .padding()
 }

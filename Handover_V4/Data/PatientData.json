@@ -18,12 +18,12 @@
           "reaction": "Rash"
         }
       ],
-      "diagnosis": "Post-coronary artery bypass grafting x3",
+      "diagnosis": "Post-coronary artery bypass grafting (CABG) times three",
       "handoverSummaries": {
-        "situation": "Recovering after CABG x3, with noradrenaline being weaned and ongoing monitoring for arrhythmia and bleeding.",
-        "background": "Elective CABG followed progressive angina from triple-vessel disease, with diabetes and hypertension in the background.",
-        "assessment": "Current vitals are within their recorded normal ranges, with falling haemoglobin and mildly rising creatinine.",
-        "recommendation": "The plan prioritises noradrenaline weaning if MAP remains stable, potassium replacement, and monitoring of chest drain output."
+        "situation": "Recovering in the Intensive Care Unit (ICU) after CABG times three, with noradrenaline still running and being weaned. He remains on a face mask at 6 litres per minute. Monitoring continues for arrhythmia and bleeding.",
+        "background": "Elective CABG for progressive angina from triple-vessel disease, with type 2 diabetes mellitus and hypertension in the background.",
+        "assessment": "Vital signs are within their normal ranges. Haemoglobin is falling (9.8 grams per decilitre), creatinine is rising (112 micromoles per litre), potassium is low (3.5 millimoles per litre) and the International Normalised Ratio (INR) is raised (1.6).",
+        "recommendation": "Priorities are weaning noradrenaline if Mean Arterial Pressure (MAP) stays stable, potassium replacement, cardiothoracic team review at 08:00 and monitoring chest drain output."
       },
       "avatarImageName": null,
       "icuAdmissionDate": "2026-04-27T18:00:00+10:00",
@@ -75,7 +75,7 @@
           "trend": "up"
         },
         {
-          "id": "p1-vital-4",
+          "id": "p1-vital-3",
           "label": "RR",
           "value": "16",
           "unit": "/min",
@@ -98,23 +98,23 @@
           "trend": "down"
         },
         {
-          "id": "p1-vital-3",
+          "id": "p1-vital-4",
           "label": "Temp",
           "value": "37.1",
           "unit": "°C",
           "status": "normal",
           "timestamp": "2026-04-28T06:55:00+10:00",
           "history": [
+            36.8,
+            36.9,
+            36.9,
+            37.0,
+            37.0,
             37.1,
+            37.0,
+            37.0,
             37.1,
-            37.1,
-            37.1,
-            37.1,
-            37.1,
-            37.1,
-            37.1,
-            37.1,
-            37.1,
+            37.2,
             37.1,
             37.1
           ],
@@ -142,6 +142,52 @@
             87
           ],
           "trend": "up"
+        },
+        {
+          "id": "p1-vital-6",
+          "label": "SBP",
+          "value": "118",
+          "unit": "mmHg",
+          "status": "normal",
+          "timestamp": "2026-04-28T06:55:00+10:00",
+          "history": [
+            112,
+            112,
+            111,
+            112,
+            112,
+            116,
+            116,
+            115,
+            114,
+            117,
+            115,
+            118
+          ],
+          "trend": "up"
+        },
+        {
+          "id": "p1-vital-7",
+          "label": "DBP",
+          "value": "72",
+          "unit": "mmHg",
+          "status": "normal",
+          "timestamp": "2026-04-28T06:55:00+10:00",
+          "history": [
+            66,
+            66,
+            67,
+            67,
+            68,
+            69,
+            69,
+            70,
+            70,
+            71,
+            71,
+            72
+          ],
+          "trend": "up"
         }
       ],
       "infusions": [
@@ -150,23 +196,23 @@
           "drugName": "Noradrenaline",
           "dose": "0.05 mcg/kg/min",
           "route": "IV (CVC)",
-          "purpose": "Weaning — BP support",
+          "purpose": "Weaning, blood pressure support",
           "isHighAlert": true
         },
         {
           "id": "p1-inf-2",
           "drugName": "Morphine PCA",
-          "dose": "1 mg/hr basal",
-          "route": "IV",
-          "purpose": "Post-op analgesia",
+          "dose": "1 mg bolus, 5 min lockout, no basal",
+          "route": "IV (CVC)",
+          "purpose": "Post-operative analgesia",
           "isHighAlert": true
         },
         {
           "id": "p1-inf-3",
           "drugName": "Insulin",
-          "dose": "2 U/hr",
-          "route": "IV",
-          "purpose": "BSL target 6-10",
+          "dose": "2 units/hr",
+          "route": "IV (CVC)",
+          "purpose": "BSL target 6 to 10",
           "isHighAlert": true
         }
       ],
@@ -189,12 +235,17 @@
         {
           "id": "p1-line-4",
           "type": "Chest Drain",
-          "location": "Right pleural"
+          "location": "Mediastinal (substernal)"
         },
         {
           "id": "p1-line-5",
           "type": "Chest Drain",
           "location": "Left pleural"
+        },
+        {
+          "id": "p1-line-6",
+          "type": "Epicardial Pacing Wires",
+          "location": "Atrial and ventricular, pacemaker on standby"
         }
       ],
       "labs": [
@@ -204,7 +255,10 @@
           "value": "9.8",
           "unit": "g/dL",
           "status": "warning",
-          "trend": "down"
+          "trend": "down",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "10.6",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00"
         },
         {
           "id": "p1-lab-2",
@@ -212,7 +266,14 @@
           "value": "3.5",
           "unit": "mmol/L",
           "status": "warning",
-          "trend": "stable"
+          "trend": "stable",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "3.6",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00",
+          "target": [
+            4.0,
+            5.2
+          ]
         },
         {
           "id": "p1-lab-3",
@@ -220,7 +281,11 @@
           "value": "112",
           "unit": "µmol/L",
           "status": "warning",
-          "trend": "up"
+          "trend": "up",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "105",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00",
+          "baseline": 98
         },
         {
           "id": "p1-lab-4",
@@ -228,102 +293,177 @@
           "value": "1.4",
           "unit": "mmol/L",
           "status": "normal",
-          "trend": "stable"
+          "trend": "stable",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "1.4",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00"
         },
         {
           "id": "p1-lab-5",
           "name": "INR",
           "value": "1.6",
-          "unit": "",
+          "unit": "ratio",
           "status": "warning",
-          "trend": "stable"
+          "trend": "stable",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "1.6",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00"
+        },
+        {
+          "id": "p1-lab-6",
+          "name": "BSL",
+          "value": "9.1",
+          "unit": "mmol/L",
+          "status": "normal",
+          "trend": "up",
+          "timestamp": "2026-04-28T06:55:00+10:00",
+          "previousValue": "7.9",
+          "previousTimestamp": "2026-04-28T04:55:00+10:00",
+          "target": [
+            6,
+            10
+          ],
+          "series": [
+            {
+              "timestamp": "2026-04-28T02:55:00+10:00",
+              "value": "8.4"
+            },
+            {
+              "timestamp": "2026-04-28T04:55:00+10:00",
+              "value": "7.9"
+            },
+            {
+              "timestamp": "2026-04-28T06:55:00+10:00",
+              "value": "9.1"
+            }
+          ]
+        },
+        {
+          "id": "p1-lab-7",
+          "name": "Sodium",
+          "value": "138",
+          "unit": "mmol/L",
+          "status": "normal",
+          "trend": "stable",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "139",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00"
+        },
+        {
+          "id": "p1-lab-8",
+          "name": "Platelets",
+          "value": "168",
+          "unit": "x10^9/L",
+          "status": "normal",
+          "trend": "stable",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "172",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00"
+        },
+        {
+          "id": "p1-lab-9",
+          "name": "Magnesium",
+          "value": "0.85",
+          "unit": "mmol/L",
+          "status": "normal",
+          "trend": "stable",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "0.82",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00"
         }
       ],
       "systems": [
         {
           "id": "p1-sys-1",
           "system": "neuro",
-          "summary": "Alert and oriented x3. Pain score 4/10. Morphine PCA initiated.",
+          "summary": "Alert and oriented to person, place and time. Pain score 4 out of 10 on patient-controlled analgesia.",
           "concerns": []
         },
         {
           "id": "p1-sys-2",
           "system": "respiratory",
-          "summary": "Extubated, on face mask O2 6L/min. Chest physio started. Bilateral chest drains — serosanguinous fluid.",
+          "summary": "Extubated and self-ventilating on a face mask at 6 litres per minute. Chest physiotherapy started. Chest X-ray at 06:10: chest drains in position, no pneumothorax, no large effusion. Mediastinal and left pleural drains with serosanguinous fluid.",
           "concerns": [
-            "Monitor chest drain output for haemothorax"
+            "Monitor drain output for mediastinal bleeding"
           ]
         },
         {
           "id": "p1-sys-3",
           "system": "cardiovascular",
-          "summary": "NSR on telemetry. Weaning noradrenaline. Chest drains: R=50 mL, L=60 mL since op.",
+          "summary": "Normal sinus rhythm on telemetry. Epicardial pacing wires in situ, pacemaker on standby. Noradrenaline running at 0.05 micrograms per kilogram per minute through the central venous catheter and being weaned. Chest drain output since the operation, about 13 hours: mediastinal 50 millilitres, left pleural 60 millilitres. Last 6 hours: mediastinal 10 millilitres, left pleural 14 millilitres.",
           "concerns": [
-            "Watch for post-op AF"
+            "Watch for post-operative atrial fibrillation (AF)",
+            "Watch for cardiac tamponade"
           ]
         },
         {
           "id": "p1-sys-4",
           "system": "renal",
-          "summary": "UO 0.8 mL/kg/hr. IDC in situ. Cr baseline 98 — mild acute kidney injury watch.",
+          "summary": "Urine output 0.8 millilitres per kilogram per hour (about 64 millilitres per hour at 80 kilograms), urinary catheter in situ. Creatinine 112 micromoles per litre, baseline 98, up from 105 at 00:30. Fluid balance since ICU arrival: intake 2150 millilitres, output 940 millilitres, net positive 1210 millilitres.",
           "concerns": [
-            "Mild post-op acute kidney injury"
+            "Acute kidney injury (AKI) watch, creatinine rising from baseline"
           ]
         },
         {
           "id": "p1-sys-5",
           "system": "gastrointestinal",
-          "summary": "NBM. Sips of water tolerated. NGT removed. Bowel sounds present.",
+          "summary": "Nil by mouth, sips of water tolerated. Nasogastric tube removed. Bowel sounds present.",
           "concerns": []
         },
         {
           "id": "p1-sys-6",
+          "system": "endocrine",
+          "summary": "Blood Sugar Level (BSL) 8.4, 7.9 and 9.1 millimoles per litre at 02:55, 04:55 and 06:55, inside the target of 6 to 10, checked every 2 hours.",
+          "concerns": []
+        },
+        {
+          "id": "p1-sys-7",
           "system": "skin",
-          "summary": "Sternal wound dry, intact. Leg harvest site clean, no ooze.",
+          "summary": "Sternal wound dry and intact. Leg harvest site clean, no ooze.",
           "concerns": []
         }
       ],
       "plan": [
         {
           "id": "p1-plan-1",
-          "task": "Wean noradrenaline — target OFF if MAP stable",
+          "task": "Wean noradrenaline, target off if MAP stable",
           "dueTime": "2026-04-28T10:00:00+10:00",
           "priority": "urgent"
         },
         {
           "id": "p1-plan-2",
-          "task": "Remove chest drains if drainage <100 mL/24hr",
-          "dueTime": null,
-          "priority": "routine"
-        },
-        {
-          "id": "p1-plan-3",
-          "task": "Continue insulin infusion, 2-hourly BSL monitoring",
-          "dueTime": null,
-          "priority": "routine"
-        },
-        {
-          "id": "p1-plan-4",
-          "task": "K+ replacement per sliding scale (target >4.0)",
-          "dueTime": null,
+          "task": "Potassium replacement per sliding scale, target above 4.0 millimoles per litre",
+          "dueTime": "2026-04-28T07:30:00+10:00",
           "priority": "urgent"
         },
         {
-          "id": "p1-plan-5",
-          "task": "Chest X-ray",
-          "dueTime": "2026-04-28T06:00:00+10:00",
-          "priority": "routine"
-        },
-        {
-          "id": "p1-plan-6",
-          "task": "Cardiology review",
+          "id": "p1-plan-3",
+          "task": "Cardiothoracic team review",
           "dueTime": "2026-04-28T08:00:00+10:00",
           "priority": "routine"
         },
         {
+          "id": "p1-plan-4",
+          "task": "Continue insulin infusion, next BSL check (every 2 hours)",
+          "dueTime": "2026-04-28T08:55:00+10:00",
+          "priority": "routine"
+        },
+        {
+          "id": "p1-plan-5",
+          "task": "Mobilise with physiotherapy if haemodynamically stable",
+          "dueTime": "2026-04-28T11:00:00+10:00",
+          "priority": "routine"
+        },
+        {
+          "id": "p1-plan-6",
+          "task": "Repeat bloods: haemoglobin, creatinine, potassium and INR",
+          "dueTime": "2026-04-28T12:30:00+10:00",
+          "priority": "routine"
+        },
+        {
           "id": "p1-plan-7",
-          "task": "Mobilise with physio if haemodynamically stable",
-          "dueTime": null,
+          "task": "Review chest drain output against the removal criterion of less than 100 millilitres in 24 hours",
+          "dueTime": "2026-04-28T18:00:00+10:00",
           "priority": "routine"
         }
       ],
@@ -334,13 +474,16 @@
       },
       "escalation": {
         "mainConcerns": [
-          "Monitor for post-op AF",
-          "Watch chest drain output for haemothorax"
+          "Monitor for post-operative atrial fibrillation",
+          "Watch drain output for mediastinal bleeding or cardiac tamponade",
+          "Bleeding risk: haemoglobin falling with a raised INR"
         ],
         "triggers": [
-          "Sudden increase in chest drain output",
-          "New-onset AF",
-          "Any haemodynamic deterioration"
+          "Drain output above 100 millilitres per hour, or drains stop suddenly with falling blood pressure (possible tamponade)",
+          "New-onset atrial fibrillation",
+          "Any haemodynamic deterioration, for example MAP below 65 millimetres of mercury",
+          "Further fall in haemoglobin or new bleeding",
+          "Chest pain or new changes on the electrocardiogram (possible myocardial ischaemia)"
         ],
         "escalateTo": "ICU Registrar"
       },
@@ -351,812 +494,111 @@
           "Type 2 diabetes mellitus",
           "Hyperlipidaemia"
         ],
-        "presentingComplaint": "Elective ICU admission after coronary artery bypass grafting x3 for progressive exertional angina and positive stress testing.",
+        "presentingComplaint": "Elective admission to the Intensive Care Unit after coronary artery bypass grafting times three for progressive exertional angina and positive stress testing.",
         "socialHistory": [
           "Ex-smoker with approximately 30 pack-year history; stopped 5 years ago",
           "Lives with spouse and was independent with activities of daily living pre-operatively"
         ],
         "relevantContext": [
-          "High post-operative monitoring priority: bleeding from chest drains, arrhythmia, myocardial ischaemia, glycaemic control and acute kidney injury risk",
+          "High post-operative monitoring priority: mediastinal bleeding and tamponade, arrhythmia, myocardial ischaemia, glycaemic control and acute kidney injury risk",
           "Penicillin allergy documented as rash"
         ]
-      }
-    },
-    {
-      "id": "p2",
-      "bedNumber": "BED-02",
-      "mrn": "MRN-202401187",
-      "name": "Sarah Chen",
-      "age": 47,
-      "gender": "female",
-      "acuity": "critical",
-      "trajectory": "worsening",
-      "codeStatus": {
-        "type": "fullCode"
       },
-      "allergies": [
+      "weightKg": 80,
+      "medications": [
         {
-          "substance": "Sulphonamides",
-          "reaction": "Anaphylaxis"
-        }
-      ],
-      "diagnosis": "Septic shock — right lower lobe pneumonia",
-      "handoverSummaries": {
-        "situation": "Septic shock from pneumonia is worsening, with high vasopressor requirements and declining renal function.",
-        "background": "Pneumonia followed fever and productive cough, against a background of diabetes, obesity, asthma, and recurrent respiratory infections.",
-        "assessment": "Oxygenation is deteriorating, with rising lactate and creatinine.",
-        "recommendation": "The plan prioritises repeat lactate, review of sputum cultures, and reassessment of organ support needs."
-      },
-      "avatarImageName": null,
-      "icuAdmissionDate": "2026-04-26T22:00:00+10:00",
-      "vitals": [
-        {
-          "id": "p2-vital-1",
-          "label": "HR",
-          "value": "112",
-          "unit": "bpm",
-          "status": "warning",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            106.2,
-            106.0,
-            106.5,
-            107.4,
-            108.4,
-            108.9,
-            108.2,
-            108.4,
-            109.7,
-            110.2,
-            110.7,
-            112
-          ],
-          "trend": "up"
-        },
-        {
-          "id": "p2-vital-2",
-          "label": "SpO₂",
-          "value": "91",
-          "unit": "%",
-          "status": "critical",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            93.7,
-            93.0,
-            93.1,
-            92.7,
-            92.9,
-            92.3,
-            91.9,
-            91.7,
-            91.7,
-            91.2,
-            91.3,
-            91
-          ],
-          "trend": "down"
-        },
-        {
-          "id": "p2-vital-4",
-          "label": "RR",
-          "value": "28",
-          "unit": "/min",
-          "status": "critical",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            25.0,
-            24.8,
-            25.6,
-            25.8,
-            25.1,
-            26.3,
-            26.6,
-            26.7,
-            26.7,
-            27.5,
-            27.2,
-            28
-          ],
-          "trend": "up"
-        },
-        {
-          "id": "p2-vital-3",
-          "label": "Temp",
-          "value": "38.9",
-          "unit": "°C",
-          "status": "warning",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            38.4,
-            38.4,
-            38.6,
-            38.6,
-            38.5,
-            38.6,
-            38.6,
-            38.7,
-            38.8,
-            38.8,
-            38.8,
-            38.9
-          ],
-          "trend": "up"
-        },
-        {
-          "id": "p2-vital-5",
-          "label": "MAP",
-          "value": "70",
-          "unit": "mmHg",
-          "status": "warning",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            69.9,
-            70.6,
-            70.5,
-            69.7,
-            70.0,
-            69.6,
-            70.6,
-            70.5,
-            69.7,
-            70.2,
-            70.2,
-            70
-          ],
-          "trend": "stable"
-        }
-      ],
-      "infusions": [
-        {
-          "id": "p2-inf-1",
-          "drugName": "Noradrenaline",
-          "dose": "0.15 mcg/kg/min",
+          "id": "p1-med-1",
+          "drugName": "Paracetamol",
+          "dose": "1 g",
           "route": "IV (CVC)",
-          "purpose": "Vasopressor support",
-          "isHighAlert": true
-        },
-        {
-          "id": "p2-inf-2",
-          "drugName": "Vasopressin",
-          "dose": "0.03 U/min",
-          "route": "IV (CVC)",
-          "purpose": "Vasopressor support",
-          "isHighAlert": true
-        },
-        {
-          "id": "p2-inf-3",
-          "drugName": "Meropenem",
-          "dose": "1g q8h",
-          "route": "IV",
-          "purpose": "Antibiotic — Day 1 of 5",
-          "isHighAlert": false
-        },
-        {
-          "id": "p2-inf-4",
-          "drugName": "Hydrocortisone",
-          "dose": "200 mg/24hr",
-          "route": "IV infusion",
-          "purpose": "Septic shock",
-          "isHighAlert": false
-        },
-        {
-          "id": "p2-inf-5",
-          "drugName": "Insulin",
-          "dose": "4 U/hr",
-          "route": "IV",
-          "purpose": "BSL control",
-          "isHighAlert": true
-        },
-        {
-          "id": "p2-inf-6",
-          "drugName": "Propofol",
-          "dose": "20 mL/hr",
-          "route": "IV",
-          "purpose": "Sedation",
-          "isHighAlert": true
-        },
-        {
-          "id": "p2-inf-7",
-          "drugName": "Fentanyl",
-          "dose": "25 mcg/hr",
-          "route": "IV",
+          "frequency": "every 6 hours",
           "purpose": "Analgesia",
-          "isHighAlert": true
-        }
-      ],
-      "lines": [
-        {
-          "id": "p2-line-1",
-          "type": "Femoral Arterial Line",
-          "location": "Right"
+          "isHighAlert": false,
+          "notes": ""
         },
         {
-          "id": "p2-line-2",
-          "type": "Double-Lumen CVC",
-          "location": "Left Subclavian"
+          "id": "p1-med-2",
+          "drugName": "Enoxaparin",
+          "dose": "40 mg",
+          "route": "Subcutaneous",
+          "frequency": "once daily",
+          "purpose": "Prevention of venous thromboembolism (VTE)",
+          "isHighAlert": false,
+          "notes": "Not yet given. Start once the cardiothoracic team confirms drain output and haemoglobin are acceptable."
         },
         {
-          "id": "p2-line-3",
-          "type": "Peripheral IV (18G)",
-          "location": "Right ACF"
+          "id": "p1-med-5",
+          "drugName": "Aspirin",
+          "dose": "100 mg",
+          "route": "Oral",
+          "frequency": "once daily",
+          "purpose": "Graft patency after CABG",
+          "isHighAlert": false,
+          "notes": "First dose given at 00:00 with sips, once drain output had settled."
         },
         {
-          "id": "p2-line-4",
-          "type": "Peripheral IV (18G)",
-          "location": "Left forearm"
-        },
-        {
-          "id": "p2-line-5",
-          "type": "Urinary Catheter",
-          "location": "Urethral"
-        },
-        {
-          "id": "p2-line-6",
-          "type": "Endotracheal Tube (7.5)",
-          "location": "22 cm at lip"
-        }
-      ],
-      "labs": [
-        {
-          "id": "p2-lab-1",
-          "name": "WBC",
-          "value": "22.1",
-          "unit": "x10^9/L",
-          "status": "critical",
-          "trend": "up"
-        },
-        {
-          "id": "p2-lab-2",
-          "name": "CRP",
-          "value": "310",
-          "unit": "mg/L",
-          "status": "critical",
-          "trend": "up"
-        },
-        {
-          "id": "p2-lab-3",
-          "name": "Lactate",
-          "value": "3.8",
-          "unit": "mmol/L",
-          "status": "critical",
-          "trend": "up"
-        },
-        {
-          "id": "p2-lab-4",
-          "name": "Procalcitonin",
-          "value": "45",
-          "unit": "ng/mL",
-          "status": "critical",
-          "trend": "up"
-        },
-        {
-          "id": "p2-lab-5",
-          "name": "Creatinine",
-          "value": "198",
-          "unit": "µmol/L",
-          "status": "critical",
-          "trend": "up"
-        },
-        {
-          "id": "p2-lab-6",
-          "name": "Platelets",
-          "value": "88",
-          "unit": "x10^9/L",
-          "status": "warning",
-          "trend": "down"
-        }
-      ],
-      "systems": [
-        {
-          "id": "p2-sys-1",
-          "system": "neuro",
-          "summary": "Sedated — Propofol 20 mL/hr + Fentanyl 25 mcg/hr. RASS -2. Daily wake-up trial planned at 0600.",
-          "concerns": []
-        },
-        {
-          "id": "p2-sys-2",
-          "system": "respiratory",
-          "summary": "Mechanically ventilated. Thick yellow-green secretions, q2h suction. CXR: right lower lobe consolidation. Prone considered if P/F <150.",
-          "concerns": [
-            "Severe pneumonia",
-            "Prone positioning may be required"
-          ]
-        },
-        {
-          "id": "p2-sys-3",
-          "system": "cardiovascular",
-          "summary": "Tachycardic. On dual vasopressors. Echo yesterday: LVEF 50%, no effusion. Septic source = lungs.",
-          "concerns": [
-            "High vasopressor requirements"
-          ]
-        },
-        {
-          "id": "p2-sys-4",
-          "system": "renal",
-          "summary": "UO 20 mL/hr (declining). acute kidney injury Stage 2. Cr trending up. Nephrology aware — may need CRRT.",
-          "concerns": [
-            "Worsening acute kidney injury",
-            "CRRT pending"
-          ]
-        },
-        {
-          "id": "p2-sys-5",
-          "system": "gastrointestinal",
-          "summary": "NGT in situ. EN at 20 mL/hr (target 60 mL/hr). Omeprazole 40 mg IV OD.",
-          "concerns": []
-        },
-        {
-          "id": "p2-sys-6",
-          "system": "skin",
-          "summary": "No pressure injuries. Flowtron boots on. Turn q2h protocol.",
-          "concerns": []
-        },
-        {
-          "id": "p2-sys-7",
-          "system": "infection",
-          "summary": "Septic shock — right lower lobe pneumonia. Day 1 Meropenem. Sputum C&S pending.",
-          "concerns": [
-            "Source control critical"
-          ]
-        }
-      ],
-      "plan": [
-        {
-          "id": "p2-plan-1",
-          "task": "Daily wake-up trial — assess extubation readiness",
-          "dueTime": "2026-04-28T06:00:00+10:00",
-          "priority": "urgent"
-        },
-        {
-          "id": "p2-plan-2",
-          "task": "Repeat lactate — if >3.5 consider CRRT discussion",
-          "dueTime": "2026-04-28T08:00:00+10:00",
-          "priority": "urgent"
-        },
-        {
-          "id": "p2-plan-3",
-          "task": "Chase sputum C&S results — ID review today",
-          "dueTime": null,
-          "priority": "urgent"
-        },
-        {
-          "id": "p2-plan-4",
-          "task": "Repeat echo if haemodynamics worsen",
-          "dueTime": null,
-          "priority": "routine"
-        },
-        {
-          "id": "p2-plan-5",
-          "task": "Target fluid balance: EVEN to -500 mL",
-          "dueTime": null,
-          "priority": "routine"
-        },
-        {
-          "id": "p2-plan-6",
-          "task": "Family meeting — prognosis discussion",
-          "dueTime": "2026-04-28T14:00:00+10:00",
-          "priority": "routine"
-        }
-      ],
-      "family": {
-        "primaryContact": "Husband (Encik Fadzli)",
-        "presentAtBedside": true,
-        "notes": "Husband at bedside. Parents informed by phone. ICU limitations explained. Family meeting 1400 — poor prognosis discussion."
-      },
-      "escalation": {
-        "mainConcerns": [
-          "Worsening renal function",
-          "High vasopressor requirements",
-          "Risk of MODS"
-        ],
-        "triggers": [
-          "Vasopressor requirements increase",
-          "UO drops below 15 mL/hr",
-          "New arrhythmia develops",
-          "SpO2 deteriorates below 88%"
-        ],
-        "escalateTo": "ICU Registrar / Consultant"
-      },
-      "relatedBackground": {
-        "pastMedicalHistory": [
-          "Type 2 diabetes mellitus",
-          "Obesity",
-          "Asthma with intermittent inhaler use",
-          "Recurrent lower respiratory tract infections"
-        ],
-        "presentingComplaint": "Presented with fever, productive cough, breathing difficulties and hypotension; admitted to ICU with septic shock secondary to right lower lobe pneumonia.",
-        "socialHistory": [
-          "Non-smoker",
-          "Lives with husband; normally independent at home"
-        ],
-        "relevantContext": [
-          "Current priorities: source control, oxygenation/ventilation, vasopressor requirement, rising lactate and renal function",
-          "Sulphonamide allergy with anaphylaxis"
-        ]
-      }
-    },
-    {
-      "id": "p3",
-      "bedNumber": "BED-03",
-      "mrn": "MRN-202403312",
-      "name": "Lim Wei Jian",
-      "age": 29,
-      "gender": "male",
-      "acuity": "critical",
-      "trajectory": "improving",
-      "codeStatus": {
-        "type": "fullCode"
-      },
-      "allergies": [],
-      "diagnosis": "Severe diabetic ketoacidosis with acute kidney injury Stage 3",
-      "handoverSummaries": {
-        "situation": "Severe DKA is improving, but acidosis persists and stage 3 acute kidney injury requires CRRT.",
-        "background": "This is a new type 1 diabetes diagnosis and first ICU admission, with substantial education and psychological support needs.",
-        "assessment": "Acidosis and hyperglycaemia are improving, while low potassium remains a concern during insulin treatment.",
-        "recommendation": "The plan prioritises CRRT, hourly glucose monitoring, potassium replacement, and endocrine review."
-      },
-      "avatarImageName": null,
-      "icuAdmissionDate": "2026-04-27T20:00:00+10:00",
-      "vitals": [
-        {
-          "id": "p5-vital-1",
-          "label": "HR",
-          "value": "102",
-          "unit": "bpm",
-          "status": "warning",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            114.3,
-            112.8,
-            111.5,
-            111.9,
-            109.6,
-            106.2,
-            108.2,
-            105.3,
-            105.6,
-            105.6,
-            101.7,
-            102
-          ],
-          "trend": "down"
-        },
-        {
-          "id": "p5-vital-2",
-          "label": "SpO₂",
-          "value": "98",
-          "unit": "%",
-          "status": "normal",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            97.8,
-            98.0,
-            97.9,
-            98.0,
-            98.1,
-            97.9,
-            98.1,
-            97.9,
-            98.0,
-            98.2,
-            98.1,
-            98
-          ],
-          "trend": "stable"
-        },
-        {
-          "id": "p5-vital-4",
-          "label": "RR",
-          "value": "22",
-          "unit": "/min",
-          "status": "warning",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            27.4,
-            26.4,
-            26.5,
-            25.6,
-            24.5,
-            24.0,
-            23.9,
-            24.4,
-            23.8,
-            23.4,
-            23.1,
-            22
-          ],
-          "trend": "down"
-        },
-        {
-          "id": "p5-vital-3",
-          "label": "Temp",
-          "value": "36.8",
-          "unit": "°C",
-          "status": "normal",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            36.8,
-            36.8,
-            36.8,
-            36.8,
-            36.8,
-            36.8,
-            36.8,
-            36.8,
-            36.8,
-            36.8,
-            36.8,
-            36.8
-          ],
-          "trend": "stable"
-        },
-        {
-          "id": "p5-vital-map",
-          "label": "MAP",
-          "value": "79",
-          "unit": "mmHg",
-          "status": "warning",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            72.0,
-            72.8,
-            73.5,
-            74.1,
-            74.8,
-            75.2,
-            75.9,
-            76.5,
-            77.1,
-            78.0,
-            78.4,
-            79
-          ],
-          "trend": "up"
-        }
-      ],
-      "infusions": [
-        {
-          "id": "p5-inf-1",
-          "drugName": "Insulin",
-          "dose": "6 U/hr",
-          "route": "IV",
-          "purpose": "Target BSL 10-14",
-          "isHighAlert": true
-        },
-        {
-          "id": "p5-inf-2",
-          "drugName": "0.9% NaCl",
-          "dose": "250 mL/hr",
-          "route": "IV",
-          "purpose": "Cautious rehydration",
-          "isHighAlert": false
-        },
-        {
-          "id": "p5-inf-3",
-          "drugName": "Potassium Chloride",
-          "dose": "40 mEq/hr",
+          "id": "p1-med-3",
+          "drugName": "Pantoprazole",
+          "dose": "40 mg",
           "route": "IV (CVC)",
-          "purpose": "K+ replacement (admission K+ 2.8)",
-          "isHighAlert": true
+          "frequency": "once daily",
+          "purpose": "Gastric protection",
+          "isHighAlert": false,
+          "notes": ""
         },
         {
-          "id": "p5-inf-4",
-          "drugName": "CRRT (CVVHDF)",
-          "dose": "Blood flow 200 mL/min",
-          "route": "Femoral HD catheter R",
-          "purpose": "acute kidney injury Stage 3 management — citrate anticoagulation",
-          "isHighAlert": true
+          "id": "p1-med-4",
+          "drugName": "Ondansetron",
+          "dose": "4 mg",
+          "route": "IV (CVC)",
+          "frequency": "every 8 hours when required",
+          "purpose": "Nausea",
+          "isHighAlert": false,
+          "notes": ""
         }
       ],
-      "lines": [
-        {
-          "id": "p5-line-1",
-          "type": "HD Catheter (Vas-Cath)",
-          "location": "Right Femoral"
+      "fluidBalance": {
+        "period": {
+          "from": "2026-04-27T18:00:00+10:00",
+          "to": "2026-04-28T06:55:00+10:00",
+          "label": "Since ICU arrival, about 13 hours"
         },
-        {
-          "id": "p5-line-2",
-          "type": "Radial Arterial Line",
-          "location": "Left"
-        },
-        {
-          "id": "p5-line-3",
-          "type": "Peripheral IV (16G)",
-          "location": "Right ACF"
-        },
-        {
-          "id": "p5-line-4",
-          "type": "Peripheral IV (18G)",
-          "location": "Left forearm"
-        },
-        {
-          "id": "p5-line-5",
-          "type": "Urinary Catheter",
-          "location": "Urethral"
-        },
-        {
-          "id": "p5-line-6",
-          "type": "Nasogastric Tube",
-          "location": "Nasal — free drainage"
-        }
-      ],
-      "labs": [
-        {
-          "id": "p5-lab-1",
-          "name": "pH",
-          "value": "7.21",
-          "unit": "",
-          "status": "critical",
-          "trend": "up"
-        },
-        {
-          "id": "p5-lab-2",
-          "name": "HCO3",
-          "value": "9",
-          "unit": "mmol/L",
-          "status": "critical",
-          "trend": "up"
-        },
-        {
-          "id": "p5-lab-3",
-          "name": "Anion Gap",
-          "value": "28",
-          "unit": "mmol/L",
-          "status": "critical",
-          "trend": "down"
-        },
-        {
-          "id": "p5-lab-4",
-          "name": "Glucose",
-          "value": "22.4",
-          "unit": "mmol/L",
-          "status": "critical",
-          "trend": "down"
-        },
-        {
-          "id": "p5-lab-5",
-          "name": "K+",
-          "value": "3.1",
-          "unit": "mmol/L",
-          "status": "warning",
-          "trend": "up"
-        },
-        {
-          "id": "p5-lab-6",
-          "name": "Creatinine",
-          "value": "488",
-          "unit": "µmol/L",
-          "status": "critical",
-          "trend": "stable"
-        },
-        {
-          "id": "p5-lab-7",
-          "name": "Ketones",
-          "value": "++++",
-          "unit": "",
-          "status": "critical",
-          "trend": "stable"
-        },
-        {
-          "id": "p5-lab-8",
-          "name": "BSL",
-          "value": "22.4",
-          "unit": "mmol/L",
-          "status": "critical",
-          "trend": "down"
-        }
-      ],
-      "systems": [
-        {
-          "id": "p5-sys-1",
-          "system": "neuro",
-          "summary": "Alert, GCS 15. Abdominal pain 4/10. Very anxious — first ICU admission, new type 1 diabetes mellitus diagnosis.",
-          "concerns": [
-            "Psychological distress — needs support"
-          ]
-        },
-        {
-          "id": "p5-sys-2",
-          "system": "respiratory",
-          "summary": "Self-ventilating on room air. Kussmaul breathing improving. SpO2 98% RA.",
-          "concerns": []
-        },
-        {
-          "id": "p5-sys-3",
-          "system": "cardiovascular",
-          "summary": "Mildly tachycardic, improving. BP 108/65 with fluid resuscitation. ECG: T-wave flattening (hypokalaemia).",
-          "concerns": [
-            "Hypokalaemia — risk of arrhythmia"
-          ]
-        },
-        {
-          "id": "p5-sys-4",
-          "system": "renal",
-          "summary": "Oliguric acute kidney injury Stage 3. CRRT commenced 2am. Fluid removal 100 mL/hr. UO pre-CRRT <5 mL/hr.",
-          "concerns": [
-            "acute kidney injury Stage 3 on CRRT"
-          ]
-        },
-        {
-          "id": "p5-sys-5",
-          "system": "gastrointestinal",
-          "summary": "NBM (nausea/vomiting). Antiemetics prescribed. NGT on free drainage. Gastric aspirate 200 mL.",
-          "concerns": []
-        }
-      ],
-      "plan": [
-        {
-          "id": "p5-plan-1",
-          "task": "Continue CRRT — target pH >7.35, Cr trending down",
-          "dueTime": null,
-          "priority": "urgent"
-        },
-        {
-          "id": "p5-plan-2",
-          "task": "Hourly BSL — titrate insulin to BSL 10-14",
-          "dueTime": null,
-          "priority": "urgent"
-        },
-        {
-          "id": "p5-plan-3",
-          "task": "K+ replacement protocol — recheck in 2 hours",
-          "dueTime": "2026-04-28T09:00:00+10:00",
-          "priority": "urgent"
-        },
-        {
-          "id": "p5-plan-4",
-          "task": "Endocrine review — new type 1 diabetes mellitus insulin planning",
-          "dueTime": "2026-04-28T09:00:00+10:00",
-          "priority": "urgent"
-        },
-        {
-          "id": "p5-plan-5",
-          "task": "Nephrology handover for CRRT management",
-          "dueTime": null,
-          "priority": "routine"
-        },
-        {
-          "id": "p5-plan-6",
-          "task": "Psychology/social work consult when stable",
-          "dueTime": null,
-          "priority": "routine"
-        }
-      ],
-      "family": {
-        "primaryContact": "Parents (in Penang)",
-        "presentAtBedside": false,
-        "notes": "Single, lives alone. Parents travelling from Penang — ETA 8 hours. Contacted by phone. Very anxious. Patient has asked about parents repeatedly."
-      },
-      "escalation": {
-        "mainConcerns": [
-          "Ongoing acidosis though improving",
-          "Risk of hypokalaemia during insulin infusion",
-          "First type 1 diabetes mellitus admission — needs education and psychological support"
+        "intakeMl": 2150,
+        "outputMl": 940,
+        "netMl": 1210,
+        "intake": [
+          {
+            "label": "Intravenous fluids and infusions",
+            "mL": 2050
+          },
+          {
+            "label": "Oral sips",
+            "mL": 100
+          }
         ],
-        "triggers": [
-          "pH drops below 7.10",
-          "K+ falls below 3.0",
-          "CRRT circuit fails and cannot be re-established",
-          "Conscious state deteriorates"
+        "outputs": [
+          {
+            "label": "Urine",
+            "mL": 830
+          },
+          {
+            "label": "Chest drains, since operation",
+            "mL": 110
+          }
         ],
-        "escalateTo": "ICU Registrar / Nephrology"
-      },
-      "relatedBackground": {
-        "pastMedicalHistory": [
-          "New diagnosis of type 1 diabetes mellitus",
-          "No known chronic kidney disease before this admission",
-          "No regular medications documented before admission"
-        ],
-        "presentingComplaint": "Presented with vomiting, abdominal pain, polyuria, polydipsia and confusion; found to have severe diabetic ketoacidosis complicated by acute kidney injury Stage 3.",
-        "socialHistory": [
-          "Lives alone",
-          "Parents live interstate and are travelling to the hospital",
-          "Works full-time; first ICU admission"
-        ],
-        "relevantContext": [
-          "High learning needs once stable: insulin use, sick-day rules, glucose and ketone monitoring",
-          "Psychological distress is prominent because this is a new lifelong diagnosis"
-        ]
+        "urineRateMlPerKgHr": 0.8,
+        "chestDrains": {
+          "sinceOperation": {
+            "mediastinalMl": 50,
+            "leftPleuralMl": 60,
+            "hoursCovered": 13
+          },
+          "last6Hours": {
+            "mediastinalMl": 10,
+            "leftPleuralMl": 14
+          },
+          "first24HourWindowEnds": "2026-04-28T18:00:00+10:00"
+        }
       }
     },
     {
@@ -1170,26 +612,26 @@
       "trajectory": "stable",
       "codeStatus": {
         "type": "custom",
-        "details": "Full Code (Advance Directive: no CPR if primary graft non-function)"
+        "details": "Full Code (Advance Directive: no cardiopulmonary resuscitation if primary graft non-function)"
       },
       "allergies": [
         {
           "substance": "Latex",
-          "reaction": "Contact reaction — strict latex-free environment required"
+          "reaction": "Contact reaction. Strict latex-free environment required"
         }
       ],
       "diagnosis": "Orthotopic liver transplant",
       "handoverSummaries": {
-        "situation": "Stable after liver transplant, with a low tacrolimus trough and ongoing graft perfusion and infection surveillance.",
-        "background": "Transplant followed end-stage liver disease from NASH, with diabetes, hypertension, and a documented latex allergy.",
-        "assessment": "Liver enzymes are falling and creatinine is stable, but the tacrolimus trough remains below its recorded target.",
-        "recommendation": "The plan prioritises tacrolimus dose review, hepatic artery Doppler monitoring, and follow-up of pending cultures."
+        "situation": "Stable in the Intensive Care Unit (ICU) after liver transplant, with a low tacrolimus trough and ongoing graft perfusion and infection surveillance.",
+        "background": "Transplant followed end-stage liver disease from non-alcoholic steatohepatitis (NASH), with type 2 diabetes mellitus, hypertension and a documented latex allergy.",
+        "assessment": "Alanine aminotransferase (ALT) is falling but still raised (420 units per litre). The tacrolimus trough is 6.2 nanograms per millilitre, below the target of 8 to 12, and has risen from 5.8. The International Normalised Ratio (INR) is raised (2.1) and haemoglobin is low (9.1 grams per decilitre). Creatinine is stable at 112 micromoles per litre against a baseline of 110.",
+        "recommendation": "Priorities are tacrolimus dose review by the pharmacist, the hepatic artery Doppler at 10:00, and chasing the blood culture and serum galactomannan results."
       },
       "avatarImageName": null,
       "icuAdmissionDate": "2026-04-25T14:00:00+10:00",
       "vitals": [
         {
-          "id": "p6-vital-1",
+          "id": "p4-vital-1",
           "label": "HR",
           "value": "78",
           "unit": "bpm",
@@ -1212,7 +654,7 @@
           "trend": "stable"
         },
         {
-          "id": "p6-vital-2",
+          "id": "p4-vital-2",
           "label": "SpO₂",
           "value": "96",
           "unit": "%",
@@ -1235,7 +677,7 @@
           "trend": "stable"
         },
         {
-          "id": "p6-vital-4",
+          "id": "p4-vital-3",
           "label": "RR",
           "value": "18",
           "unit": "/min",
@@ -1258,30 +700,30 @@
           "trend": "stable"
         },
         {
-          "id": "p6-vital-3",
+          "id": "p4-vital-4",
           "label": "Temp",
           "value": "37.3",
           "unit": "°C",
           "status": "normal",
           "timestamp": "2026-04-28T06:55:00+10:00",
           "history": [
+            37.4,
+            37.3,
+            37.2,
+            37.2,
+            37.1,
+            37.2,
             37.3,
             37.3,
+            37.4,
             37.3,
-            37.3,
-            37.3,
-            37.3,
-            37.3,
-            37.3,
-            37.3,
-            37.3,
-            37.3,
+            37.2,
             37.3
           ],
           "trend": "stable"
         },
         {
-          "id": "p6-vital-map",
+          "id": "p4-vital-5",
           "label": "MAP",
           "value": "86",
           "unit": "mmHg",
@@ -1302,215 +744,272 @@
             86
           ],
           "trend": "stable"
+        },
+        {
+          "id": "p4-vital-6",
+          "label": "SBP",
+          "value": "122",
+          "unit": "mmHg",
+          "status": "normal",
+          "timestamp": "2026-04-28T06:55:00+10:00",
+          "history": [
+            123,
+            124,
+            122,
+            122,
+            125,
+            121,
+            122,
+            120,
+            122,
+            123,
+            122,
+            122
+          ],
+          "trend": "stable"
+        },
+        {
+          "id": "p4-vital-7",
+          "label": "DBP",
+          "value": "68",
+          "unit": "mmHg",
+          "status": "normal",
+          "timestamp": "2026-04-28T06:55:00+10:00",
+          "history": [
+            67,
+            67,
+            68,
+            68,
+            67,
+            68,
+            68,
+            69,
+            68,
+            68,
+            68,
+            68
+          ],
+          "trend": "stable"
         }
       ],
       "infusions": [
         {
-          "id": "p6-inf-1",
-          "drugName": "Tacrolimus",
-          "dose": "0.05 mg/kg/day (trough 8-12 target)",
-          "route": "IV/NGT",
-          "purpose": "Immunosuppression — DOSE TO BE INCREASED (trough 6.2)",
-          "isHighAlert": true
-        },
-        {
-          "id": "p6-inf-2",
-          "drugName": "Methylprednisolone",
-          "dose": "50 mg OD (tapering)",
-          "route": "IV",
-          "purpose": "Immunosuppression",
-          "isHighAlert": false
-        },
-        {
-          "id": "p6-inf-3",
-          "drugName": "Mycophenolate",
-          "dose": "500 mg BD",
-          "route": "NGT",
-          "purpose": "Immunosuppression",
-          "isHighAlert": false
-        },
-        {
-          "id": "p6-inf-4",
-          "drugName": "Valganciclovir",
-          "dose": "900 mg OD",
-          "route": "NGT",
-          "purpose": "CMV prophylaxis",
-          "isHighAlert": false
-        },
-        {
-          "id": "p6-inf-5",
-          "drugName": "Nystatin S&S",
-          "dose": "QID",
-          "route": "Oral",
-          "purpose": "Antifungal prophylaxis",
-          "isHighAlert": false
-        },
-        {
-          "id": "p6-inf-6",
+          "id": "p4-inf-1",
           "drugName": "Insulin",
-          "dose": "2 U/hr",
-          "route": "IV",
-          "purpose": "BSL target 4-10",
+          "dose": "2 units/hr",
+          "route": "IV (CVC)",
+          "purpose": "BSL target 6 to 10",
           "isHighAlert": true
         }
       ],
       "lines": [
         {
-          "id": "p6-line-1",
+          "id": "p4-line-1",
           "type": "Radial Arterial Line",
           "location": "Right"
         },
         {
-          "id": "p6-line-2",
+          "id": "p4-line-2",
           "type": "Triple-Lumen CVC",
           "location": "Left IJV"
         },
         {
-          "id": "p6-line-3",
+          "id": "p4-line-3",
           "type": "T-Tube (Biliary Drain)",
           "location": "Common bile duct"
         },
         {
-          "id": "p6-line-4",
+          "id": "p4-line-4",
           "type": "JP Drain",
           "location": "Right Upper Quadrant (anterior)"
         },
         {
-          "id": "p6-line-5",
+          "id": "p4-line-5",
           "type": "JP Drain",
           "location": "Right Upper Quadrant (posterior)"
         },
         {
-          "id": "p6-line-6",
+          "id": "p4-line-6",
           "type": "Urinary Catheter",
           "location": "Urethral"
-        },
-        {
-          "id": "p6-line-7",
-          "type": "Nasogastric Tube",
-          "location": "Nasal"
         }
       ],
       "labs": [
         {
-          "id": "p6-lab-1",
+          "id": "p4-lab-1",
           "name": "ALT",
           "value": "420",
           "unit": "U/L",
           "status": "warning",
-          "trend": "down"
+          "trend": "down",
+          "timestamp": "2026-04-28T06:00:00+10:00",
+          "previousValue": "510",
+          "previousTimestamp": "2026-04-27T06:00:00+10:00"
         },
         {
-          "id": "p6-lab-2",
-          "name": "AST",
-          "value": "310",
-          "unit": "U/L",
-          "status": "warning",
-          "trend": "down"
-        },
-        {
-          "id": "p6-lab-3",
-          "name": "ALP",
-          "value": "190",
-          "unit": "U/L",
-          "status": "warning",
-          "trend": "stable"
-        },
-        {
-          "id": "p6-lab-4",
-          "name": "Bilirubin",
-          "value": "38",
-          "unit": "µmol/L",
-          "status": "warning",
-          "trend": "down"
-        },
-        {
-          "id": "p6-lab-5",
+          "id": "p4-lab-2",
           "name": "INR",
           "value": "2.1",
-          "unit": "",
+          "unit": "ratio",
           "status": "warning",
-          "trend": "stable"
+          "trend": "stable",
+          "timestamp": "2026-04-28T06:00:00+10:00",
+          "previousValue": "2.2",
+          "previousTimestamp": "2026-04-27T06:00:00+10:00"
         },
         {
-          "id": "p6-lab-6",
+          "id": "p4-lab-3",
           "name": "Tacrolimus Trough",
           "value": "6.2",
           "unit": "ng/mL",
           "status": "critical",
-          "trend": "down"
+          "trend": "up",
+          "timestamp": "2026-04-28T06:00:00+10:00",
+          "previousValue": "5.8",
+          "previousTimestamp": "2026-04-27T06:00:00+10:00",
+          "target": [
+            8,
+            12
+          ]
         },
         {
-          "id": "p6-lab-7",
-          "name": "Creatinine",
-          "value": "112",
-          "unit": "µmol/L",
-          "status": "normal",
-          "trend": "stable"
-        },
-        {
-          "id": "p6-lab-8",
+          "id": "p4-lab-4",
           "name": "Hb",
           "value": "9.1",
           "unit": "g/dL",
           "status": "warning",
-          "trend": "stable"
+          "trend": "stable",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "9.3",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00"
         },
         {
-          "id": "p6-lab-9",
-          "name": "Platelets",
-          "value": "62",
-          "unit": "x10^9/L",
-          "status": "warning",
-          "trend": "stable"
+          "id": "p4-lab-5",
+          "name": "Creatinine",
+          "value": "112",
+          "unit": "µmol/L",
+          "status": "normal",
+          "trend": "stable",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "111",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00",
+          "baseline": 110
+        },
+        {
+          "id": "p4-lab-6",
+          "name": "Lactate",
+          "value": "1.3",
+          "unit": "mmol/L",
+          "status": "normal",
+          "trend": "down",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "1.5",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00"
+        },
+        {
+          "id": "p4-lab-7",
+          "name": "K+",
+          "value": "4.2",
+          "unit": "mmol/L",
+          "status": "normal",
+          "trend": "stable",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "4.1",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00"
+        },
+        {
+          "id": "p4-lab-8",
+          "name": "Sodium",
+          "value": "139",
+          "unit": "mmol/L",
+          "status": "normal",
+          "trend": "stable",
+          "timestamp": "2026-04-28T06:30:00+10:00",
+          "previousValue": "138",
+          "previousTimestamp": "2026-04-28T00:30:00+10:00"
+        },
+        {
+          "id": "p4-lab-9",
+          "name": "BSL",
+          "value": "7.6",
+          "unit": "mmol/L",
+          "status": "normal",
+          "trend": "down",
+          "timestamp": "2026-04-28T06:55:00+10:00",
+          "previousValue": "8.1",
+          "previousTimestamp": "2026-04-28T04:55:00+10:00",
+          "target": [
+            6,
+            10
+          ],
+          "series": [
+            {
+              "timestamp": "2026-04-28T02:55:00+10:00",
+              "value": "7.2"
+            },
+            {
+              "timestamp": "2026-04-28T04:55:00+10:00",
+              "value": "8.1"
+            },
+            {
+              "timestamp": "2026-04-28T06:55:00+10:00",
+              "value": "7.6"
+            }
+          ]
         }
       ],
       "systems": [
         {
-          "id": "p6-sys-1",
+          "id": "p4-sys-1",
           "system": "neuro",
-          "summary": "Alert and oriented, GCS 15. Brief confusion episode at 2am — resolved. DDx: ICU delirium vs Tacrolimus neurotoxicity.",
+          "summary": "Alert and oriented, Glasgow Coma Scale (GCS) 15. Brief confusion episode at 02:00 on 28 April 2026, resolved. The leading explanation is ICU delirium.",
           "concerns": [
             "Monitor closely for recurrent confusion"
           ]
         },
         {
-          "id": "p6-sys-2",
+          "id": "p4-sys-2",
           "system": "respiratory",
-          "summary": "Self-ventilating on 2L nasal prong oxygen, SpO2 96%. R pleural effusion on CXR — monitoring. Incentive spirometry TDS.",
+          "summary": "Self-ventilating on 2 litres per minute oxygen by nasal prongs. Right pleural effusion on chest X-ray, monitoring. Incentive spirometry three times daily.",
           "concerns": [
             "Right pleural effusion"
           ]
         },
         {
-          "id": "p6-sys-3",
+          "id": "p4-sys-3",
           "system": "cardiovascular",
-          "summary": "Stable, no vasopressors. Hepatic artery doppler q6h — last reading triphasic flow, RI 0.68 (normal). No HAT.",
+          "summary": "Stable, no vasopressors. Hepatic artery Doppler every 6 hours: last reading at 04:00, low-resistance arterial waveform with continuous diastolic flow, resistive index (RI) 0.68, normal. Portal vein patent, hepatic veins triphasic. No hepatic artery thrombosis.",
           "concerns": [
-            "Hepatic artery thrombosis risk — q6h doppler"
+            "Hepatic artery thrombosis risk, Doppler every 6 hours"
           ]
         },
         {
-          "id": "p6-sys-4",
+          "id": "p4-sys-4",
           "system": "renal",
-          "summary": "UO 0.9 mL/kg/hr. Tacrolimus nephrotoxicity risk. Cr 112 (baseline 110).",
+          "summary": "Urine output 0.9 millilitres per kilogram per hour (about 63 millilitres per hour at 70 kilograms). Creatinine 112 micromoles per litre, baseline 110, stable. Fluid balance over the last 24 hours: intake 2000 millilitres, output 1870 millilitres, net positive 130 millilitres.",
           "concerns": [
             "Maintain adequate hydration",
             "Avoid nephrotoxins"
           ]
         },
         {
-          "id": "p6-sys-5",
+          "id": "p4-sys-5",
           "system": "gastrointestinal",
-          "summary": "T-tube draining green bile 120 mL (appropriate). JP drains: RUQ combined 60 mL serosanguinous. EN via NGT 50 mL/hr. Trial oral diet today.",
+          "summary": "T-tube draining green bile, 120 millilitres, and Jackson-Pratt (JP) drains combined 60 millilitres serosanguinous, both over the last 12 hours. Nasogastric tube removed at 05:00 and feed stopped. Oral diet tolerated since 06:00, medicines now by mouth. Abdominal wound dressing dry and intact.",
           "concerns": [
-            "Watch JP output for haemorrhage"
+            "Watch JP drain output for haemorrhage"
           ]
         },
         {
-          "id": "p6-sys-6",
+          "id": "p4-sys-6",
+          "system": "endocrine",
+          "summary": "Blood Sugar Level (BSL) 7.2, 8.1 and 7.6 millimoles per litre at 02:55, 04:55 and 06:55, inside the target of 6 to 10, checked every 2 hours.",
+          "concerns": []
+        },
+        {
+          "id": "p4-sys-7",
           "system": "infection",
-          "summary": "CMV prophylaxis ongoing. BAL Galactomannan pending. Strict latex-free environment. Blood cultures pending (fever spike Day 1).",
+          "summary": "Cytomegalovirus (CMV) prophylaxis ongoing. Strict latex-free environment. Blood cultures from the fever spike on 25 April 2026 (drawn 19:45): no growth at 48 hours, final result pending. Serum galactomannan sent, result pending.",
           "concerns": [
             "Opportunistic infection risk",
             "Pending culture results"
@@ -1519,46 +1018,52 @@
       ],
       "plan": [
         {
-          "id": "p6-plan-1",
-          "task": "Tacrolimus dose increase — pharmacist to advise (trough 6.2, target 8-12)",
+          "id": "p4-plan-1",
+          "task": "Tacrolimus dose increase, pharmacist to advise (trough 6.2 nanograms per millilitre, target 8 to 12)",
           "dueTime": "2026-04-28T08:00:00+10:00",
           "priority": "urgent"
         },
         {
-          "id": "p6-plan-2",
-          "task": "Hepatic artery doppler — alert surgeon if RI <0.5 or loss of triphasic flow",
-          "dueTime": "2026-04-28T10:00:00+10:00",
-          "priority": "urgent"
-        },
-        {
-          "id": "p6-plan-3",
-          "task": "LFTs, INR, renal panel",
-          "dueTime": "2026-04-28T06:00:00+10:00",
-          "priority": "routine"
-        },
-        {
-          "id": "p6-plan-4",
-          "task": "T-tube: measure and record output every shift",
-          "dueTime": null,
-          "priority": "routine"
-        },
-        {
-          "id": "p6-plan-5",
-          "task": "Trial oral diet — dietitian review",
-          "dueTime": null,
-          "priority": "routine"
-        },
-        {
-          "id": "p6-plan-6",
+          "id": "p4-plan-2",
           "task": "Transplant hepatology ward round",
           "dueTime": "2026-04-28T08:30:00+10:00",
           "priority": "routine"
         },
         {
-          "id": "p6-plan-7",
-          "task": "Chase blood culture and Galactomannan results — ID review if positive",
-          "dueTime": null,
+          "id": "p4-plan-3",
+          "task": "Chase blood culture final result and serum galactomannan; Infectious Diseases review if positive",
+          "dueTime": "2026-04-28T09:00:00+10:00",
           "priority": "urgent"
+        },
+        {
+          "id": "p4-plan-4",
+          "task": "Hepatic artery Doppler, alert surgeon if RI below 0.5, tardus parvus waveform or absent arterial flow",
+          "dueTime": "2026-04-28T10:00:00+10:00",
+          "priority": "urgent"
+        },
+        {
+          "id": "p4-plan-8",
+          "task": "Review insulin infusion now enteral feed has stopped: BSL every 2 hours, plan switch to subcutaneous insulin with meals",
+          "dueTime": "2026-04-28T08:55:00+10:00",
+          "priority": "urgent"
+        },
+        {
+          "id": "p4-plan-5",
+          "task": "Dietitian review of oral diet trial",
+          "dueTime": "2026-04-28T10:30:00+10:00",
+          "priority": "routine"
+        },
+        {
+          "id": "p4-plan-6",
+          "task": "Repeat bloods: haemoglobin, creatinine, potassium and INR",
+          "dueTime": "2026-04-28T12:30:00+10:00",
+          "priority": "routine"
+        },
+        {
+          "id": "p4-plan-7",
+          "task": "T-tube: measure and record output at the end of the shift",
+          "dueTime": "2026-04-28T19:00:00+10:00",
+          "priority": "routine"
         }
       ],
       "family": {
@@ -1568,16 +1073,16 @@
       },
       "escalation": {
         "mainConcerns": [
-          "Tacrolimus sub-therapeutic — risk of acute rejection",
+          "Tacrolimus sub-therapeutic, risk of acute rejection",
           "Monitor hepatic artery closely",
           "Watch for opportunistic infections"
         ],
         "triggers": [
-          "Hepatic artery doppler abnormal (RI <0.5 or loss of triphasic flow)",
-          "Sudden increase in JP drain output (?haemorrhage)",
-          "Sudden LFT spike (?acute rejection)",
+          "Hepatic artery Doppler abnormal (RI below 0.5, tardus parvus waveform or absent arterial flow)",
+          "Sudden increase in JP drain output (possible haemorrhage)",
+          "Sudden rise in liver enzymes (possible acute rejection)",
           "Recurrent or worsening confusion",
-          "Fever or new sepsis signs"
+          "Fever or new signs of sepsis"
         ],
         "escalateTo": "Transplant Surgeon / ICU Registrar"
       },
@@ -1588,7 +1093,7 @@
           "Type 2 diabetes mellitus",
           "Hypertension"
         ],
-        "presentingComplaint": "Post-operative ICU admission following liver transplant for chronic liver disease.",
+        "presentingComplaint": "Post-operative Intensive Care Unit admission following liver transplant for chronic liver disease.",
         "socialHistory": [
           "Lives with husband and has strong family support",
           "No alcohol use currently documented",
@@ -1598,249 +1103,117 @@
           "Key post-transplant priorities: graft perfusion, bleeding, rejection, infection prevention, immunosuppression levels and renal protection",
           "Latex allergy requires a strict latex-free environment"
         ]
-      }
-    },
-    {
-      "id": "p5",
-      "bedNumber": "BED-05",
-      "mrn": "MRN-DEMO-0005",
-      "name": "Demo Patient",
-      "age": 54,
-      "gender": "female",
-      "acuity": "stable",
-      "trajectory": "stable",
-      "codeStatus": {
-        "type": "fullCode"
       },
-      "allergies": [],
-      "diagnosis": "Demo admission for dashboard testing",
-      "handoverSummaries": {
-        "situation": "This is a stable demonstration admission with deliberately incomplete records.",
-        "background": "Hypertension is recorded; other background details are limited in this demonstration case.",
-        "assessment": "Some observations and results are intentionally missing, so this case does not provide a complete assessment.",
-        "recommendation": "A demonstration ward-round task is recorded, with no detailed clinical plan supplied."
-      },
-      "avatarImageName": null,
-      "icuAdmissionDate": "2026-04-27T08:00:00+10:00",
-      "vitals": [
+      "weightKg": 70,
+      "medications": [
         {
-          "id": "p5-vital-1",
-          "label": "HR",
-          "value": "76",
-          "unit": "bpm",
-          "status": "normal",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            74,
-            75,
-            75,
-            76,
-            77,
-            76,
-            76,
-            75,
-            76,
-            76,
-            77,
-            76
-          ],
-          "trend": "stable"
+          "id": "p4-med-5",
+          "drugName": "Tacrolimus",
+          "dose": "3 mg",
+          "route": "Oral",
+          "frequency": "twice daily, 06:00 and 18:00",
+          "purpose": "Immunosuppression, dose increase under review (trough 6.2 nanograms per millilitre, target 8 to 12)",
+          "isHighAlert": true,
+          "notes": "Trough drawn at 06:00 before the morning dose. Given by nasogastric tube until 05:00, now by mouth."
         },
         {
-          "id": "p5-vital-2",
-          "label": "SpO₂",
-          "value": "98",
-          "unit": "%",
-          "status": "normal",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            98,
-            98,
-            97,
-            98,
-            98,
-            99,
-            98,
-            98,
-            98,
-            97,
-            98,
-            98
-          ],
-          "trend": "stable"
+          "id": "p4-med-1",
+          "drugName": "Methylprednisolone",
+          "dose": "50 mg",
+          "route": "IV (CVC)",
+          "frequency": "once daily",
+          "purpose": "Immunosuppression, dose tapering",
+          "isHighAlert": false,
+          "notes": ""
         },
         {
-          "id": "p5-vital-3",
-          "label": "RR",
-          "value": "18",
-          "unit": "/min",
-          "status": "normal",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            18,
-            17,
-            18,
-            18,
-            19,
-            18,
-            18,
-            18,
-            17,
-            18,
-            18,
-            18
-          ],
-          "trend": "stable"
+          "id": "p4-med-2",
+          "drugName": "Mycophenolate",
+          "dose": "500 mg",
+          "route": "Oral",
+          "frequency": "twice daily",
+          "purpose": "Immunosuppression",
+          "isHighAlert": false,
+          "notes": ""
         },
         {
-          "id": "p5-vital-4",
-          "label": "Temp",
-          "value": "36.8",
-          "unit": "°C",
-          "status": "normal",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            36.7,
-            36.7,
-            36.8,
-            36.8,
-            36.9,
-            36.8,
-            36.8,
-            36.7,
-            36.8,
-            36.8,
-            36.8,
-            36.8
-          ],
-          "trend": "stable"
+          "id": "p4-med-3",
+          "drugName": "Valganciclovir",
+          "dose": "450 mg",
+          "route": "Oral",
+          "frequency": "once daily",
+          "purpose": "CMV prophylaxis",
+          "isHighAlert": false,
+          "notes": "Renally adjusted for creatinine clearance of about 45 millilitres per minute."
         },
         {
-          "id": "p5-vital-5",
-          "label": "MAP",
-          "value": "82",
-          "unit": "mmHg",
-          "status": "normal",
-          "timestamp": "2026-04-28T06:55:00+10:00",
-          "history": [
-            80,
-            81,
-            82,
-            82,
-            83,
-            82,
-            81,
-            82,
-            82,
-            83,
-            82,
-            82
-          ],
-          "trend": "stable"
+          "id": "p4-med-4",
+          "drugName": "Nystatin oral suspension",
+          "dose": "500,000 units (5 mL of 100,000 units/mL)",
+          "route": "Oral",
+          "frequency": "four times daily, swish and swallow",
+          "purpose": "Antifungal prophylaxis",
+          "isHighAlert": false,
+          "notes": ""
         }
       ],
-      "infusions": [],
-      "lines": [
-        {
-          "id": "p5-line-1",
-          "type": "Peripheral IV",
-          "location": "Left forearm"
+      "fluidBalance": {
+        "period": {
+          "from": "2026-04-27T07:00:00+10:00",
+          "to": "2026-04-28T06:55:00+10:00",
+          "label": "Last 24 hours"
         },
-        {
-          "id": "p5-line-2",
-          "type": "",
-          "location": ""
-        }
-      ],
-      "labs": [
-        {
-          "id": "p5-lab-1",
-          "name": "Hb",
-          "value": "12.1",
-          "unit": "g/dL",
-          "status": "normal",
-          "trend": "stable"
-        },
-        {
-          "id": "p5-lab-2",
-          "name": "Creatinine",
-          "value": "",
-          "unit": "µmol/L",
-          "status": "normal",
-          "trend": null
-        },
-        {
-          "id": "p5-lab-3",
-          "name": "Lactate",
-          "value": "1.1",
-          "unit": "mmol/L",
-          "status": "normal",
-          "trend": "down"
-        }
-      ],
-      "systems": [
-        {
-          "id": "p5-sys-1",
-          "system": "neuro",
-          "summary": "Awake, comfortable, no major concerns documented.",
-          "concerns": []
-        },
-        {
-          "id": "p5-sys-2",
-          "system": "respiratory",
-          "summary": "Self-ventilating in room air. Demo text only.",
-          "concerns": []
-        },
-        {
-          "id": "p5-sys-3",
-          "system": "cardiovascular",
-          "summary": "",
-          "concerns": []
-        },
-        {
-          "id": "p5-sys-4",
-          "system": "renal",
-          "summary": "Passing urine. Balance not meaningful for demo.",
-          "concerns": []
-        }
-      ],
-      "plan": [
-        {
-          "id": "p5-plan-1",
-          "task": "Demo ward round item",
-          "dueTime": null,
-          "priority": "routine"
-        },
-        {
-          "id": "p5-plan-2",
-          "task": "",
-          "dueTime": null,
-          "priority": "routine"
-        }
-      ],
-      "family": {
-        "primaryContact": "",
-        "presentAtBedside": false,
-        "notes": ""
-      },
-      "escalation": {
-        "mainConcerns": [],
-        "triggers": [
-          "Demo trigger if condition changes"
+        "intakeMl": 2000,
+        "outputMl": 1870,
+        "netMl": 130,
+        "intake": [
+          {
+            "label": "Enteral feed",
+            "mL": 1100
+          },
+          {
+            "label": "Intravenous fluids and infusions",
+            "mL": 900
+          }
         ],
-        "escalateTo": "ICU Registrar"
-      },
-      "relatedBackground": {
-        "pastMedicalHistory": [
-          "Hypertension",
-          ""
+        "outputs": [
+          {
+            "label": "Urine",
+            "mL": 1510
+          },
+          {
+            "label": "T-tube",
+            "mL": 240
+          },
+          {
+            "label": "Jackson-Pratt drains, combined",
+            "mL": 120
+          }
         ],
-        "presentingComplaint": "Short demo case for dashboard presentation.",
-        "socialHistory": [],
-        "relevantContext": [
-          "Some fields intentionally blank for demo purposes"
-        ]
+        "urineRateMlPerKgHr": 0.9
       }
     }
-  ]
+  ],
+  "studyMeta": {
+    "description": "Handover_V4 study cases v2: Case 1 = p1, Case 2 = p4. ICU shift handover; both patients stay in the ICU.",
+    "synthetic": true,
+    "note": "All values added beyond the original attachment are synthetic study values.",
+    "timeline": "Observations up to 2026-04-28T06:55+10:00. Tasks are due after that time.",
+    "referenceTable": "tools/reference_ranges_v2.json",
+    "additiveKeys": {
+      "patient": [
+        "weightKg",
+        "medications",
+        "fluidBalance"
+      ],
+      "lab": [
+        "timestamp",
+        "previousValue",
+        "previousTimestamp",
+        "baseline",
+        "target",
+        "series"
+      ]
+    }
+  }
 }
