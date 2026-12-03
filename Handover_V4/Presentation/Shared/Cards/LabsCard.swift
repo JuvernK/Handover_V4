@@ -30,7 +30,7 @@ private struct LabTile: View {
                 Spacer(minLength: 8)
                 if let trend = lab.trend {
                     Image(systemName: trend.symbolName)
-                        .foregroundStyle(lab.status.color)
+                        .foregroundStyle(trend.neutralTint)
                         .accessibilityLabel(trend.spokenDescription)
                 }
             }
@@ -180,7 +180,7 @@ extension LabResult {
            calendar.isDate(date, inSameDayAs: yesterday) {
             return " yesterday \(clock)"
         }
-        return ""
+        return " on \(Patient.wardDateTime(date))"
     }
 
     private static func format(_ number: Double) -> String {

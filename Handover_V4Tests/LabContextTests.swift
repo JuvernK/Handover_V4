@@ -14,6 +14,13 @@ struct LabContextTests {
         #expect(lab.context == expected)
     }
 
+    @Test func olderPreviousResultShowsItsDate() throws {
+        var lab = LabResult(id: "lab", name: "ALT", value: "420", unit: "U/L", status: .warning, trend: nil)
+        lab.previousValue = "510"
+        lab.previousTimestamp = try #require(ISO8601DateFormatter().date(from: "2026-04-25T20:00:00Z"))
+        #expect(lab.context == ["Was 510 on 26 Apr 06:00"])
+    }
+
     @Test func labWithoutExtrasHasNoContext() {
         let lab = LabResult(id: "lab", name: "Hb", value: "9.8", unit: "g/dL", status: .warning, trend: nil)
         #expect(lab.context.isEmpty)
@@ -28,6 +35,7 @@ struct FluidBalanceTests {
         #expect(balance.netDisplay == "+1,210 mL")
         #expect(balance.urineRateDisplay == "Urine 0.8 mL/kg/h")
         #expect(balance.fraction(of: balance.intakeMl) == 1)
+        #expect(patient.cardLinkItems[patient.fluidBalanceLinkID]?.card == .vitals)
     }
 
     @Test func everyCaseHasABalancedRecord() throws {

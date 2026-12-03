@@ -56,7 +56,16 @@ struct Patient: Identifiable, Codable, Hashable {
 
     private static let wardClockFormatter: DateFormatter = {
         let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "HH:mm"
+        formatter.timeZone = wardCalendar.timeZone
+        return formatter
+    }()
+
+    private static let wardDateTimeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "d MMM HH:mm"
         formatter.timeZone = wardCalendar.timeZone
         return formatter
     }()
@@ -64,6 +73,12 @@ struct Patient: Identifiable, Codable, Hashable {
     static func wardClockTime(_ date: Date) -> String {
         wardClockFormatter.string(from: date)
     }
+
+    static func wardDateTime(_ date: Date) -> String {
+        wardDateTimeFormatter.string(from: date)
+    }
+
+    var fluidBalanceLinkID: String { "\(id).vitals.fluidBalance" }
 
     var lengthOfStay: Int {
         let calendar = Patient.wardCalendar

@@ -17,7 +17,7 @@ struct FluidBalanceSummary: View {
             HStack(alignment: .top, spacing: 12) {
                 total("In", balance.intakeMl.millilitreText, color: DashboardTheme.accent)
                 total("Out", balance.outputMl.millilitreText, color: DashboardTheme.foreground)
-                total("Net", balance.netDisplay, color: DashboardTheme.accent)
+                total("Net", balance.netDisplay, color: DashboardTheme.foreground)
             }
 
             VStack(spacing: 6) {

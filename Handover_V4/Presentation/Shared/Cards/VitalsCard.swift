@@ -22,6 +22,7 @@ struct VitalsCard: View {
                     Divider().padding(.horizontal, 16)
                     FluidBalanceSummary(balance: balance)
                         .padding(16)
+                        .linkableItem(patient.fluidBalanceLinkID)
                 }
             }
         }
