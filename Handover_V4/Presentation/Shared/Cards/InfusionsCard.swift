@@ -6,12 +6,15 @@ struct InfusionsCard: View {
     var body: some View {
         CardScaffold(title: ClinicalCard.infusions.title, systemImage: "pills.fill", badge: .assessment) {
             if patient.infusions.isEmpty && patient.medications.isEmpty {
-                EmptyCardState(systemImage: "pills", message: "No active infusions or medications")
+                EmptyCardState(systemImage: "pills", message: "No active infusions or scheduled medications")
                     .padding(16)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
-                    if !patient.infusions.isEmpty {
-                        sectionLabel("Infusions")
+                    sectionLabel("Infusions")
+                    if patient.infusions.isEmpty {
+                        EmptyCardState(systemImage: "drop", message: "No active infusions")
+                            .padding(16)
+                    } else {
                         CardItemList(items: patient.infusions) {
                             InfusionTile(item: $0)
                         } row: {
