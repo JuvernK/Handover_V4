@@ -105,4 +105,37 @@ struct DashboardBoardTests {
             #expect(frames.allSatisfy { $0.key == section || !$0.value.intersects(frame) })
         }
     }
+
+    @Test func sectionBeforeAFullWidthSectionTakesTheWholeRow() {
+        let frames = DashboardBoardGeometry.frames(items: boardItems(backgroundHeight: 900), width: 812,
+                                                   columns: 2, gap: 12, state: DashboardBoardState())
+        let situation = frames[.situation]
+        #expect(situation?.width == 812)
+        #expect(situation?.height == 300)
+        #expect(frames[.background]?.minY == 312)
+    }
+
+    @Test func sectionKeepsItsColumnWhenTheNextOneFitsBesideIt() {
+        let frames = DashboardBoardGeometry.frames(items: boardItems(backgroundHeight: 400), width: 812,
+                                                   columns: 2, gap: 12, state: DashboardBoardState())
+        #expect(frames[.situation]?.width == 400)
+        #expect(frames[.background]?.minX == 412)
+    }
+
+    @Test func sectionBesideAnotherKeepsItsColumnBeforeAFullWidthSection() {
+        let frames = DashboardBoardGeometry.frames(items: boardItems(backgroundHeight: 400, assessmentHeight: 900),
+                                                   width: 812, columns: 2, gap: 12, state: DashboardBoardState())
+        #expect(frames[.background] == CGRect(x: 412, y: 0, width: 400, height: 400))
+        #expect(frames[.assessment]?.width == 812)
+    }
+
+    private func boardItems(backgroundHeight: CGFloat,
+                            assessmentHeight: CGFloat = 100) -> [DashboardBoardGeometry.Item] {
+        [
+            .init(section: .situation, narrowHeight: 500, wideHeight: 300, isExpanded: true),
+            .init(section: .background, narrowHeight: backgroundHeight, wideHeight: 200, isExpanded: true),
+            .init(section: .assessment, narrowHeight: assessmentHeight, wideHeight: 500, isExpanded: true),
+            .init(section: .recommendation, narrowHeight: 100, wideHeight: 100, isExpanded: false)
+        ]
+    }
 }
