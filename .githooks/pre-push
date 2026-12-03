@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+zero=0000000000000000000000000000000000000000
+
+while read -r local_ref local_sha _ _; do
+    [[ $local_sha == "$zero" || $local_ref != refs/heads/* ]] && continue
+    "$root/scripts/check-conventions.sh" comments origin/main "$local_sha"
+done
