@@ -19,6 +19,7 @@ jobs:
           BASE: ${{ github.base_ref }}
         run: scripts/check-conventions.sh comments "origin/$BASE"
       - name: PR title, branch and base
+        if: ${{ !cancelled() }}
         env:
           TITLE: ${{ github.event.pull_request.title }}
           BRANCH: ${{ github.head_ref }}

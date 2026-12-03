@@ -34,8 +34,8 @@ Handover V4 is a visionOS research prototype for ICU handover.
 
 | Rule | Enforced by |
 | --- | --- |
-| No new Swift comments, except `swiftlint:` directives and `keep: <reason> (expires YYYY-MM-DD, approved by <name>)` lines for platform behaviour the code cannot show. Expired keeps fail. | `comments` check in the pre-push hook and the Conventions workflow |
-| Branch is `<type>/<kebab-case>` with type `feat`, `fix`, `refactor`, `docs`, `test` or `chore`. | `branch` check in the pre-push hook; `pr` check in the workflow |
+| No new Swift comments (whole-line `//`, `///`, `/*` openings, and trailing `// `), except `// swiftlint:` directives and `keep: <reason> (expires YYYY-MM-DD, approved by <name>)` lines for platform behaviour the code cannot show. Expired keeps fail. Without a head argument it also checks uncommitted edits. Lines inside a `/* */` block are not checked. | `comments` check in the pre-push hook and the Conventions workflow |
+| Pushed branch is `<type>/<kebab-case>` with type `feat`, `fix`, `refactor`, `docs`, `test` or `chore`, so the hook also refuses direct pushes to `main`. | `branch` check in the pre-push hook; `pr` check in the workflow |
 | PR title starts with the branch's `<type>: `, and the PR targets `main` (no stacked PRs). | `pr` check in the Conventions workflow |
 
 When a correction repeats, add its check here instead of another sentence above.

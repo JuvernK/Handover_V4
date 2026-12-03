@@ -12,18 +12,21 @@ fail() {
 }
 
 check_comments() {
-    local base=$1 head=${2:-HEAD}
-    git diff -U0 "$base...$head" -- '*.swift' | awk -v today="$(date +%F)" '
-        /^\+\+\+ / { file = substr($0, 7); next }
+    local base=$1 head=${2:-}
+    local range=("$(git merge-base "$base" HEAD)")
+    [[ -n $head ]] && range=("$base...$head")
+    git diff --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ -U0 "${range[@]}" -- '*.swift' |
+        awk -v today="$(date +%F)" '
+        /^\+\+\+ / { file = substr($0, 7); sub(/\t$/, "", file); next }
         /^@@/ { split($3, start, ","); line = substr(start[1], 2) + 0; next }
         /^\+/ {
             text = substr($0, 2)
-            if (text ~ /^[ \t]*(\/\/|\/\*)/ && text !~ /swiftlint:/) {
-                marker = index(text, "keep: ")
-                expiry = index(text, "(expires ")
-                approval = index(text, ", approved by ")
-                if (marker && expiry && approval > expiry) {
-                    date = substr(text, expiry + 9, 10)
+            whole = text ~ /^[ \t]*(\/\/|\/\*)/
+            trailing = text ~ /[^ \t].*[ \t]\/\/([ \t]|$)/
+            directive = text ~ /^[ \t]*\/\/[ \t]*swiftlint:/
+            if ((whole || trailing) && !directive) {
+                if (match(text, /keep: [^(]+ \(expires [0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9], approved by [^)]*[^ )][^)]*\)/)) {
+                    date = substr(text, index(text, "(expires ") + 9, 10)
                     if (date < today) {
                         printf "%s:%d: keep comment expired on %s. Delete it, or renew it with a human approval.\n", file, line, date
                         failures++
