@@ -18,3 +18,9 @@ jobs:
         env:
           BASE: ${{ github.base_ref }}
         run: scripts/check-conventions.sh comments "origin/$BASE"
+      - name: PR title, branch and base
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: scripts/check-conventions.sh pr "$BRANCH" "$TITLE" "$BASE"

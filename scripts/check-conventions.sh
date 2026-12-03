@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-    echo "usage: $0 comments <base> [head]" >&2
+    echo "usage: $0 comments <base> [head] | branch <name> | pr <branch> <title> <base>" >&2
     exit 2
 }
 
@@ -45,8 +45,25 @@ check_comments() {
     '
 }
 
+check_branch() {
+    local pattern='^(feat|fix|refactor|docs|test|chore)/[a-z0-9]+(-[a-z0-9]+)*$'
+    [[ $1 =~ $pattern ]] ||
+        fail "branch '$1' must be <type>/<kebab-case>, with type feat, fix, refactor, docs, test or chore."
+}
+
+check_pr() {
+    local branch=$1 title=$2 base=$3
+    [[ $base == main ]] ||
+        fail "PR base is '$base'. Branch from the latest main and target main; never stack PRs."
+    check_branch "$branch"
+    local type=${branch%%/*}
+    [[ $title == "$type: "?* ]] ||
+        fail "PR title must start with '$type: ' to match branch '$branch'. Got: '$title'"
+}
 
 case ${1:-} in
     comments) [[ $# -ge 2 && $# -le 3 ]] || usage; check_comments "${@:2}" ;;
+    branch) [[ $# -eq 2 ]] || usage; check_branch "$2" ;;
+    pr) [[ $# -eq 4 ]] || usage; check_pr "$2" "$3" "$4" ;;
     *) usage ;;
 esac
