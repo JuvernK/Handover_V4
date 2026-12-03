@@ -19,6 +19,10 @@ struct OrbitPresentationState: Equatable {
         return (Int(position.rounded()) % count + count) % count
     }
     var frontCard: ClinicalCard { ClinicalCard.allCases[frontIndex] }
+    var sliderPosition: Double {
+        let lastIndex = Double(ClinicalCard.allCases.count - 1)
+        return min(lastIndex, max(0, position + (Double(frontIndex) - position.rounded())))
+    }
     var isMoving: Bool { phase == .scrubbing || phase == .settling }
     var sourceNames: Set<String> {
         phase == .settled ? (expandedCard?.equipmentNames ?? []) : []

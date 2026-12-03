@@ -27,6 +27,23 @@ struct OrbitPresentationStateTests {
         #expect(state.frontCard == .background)
     }
 
+    @Test(arguments: [(8.6, 0.0), (-0.3, 0.0), (8.4, 8.0), (3.25, 3.25), (-2.0, 7.0), (-0.5, 8.0), (8.5, 0.0)])
+    func sliderFollowsTheFrontCardAcrossTheWrap(scrubbedTo position: Double, expectedSlider: Double) {
+        var state = OrbitPresentationState()
+        state.enter()
+        state.scrub(to: position)
+        #expect(state.sliderPosition == expectedSlider)
+        #expect(Int(state.sliderPosition.rounded()) == state.frontIndex)
+    }
+
+    @Test(arguments: [0.0, 0.4, 0.5, 0.50001, 7.6, 8.0])
+    func draggingTheSliderKeepsItsThumbWhereItWasDropped(value: Double) {
+        var state = OrbitPresentationState()
+        state.enter()
+        state.scrub(to: value)
+        #expect(state.sliderPosition == value)
+    }
+
     @Test func aStaleCompletionCannotExpandANewerCard() {
         var state = OrbitPresentationState()
         state.enter()
