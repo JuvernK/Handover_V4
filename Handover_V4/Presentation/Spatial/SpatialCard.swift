@@ -39,12 +39,7 @@ struct SpatialCardView: View {
     @ViewBuilder
     private func roomCard(_ card: ClinicalCard, patient: Patient) -> some View {
         let isExpanded = appModel.isCardExpanded(card.rawValue)
-        HStack(alignment: .center, spacing: roomCardGap) {
-            if isExpanded {
-                Color.clear
-                    .frame(width: expandedWidth(for: card), height: 1)
-                    .accessibilityHidden(true)
-            }
+        ExpandBelowTitleLayout(gap: roomCardGap) {
             CompactSpatialCard(card: card, isExpanded: isExpanded,
                                showsLinkSource: !isExpanded && appModel.hasLinkSource(on: card))
                 .frame(width: roomCompactWidth)
@@ -118,7 +113,7 @@ private struct CompactSpatialCard: View {
 
             Spacer(minLength: 8)
 
-            Image(systemName: isExpanded ? "chevron.left.circle.fill" : "chevron.right.circle")
+            Image(systemName: isExpanded ? "chevron.up.circle.fill" : "chevron.down.circle")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(isExpanded ? DashboardTheme.accent : DashboardTheme.secondary)
                 .accessibilityHidden(true)
@@ -136,6 +131,31 @@ private struct CompactSpatialCard: View {
         }
         .hoverEffect()
         .accessibilityAddTraits(isExpanded ? .isSelected : [])
+    }
+}
+
+private struct ExpandBelowTitleLayout: Layout {
+    let gap: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        guard let title = sizes.first else { return .zero }
+        let content = sizes.dropFirst().first
+        let width = max(title.width, content?.width ?? 0)
+        let below = content.map { $0.height + gap } ?? 0
+        return CGSize(width: width, height: title.height + 2 * below)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let titleView = subviews.first else { return }
+        let title = titleView.sizeThatFits(.unspecified)
+        titleView.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                        proposal: ProposedViewSize(title))
+        guard subviews.count > 1 else { return }
+        let contentView = subviews[1]
+        let content = contentView.sizeThatFits(.unspecified)
+        contentView.place(at: CGPoint(x: bounds.midX, y: bounds.midY + title.height / 2 + gap), anchor: .top,
+                          proposal: ProposedViewSize(content))
     }
 }
 
