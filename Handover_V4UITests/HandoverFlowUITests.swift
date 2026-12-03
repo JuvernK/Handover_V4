@@ -54,6 +54,29 @@ final class HandoverFlowUITests: XCTestCase {
     }
 
     @MainActor
+    func testLinkModeIsOfferedOnlyOnTheRoomCards() {
+        enterICU()
+        select(mode: "Spatial")
+        let linkItems = app.switches["Link items"]
+        XCTAssertTrue(linkItems.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Clear links"].isEnabled)
+        tap(linkItems)
+        XCTAssertEqual(linkItems.value as? String, "1")
+        let startStatus = app.staticTexts["link-start-status"]
+        XCTAssertTrue(startStatus.waitForExistence(timeout: 5))
+        XCTAssertEqual(startStatus.label, "Choose a start item")
+        XCTAssertFalse(app.buttons["Change start"].isEnabled)
+        XCTAssertFalse(app.buttons["Undo"].isEnabled)
+        tap(app.switches["Orbit view"])
+        XCTAssertTrue(linkItems.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(startStatus.exists)
+        tap(app.switches["Orbit view"])
+        XCTAssertTrue(linkItems.waitForExistence(timeout: 5))
+        XCTAssertEqual(linkItems.value as? String, "0")
+        exitICU()
+    }
+
+    @MainActor
     func testOrbitControlsStepThroughTheReadingOrder() {
         enterICU()
         select(mode: "Spatial")

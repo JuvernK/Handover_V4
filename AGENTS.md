@@ -21,7 +21,10 @@ Handover V4 is a visionOS research prototype for ICU handover.
 ## Implementation
 
 - Reuse existing types and components before introducing new ones; explain why a new abstraction is needed. Extract shared code on the third occurrence and justify abstractions in the PR.
-- Get explicit approval before adding third-party dependencies or changing the data schema. Use consistent domain terminology and record decisions affecting the study setup or shared architecture in `docs/adr/`.
+- Treat SharePlay as a core requirement of the collaborative study. Sync every handover action and its visible state across devices so each participant can follow what the others are doing, including in-progress actions such as selecting a link source or moving a room card. Use `SharedHandoverSnapshot` for shared state and cover changes with replica tests.
+- Get explicit approval before adding third-party dependencies or changing the data schema. Use consistent domain terminology.
+- Use the [module map](docs/module-map.md) to find the entry point for a change. Update it when ownership or entry points change.
+- Write an [ADR](docs/adr/) only for a significant study or architecture decision. Capture the decision, why it was made, and its trade-offs. Leave implementation details to code and tests.
 - Use standard Swift conventions and comments only where needed to explain intent. Keep generated output, machine-specific settings and secrets out of Git; update `.gitignore` as needed.
 - For new screens, controls or navigation patterns, consult the specific [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/) page and name it in the PR. Prefer native SwiftUI components and system styles. Small UI tweaks need no lookup.
 
@@ -34,7 +37,7 @@ swiftlint lint --strict --no-cache
 xcodebuild -project Handover_V4.xcodeproj -scheme Handover_V4 -destination 'generic/platform=visionOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO build
 ```
 
-Validate affected interactions in the simulator or on device. Shared-session changes require two-device checks. Lint and a successful build do not establish behavioral, E2E or synchronization coverage. Report what ran and any validation gaps before requesting review. Document setup and local validation commands when introducing a framework.
+Validate affected interactions in the simulator or on device. For handover changes, verify on two SharePlay devices that each participant can see the other's actions and their effects. Lint and a successful build do not establish behavioral, E2E or synchronization coverage. Report what ran and any validation gaps before requesting review. Document setup and local validation commands when introducing a framework.
 
 ### Tests
 

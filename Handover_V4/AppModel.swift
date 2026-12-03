@@ -32,6 +32,20 @@ class AppModel {
     private(set) var collapsedSpatialCards: Set<String> = []
     var dashboard = DashboardPresentationState()
     var dashboardOrder = DashboardBoardState()
+    private(set) var cardLinks: [CardLink] = []
+    private var linkCreations: [CardLink: Set<UUID>] = [:]
+    private var linkSources: [UUID: String] = [:]
+    private var lastCreatedLink: (link: CardLink, creation: UUID)?
+    private var linkParticipant = UUID()
+    private var activeLinkParticipants: Set<UUID>?
+    private let linkItems: [String: CardLinkItem]
+    /// Shared offsets of dragged room cards from their points of interest. Cleared when the room closes.
+    private(set) var roomCardOffsets: [String: SIMD3<Float>] = [:]
+    /// Local input mode. A selected start item is visible to the whole session.
+    var isLinkingItems = false {
+        didSet { if !isLinkingItems { changeLinkStart() } }
+    }
+    var linkSource: String? { linkSources[linkParticipant] }
 
     let patient: Patient?
 
@@ -43,7 +57,9 @@ class AppModel {
             print("⚠️ Failed to load patients: \(error)")
             patients = []
         }
-        patient = patients.first { $0.bedNumber == initialBedNumber } ?? patients.first
+        let selectedPatient = patients.first { $0.bedNumber == initialBedNumber } ?? patients.first
+        patient = selectedPatient
+        linkItems = selectedPatient?.cardLinkItems ?? [:]
         Task(name: "group session observation") {
             await observeGroupSessions()
         }
@@ -51,6 +67,7 @@ class AppModel {
     }
 
     private func enter(_ mode: PresentationMode) {
+        isLinkingItems = false
         switch mode {
         case .spatial: collapsedSpatialCards = []
         case .dashboard: dashboard = DashboardPresentationState()
@@ -62,6 +79,7 @@ class AppModel {
         guard isOrbitActive != wasOrbitActive else { return }
         wasOrbitActive = isOrbitActive
         if isOrbitActive {
+            isLinkingItems = false
             orbit.enter()
         } else {
             orbit.leave()
@@ -89,6 +107,20 @@ class AppModel {
         }
     }
 
+    /// Links are drawn and shown on the room cards in Spatial mode, not in Orbit or the Dashboard.
+    var canLinkItems: Bool { presentationMode == .spatial && !isOrbitActive }
+
+    func moveRoomCard(_ name: String, to offset: SIMD3<Float>) {
+        roomCardOffsets[name] = offset
+    }
+
+    func clearCardLinks() {
+        cardLinks.removeAll()
+        linkCreations.removeAll()
+        lastCreatedLink = nil
+        changeLinkStart()
+    }
+
     func immersiveSceneDidLoad() {
         guard isOrbitActive else { return }
         orbit.enter()
@@ -101,6 +133,8 @@ class AppModel {
         if immersiveSpaceState == .open {
             wantsImmersion = false
         }
+        isLinkingItems = false
+        roomCardOffsets.removeAll()
         immersiveSpaceState = .closed
     }
 
@@ -120,7 +154,11 @@ class AppModel {
             orbit: isOrbitActive ? orbit.state.sharedTarget : nil,
             collapsedSpatialCards: collapsedSpatialCards,
             dashboard: dashboard,
-            dashboardOrder: dashboardOrder
+            dashboardOrder: dashboardOrder,
+            links: cardLinks,
+            roomCardOffsets: roomCardOffsets,
+            linkSources: linkSources,
+            linkCreations: linkCreations
         )
     }
 
@@ -148,6 +186,11 @@ class AppModel {
         collapsedSpatialCards = snapshot.collapsedSpatialCards
         dashboard = snapshot.dashboard
         dashboardOrder = snapshot.dashboardOrder
+        cardLinks = snapshot.links
+        linkSources = snapshot.linkSources
+        linkCreations = snapshot.linkCreations
+        if !isLinkingItems { changeLinkStart() }
+        roomCardOffsets = snapshot.roomCardOffsets
         if let target = snapshot.orbit {
             orbit.adopt(target)
         }
@@ -181,10 +224,90 @@ class AppModel {
                     if case .invalidated = state {
                         sessionController.end()
                         self.sessionController = nil
+                        self.useLinkParticipant(UUID())
                         return
                     }
                 }
             }
         }
+    }
+}
+
+extension AppModel {
+    func card(forLinkItem item: String) -> ClinicalCard? { linkItems[item]?.card }
+
+    var linkSourceDescription: String? {
+        guard let source = linkSource, let item = linkItems[source] else { return nil }
+        return "\(item.card.title) · \(item.title)"
+    }
+
+    func isLinkSource(_ item: String) -> Bool {
+        linkSource == item || isRemoteLinkSource(item)
+    }
+
+    func isRemoteLinkSource(_ item: String) -> Bool {
+        linkSources.contains { $0.key != linkParticipant && isPresent($0.key) && $0.value == item }
+    }
+
+    func hasLinkSource(on card: ClinicalCard) -> Bool {
+        linkSources.contains { isPresent($0.key) && self.card(forLinkItem: $0.value) == card }
+    }
+
+    private func isPresent(_ participant: UUID) -> Bool {
+        participant == linkParticipant || activeLinkParticipants?.contains(participant) != false
+    }
+
+    func canSelectLinkItem(_ item: String) -> Bool {
+        guard canLinkItems, isLinkingItems, let targetCard = card(forLinkItem: item) else { return false }
+        guard let source = linkSource, source != item else { return true }
+        return card(forLinkItem: source) != targetCard && !cardLinks.contains(CardLink(source: source, target: item))
+    }
+
+    func selectLinkItem(_ item: String) {
+        guard canSelectLinkItem(item) else { return }
+        guard let source = linkSource else {
+            linkSources[linkParticipant] = item
+            return
+        }
+        changeLinkStart()
+        guard source != item else { return }
+        let link = CardLink(source: source, target: item)
+        let creation = UUID()
+        cardLinks.append(link)
+        linkCreations[link] = [creation]
+        lastCreatedLink = (link, creation)
+    }
+
+    func changeLinkStart() {
+        linkSources[linkParticipant] = nil
+    }
+
+    var canUndoCardLink: Bool {
+        guard canLinkItems, let lastCreatedLink else { return false }
+        return linkCreations[lastCreatedLink.link]?.contains(lastCreatedLink.creation) == true
+    }
+
+    func undoCardLink() {
+        guard canUndoCardLink, let lastCreatedLink else { return }
+        let link = lastCreatedLink.link
+        linkCreations[link]?.remove(lastCreatedLink.creation)
+        if linkCreations[link]?.isEmpty == true {
+            cardLinks.removeAll { $0 == link }
+            linkCreations[link] = nil
+        }
+        self.lastCreatedLink = nil
+        isLinkingItems = true
+        linkSources[linkParticipant] = link.source
+    }
+
+    func useLinkParticipant(_ participant: UUID) {
+        let source = linkSource
+        linkParticipant = participant
+        linkSources = source.map { [participant: $0] } ?? [:]
+        activeLinkParticipants = nil
+    }
+
+    func setActiveLinkParticipants(_ participants: Set<UUID>) {
+        activeLinkParticipants = participants
     }
 }

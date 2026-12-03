@@ -19,6 +19,10 @@ struct LauncherView: View {
                     OrbitNavigationView()
                 }
 
+                if appModel.canLinkItems {
+                    CardLinkControls()
+                }
+
                 HStack(spacing: 16) {
                     ToggleImmersiveSpaceButton()
                     HandoverOptionsMenu()
@@ -63,6 +67,71 @@ struct PresentationModePicker: View {
             }
         }
         .pickerStyle(.segmented)
+    }
+}
+
+private struct CardLinkControls: View {
+    @Environment(AppModel.self) private var appModel
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 16) {
+                Toggle(isOn: Bindable(appModel).isLinkingItems) {
+                    Label("Link items", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                }
+                .toggleStyle(.button)
+                .accessibilityLabel("Link items")
+
+                Button(role: .destructive) {
+                    appModel.clearCardLinks()
+                } label: {
+                    Label("Clear links", systemImage: "xmark.circle")
+                }
+                .disabled(appModel.cardLinks.isEmpty)
+            }
+
+            if appModel.isLinkingItems {
+                editingControls
+            } else if appModel.canUndoCardLink {
+                undoButton
+            }
+        }
+    }
+
+    private var editingControls: some View {
+        VStack(spacing: 8) {
+            Text(appModel.linkSourceDescription.map { "Start: \($0)" } ?? "Choose a start item")
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .accessibilityIdentifier("link-start-status")
+
+            if appModel.linkSource != nil {
+                Text("Choose an item on another card")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
+            HStack(spacing: 16) {
+                Button {
+                    appModel.changeLinkStart()
+                } label: {
+                    Label("Change start", systemImage: "arrow.left.arrow.right")
+                }
+                .disabled(appModel.linkSource == nil)
+
+                undoButton
+            }
+        }
+    }
+
+    private var undoButton: some View {
+        Button {
+            appModel.undoCardLink()
+        } label: {
+            Label("Undo", systemImage: "arrow.uturn.backward")
+        }
+        .disabled(!appModel.canUndoCardLink)
     }
 }
 

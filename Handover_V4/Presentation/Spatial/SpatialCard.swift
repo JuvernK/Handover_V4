@@ -47,13 +47,16 @@ struct SpatialCardView: View {
                     .frame(width: expandedWidth(for: card), height: 1)
                     .accessibilityHidden(true)
             }
-            CompactSpatialCard(card: card, isExpanded: isExpanded)
+            CompactSpatialCard(card: card, isExpanded: isExpanded,
+                               showsLinkSource: !isExpanded && appModel.hasLinkSource(on: card))
                 .frame(width: roomCompactWidth)
+                .linkableCardTitle()
             if isExpanded {
                 card.view(for: patient)
                     .frame(width: expandedWidth(for: card))
             }
         }
+        .linkableCardRoot(card.rawValue)
     }
 
     private func expandedWidth(for card: ClinicalCard) -> CGFloat {
@@ -103,6 +106,7 @@ private extension ClinicalCard {
 private struct CompactSpatialCard: View {
     let card: ClinicalCard
     let isExpanded: Bool
+    var showsLinkSource = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -124,6 +128,14 @@ private struct CompactSpatialCard: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .dashboardCardSurface(cornerRadius: 16)
+        .overlay {
+            if showsLinkSource {
+                RoundedRectangle(cornerRadius: 16)
+                    .strokeBorder(DashboardTheme.accent, lineWidth: 2)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
         .hoverEffect()
         .accessibilityAddTraits(isExpanded ? .isSelected : [])
     }

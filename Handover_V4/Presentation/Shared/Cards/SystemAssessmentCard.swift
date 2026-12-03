@@ -58,6 +58,7 @@ struct SystemsAssessmentCard: View {
                 ) {
                     ForEach(patient.systems) { system in
                         SystemRow(assessment: system)
+                            .linkableItem(system.id)
                     }
                 }
                 .padding(.vertical, 4)

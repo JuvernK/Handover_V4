@@ -18,6 +18,7 @@ struct ImmersiveView: View {
                 content.add(room)
                 content.add(runtime.prepare(room))
                 appModel.immersiveSceneDidLoad()
+                Task { await runtime.startTrackingHead() }
                 frameSubscription = content.subscribe(to: SceneEvents.Update.self) { event in
                     MainActor.assumeIsolated {
                         runtime.update(deltaTime: event.deltaTime, appModel: appModel)
@@ -46,18 +47,26 @@ struct ImmersiveView: View {
                     if let component = point.components[PointOfInterestRuntimeComponent.self] {
                         Attachment(id: component.attachmentTag) {
                             SpatialCardView(poiName: component.cardName, patient: patient)
+                                .environment(\.cardLinkAnchors, runtime.linkAnchors)
                         }
                     }
                 }
             }
         }
         .gesture(SpatialTapGesture().targetedToAnyEntity().onEnded { value in
-            guard !ringDrag.isDragging,
+            guard !ringDrag.isDragging, !runtime.isDraggingCard,
                   let component = value.entity.components[PointOfInterestRuntimeComponent.self],
                   let card = ClinicalCard(rawValue: component.cardName) else { return }
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
                 if appModel.isOrbitActive {
                     appModel.orbit.select(card)
+                } else if appModel.presentationMode == .spatial, appModel.isLinkingItems {
+                    let point = value.convert(value.location3D, from: .local, to: .scene)
+                    switch runtime.linkHit(at: point, on: value.entity, appModel: appModel) {
+                    case .title: appModel.toggleRoomCard(card)
+                    case .item(let item): appModel.selectLinkItem(item)
+                    case nil: break
+                    }
                 } else if appModel.presentationMode == .spatial {
                     appModel.toggleRoomCard(card)
                 }
@@ -76,6 +85,13 @@ struct ImmersiveView: View {
                 if ringDrag.isDragging && appModel.isOrbitActive { appModel.orbit.snap() }
                 ringDrag = OrbitRingDrag()
             })
+        .simultaneousGesture(DragGesture().targetedToAnyEntity()
+            .onChanged { value in
+                let start = value.convert(value.startLocation3D, from: .local, to: .scene)
+                let point = value.convert(value.location3D, from: .local, to: .scene)
+                runtime.dragCard(value.entity, from: start, to: point, appModel: appModel)
+            }
+            .onEnded { _ in runtime.endCardDrag(appModel: appModel) })
         .onChange(of: appModel.isOrbitActive) { _, _ in ringDrag = OrbitRingDrag() }
         .onDisappear {
             frameSubscription?.cancel()

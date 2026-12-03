@@ -23,6 +23,7 @@ struct RelatedBackgroundCard: View {
                                 .font(.system(size: 13))
                                 .foregroundStyle(DashboardTheme.foreground)
                                 .fixedSize(horizontal: false, vertical: true)
+                                .linkableItem("\(patient.id).background.complaint")
                         }
                     }
 
@@ -31,7 +32,8 @@ struct RelatedBackgroundCard: View {
                             title: "Past medical history",
                             systemImage: "cross.case.fill"
                         ) {
-                            BulletList(items: background.pastMedicalHistory)
+                            BulletList(items: background.pastMedicalHistory,
+                                       linkPrefix: "\(patient.id).background.history")
                         }
                     }
 
@@ -40,7 +42,7 @@ struct RelatedBackgroundCard: View {
                             title: "Social history",
                             systemImage: "house.and.flag.fill"
                         ) {
-                            BulletList(items: background.socialHistory)
+                            BulletList(items: background.socialHistory, linkPrefix: "\(patient.id).background.social")
                         }
                     }
 
@@ -49,7 +51,8 @@ struct RelatedBackgroundCard: View {
                             title: "Relevant context",
                             systemImage: "info.circle.fill"
                         ) {
-                            BulletList(items: background.relevantContext)
+                            BulletList(items: background.relevantContext,
+                                       linkPrefix: "\(patient.id).background.context")
                         }
                     }
                 }
@@ -101,10 +104,11 @@ private struct BackgroundSection<Content: View>: View {
 
 private struct BulletList: View {
     let items: [String]
+    let linkPrefix: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 HStack(alignment: .top, spacing: 8) {
                     Circle()
                         .fill(.secondary.opacity(0.5))
@@ -116,6 +120,7 @@ private struct BulletList: View {
                         .foregroundStyle(DashboardTheme.foreground)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .linkableItem("\(linkPrefix).\(index)")
             }
         }
     }

@@ -14,6 +14,18 @@ struct SharePlayReplicaTests {
         return replica
     }
 
+    private func publish(_ snapshot: SharedHandoverSnapshot,
+                         from replica: inout SharedHandoverReplica) throws -> SharedHandoverMessage {
+        let message = replica.localChange(snapshot)
+        return try #require(message)
+    }
+
+    private func receive(_ message: SharedHandoverMessage,
+                         at replica: inout SharedHandoverReplica) throws -> SharedHandoverSnapshot {
+        let snapshot = replica.receive(message)
+        return try #require(snapshot)
+    }
+
     @Test func nothingIsSentOutsideASession() {
         var idle = SharedHandoverReplica()
         let outgoing = idle.localChange(SharedHandoverSnapshot(mode: .spatial, isOrbitViewEnabled: true))
@@ -94,5 +106,163 @@ struct SharePlayReplicaTests {
         #expect(message.snapshot.dashboard.expandedConcerns == ["sys-resp"])
         #expect(message.snapshot.dashboardOrder.order.first == .recommendation)
         #expect(message.version.count == 3 && message.version.joinedAt == early)
+        #expect(message.snapshot.links.isEmpty && message.snapshot.roomCardOffsets.isEmpty)
+        #expect(message.snapshot.linkSources.isEmpty && message.snapshot.linkCreations.isEmpty)
+    }
+
+    @Test func linksTravelWithTheSnapshotAndUnknownFieldsAreIgnored() throws {
+        let json = """
+        {"isImmersed":true,"mode":"spatial","isOrbitViewEnabled":false,
+        "collapsedSpatialCards":[],"dashboard":{"expandedSections":[],"expandedConcerns":[]},
+        "dashboardOrder":{"order":["situation","background","assessment","recommendation"]},
+        "links":[{"source":"p2-vital-5","target":"p2-lab-3"}],"roomCardOffsets":{"Plan":[0.25,0,-0.5]},
+        "addedByALaterBuild":1}
+        """
+        let snapshot = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: Data(json.utf8))
+        #expect(snapshot.links == [CardLink(source: "p2-vital-5", target: "p2-lab-3")])
+        #expect(snapshot.roomCardOffsets == ["Plan": [0.25, 0, -0.5]])
+        let roundTrip = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: JSONEncoder().encode(snapshot))
+        #expect(roundTrip == snapshot)
+    }
+
+    @Test func aLinkReachesTheOtherDeviceAndALateJoiner() throws {
+        let link = CardLink(source: "p2-lab-3", target: "p2-plan-2")
+        var author = replica(alice, joinedAt: early, showing: SharedHandoverSnapshot(mode: .spatial))
+        var viewer = replica(bob, joinedAt: early.addingTimeInterval(5))
+        let sent = author.localChange(SharedHandoverSnapshot(mode: .spatial, links: [link]))
+        let message = try #require(sent)
+        let applied = viewer.receive(message)
+        #expect(applied?.links == [link])
+
+        var joiner = replica(UUID(), joinedAt: early.addingTimeInterval(10))
+        let catchUp = try #require(author.catchUp)
+        let joined = joiner.receive(catchUp)
+        #expect(joined?.links == [link])
+    }
+
+    @Test func aPeerSeesTheStartThenTheArrowThenTheRestoredStart() throws {
+        let start = "p2-lab-3"
+        let author = AppModel()
+        author.presentationMode = .spatial
+        author.useLinkParticipant(alice)
+        author.isLinkingItems = true
+        let viewer = AppModel()
+        viewer.useLinkParticipant(bob)
+        var authorReplica = replica(alice, joinedAt: early, showing: author.currentSnapshot)
+        var viewerReplica = replica(bob, joinedAt: early.addingTimeInterval(5), showing: viewer.currentSnapshot)
+
+        author.selectLinkItem(start)
+        let selection = try publish(author.currentSnapshot, from: &authorReplica)
+        viewer.apply(try receive(selection, at: &viewerReplica))
+        #expect(viewer.cardLinks.isEmpty && viewer.isRemoteLinkSource(start))
+
+        author.changeLinkStart()
+        let changeStart = try publish(author.currentSnapshot, from: &authorReplica)
+        viewer.apply(try receive(changeStart, at: &viewerReplica))
+        #expect(!viewer.isRemoteLinkSource(start))
+        author.selectLinkItem(start)
+
+        author.selectLinkItem("p2-plan-2")
+        let creation = try publish(author.currentSnapshot, from: &authorReplica)
+        viewer.apply(try receive(creation, at: &viewerReplica))
+        #expect(viewer.cardLinks.count == 1 && !viewer.isRemoteLinkSource(start))
+
+        author.undoCardLink()
+        let undo = try publish(author.currentSnapshot, from: &authorReplica)
+        let decoded = try JSONDecoder().decode(SharedHandoverMessage.self, from: JSONEncoder().encode(undo))
+        viewer.apply(try receive(decoded, at: &viewerReplica))
+        #expect(viewer.cardLinks.isEmpty && viewer.isRemoteLinkSource(start))
+        #expect(viewerReplica.receive(creation) == nil)
+
+        let catchUp = try #require(authorReplica.catchUp)
+        var joiner = replica(UUID(), joinedAt: early.addingTimeInterval(10))
+        let joined = try receive(catchUp, at: &joiner)
+        #expect(joined.links.isEmpty && joined.linkSources == [alice: start])
+    }
+
+    @Test(arguments: [true, false])
+    func concurrentCardExpansionAndLinkUndoBothReachTheOtherDevice(authorJoinedFirst: Bool) throws {
+        let link = CardLink(source: "p2-lab-3", target: "p2-plan-2")
+        let initial = SharedHandoverSnapshot(mode: .spatial, collapsedSpatialCards: ["Plan"], links: [link])
+        let late = early.addingTimeInterval(5)
+        var author = replica(alice, joinedAt: authorJoinedFirst ? early : late, showing: initial)
+        var viewer = replica(bob, joinedAt: authorJoinedFirst ? late : early, showing: initial)
+        var undone = initial
+        undone.links = []
+        undone.linkSources = [alice: link.source]
+        var expanded = initial
+        expanded.collapsedSpatialCards = []
+        let undo = try publish(undone, from: &author)
+        let openCard = try publish(expanded, from: &viewer)
+        _ = author.receive(openCard)
+        _ = viewer.receive(undo)
+        #expect(author.shared == viewer.shared)
+        #expect(author.shared.links.isEmpty && author.shared.collapsedSpatialCards.isEmpty)
+        #expect(author.shared.linkSources == [alice: link.source])
+    }
+
+    @Test func concurrentParticipantsCanEachSelectAndCreateALink() throws {
+        let aliceLink = CardLink(source: "p2-lab-3", target: "p2-plan-2")
+        let bobLink = CardLink(source: "p2-vital-5", target: "p2-lab-3")
+        let initial = SharedHandoverSnapshot(mode: .spatial)
+        var first = replica(alice, joinedAt: early, showing: initial)
+        var second = replica(bob, joinedAt: early.addingTimeInterval(5), showing: initial)
+        var aliceDraft = initial
+        aliceDraft.linkSources = [alice: aliceLink.source]
+        var bobDraft = initial
+        bobDraft.linkSources = [bob: bobLink.source]
+        let aliceSelection = try publish(aliceDraft, from: &first)
+        let bobSelection = try publish(bobDraft, from: &second)
+        _ = first.receive(bobSelection)
+        _ = second.receive(aliceSelection)
+        #expect(first.shared == second.shared)
+        #expect(first.shared.linkSources == [alice: aliceLink.source, bob: bobLink.source])
+
+        var aliceResult = first.shared
+        aliceResult.links = [aliceLink]
+        aliceResult.linkSources[alice] = nil
+        var bobResult = second.shared
+        bobResult.links = [bobLink]
+        bobResult.linkSources[bob] = nil
+        let aliceCreation = try publish(aliceResult, from: &first)
+        let bobCreation = try publish(bobResult, from: &second)
+        _ = first.receive(bobCreation)
+        _ = second.receive(aliceCreation)
+        #expect(first.shared == second.shared)
+        #expect(Set(first.shared.links) == [aliceLink, bobLink] && first.shared.linkSources.isEmpty)
+    }
+
+    @Test func undoPreservesSomeoneElsesConcurrentCreationOfTheSameArrow() throws {
+        let source = "p2-lab-3"
+        let destination = "p2-plan-2"
+        let link = CardLink(source: source, target: destination)
+        let author = AppModel()
+        author.presentationMode = .spatial
+        author.useLinkParticipant(alice)
+        author.isLinkingItems = true
+        let coauthor = AppModel()
+        coauthor.presentationMode = .spatial
+        coauthor.useLinkParticipant(bob)
+        coauthor.isLinkingItems = true
+        var first = replica(alice, joinedAt: early, showing: author.currentSnapshot)
+        var second = replica(bob, joinedAt: early.addingTimeInterval(5), showing: coauthor.currentSnapshot)
+
+        author.selectLinkItem(source)
+        author.selectLinkItem(destination)
+        let firstCreation = try publish(author.currentSnapshot, from: &first)
+        coauthor.selectLinkItem(source)
+        coauthor.selectLinkItem(destination)
+        let secondCreation = try publish(coauthor.currentSnapshot, from: &second)
+        author.undoCardLink()
+        let undo = try publish(author.currentSnapshot, from: &first)
+
+        author.apply(try receive(secondCreation, at: &first))
+        coauthor.apply(try receive(undo, at: &second))
+        #expect(second.receive(firstCreation) == nil)
+        #expect(first.shared == second.shared)
+        #expect(author.cardLinks == [link] && author.linkSource == source)
+        #expect(coauthor.cardLinks == [link] && coauthor.canUndoCardLink)
+        coauthor.undoCardLink()
+        #expect(coauthor.cardLinks.isEmpty && coauthor.linkSource == source)
     }
 }
