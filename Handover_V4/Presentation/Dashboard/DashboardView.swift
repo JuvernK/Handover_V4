@@ -57,9 +57,3 @@ private struct EmptyDashboardState: View {
     DashboardView()
         .environment(appModel)
 }
-
-#Preview("Dashboard, BED-04") {
-    let appModel = AppModel(initialBedNumber: "BED-04")
-    DashboardView()
-        .environment(appModel)
-}

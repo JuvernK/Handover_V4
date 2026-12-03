@@ -27,7 +27,7 @@ struct PatientDataTests {
 
     @Test(arguments: [
         ("John Mitchell", "JM"),
-        ("Margaret Brown", "MB"),
+        ("Lim Wei Jian", "LJ"),
         ("Cher", "CH"),
         ("", "?")
     ])

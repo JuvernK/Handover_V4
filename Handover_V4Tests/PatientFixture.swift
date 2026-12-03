@@ -2,7 +2,6 @@ import Foundation
 @testable import Handover_V4
 
 extension Patient {
-    /// The first bundled case with one top-level JSON key replaced, for tests that need edge-case data.
     static func fixture(replacing key: String, with value: Any) throws -> Patient {
         guard let patient = try PatientDataLoader.load().first else { throw FixtureError.noBundledPatient }
         let encoder = JSONEncoder()

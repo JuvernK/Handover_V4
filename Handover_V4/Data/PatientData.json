@@ -425,12 +425,6 @@
       ],
       "plan": [
         {
-          "id": "p1-plan-1",
-          "task": "Wean noradrenaline, target off if MAP stable",
-          "dueTime": "2026-04-28T10:00:00+10:00",
-          "priority": "urgent"
-        },
-        {
           "id": "p1-plan-2",
           "task": "Potassium replacement per sliding scale, target above 4.0 millimoles per litre",
           "dueTime": "2026-04-28T07:30:00+10:00",
@@ -447,6 +441,12 @@
           "task": "Continue insulin infusion, next BSL check (every 2 hours)",
           "dueTime": "2026-04-28T08:55:00+10:00",
           "priority": "routine"
+        },
+        {
+          "id": "p1-plan-1",
+          "task": "Wean noradrenaline, target off if MAP stable",
+          "dueTime": "2026-04-28T10:00:00+10:00",
+          "priority": "urgent"
         },
         {
           "id": "p1-plan-5",
@@ -625,7 +625,7 @@
         "situation": "Stable in the Intensive Care Unit (ICU) after liver transplant, with a low tacrolimus trough and ongoing graft perfusion and infection surveillance.",
         "background": "Transplant followed end-stage liver disease from non-alcoholic steatohepatitis (NASH), with type 2 diabetes mellitus, hypertension and a documented latex allergy.",
         "assessment": "Alanine aminotransferase (ALT) is falling but still raised (420 units per litre). The tacrolimus trough is 6.2 nanograms per millilitre, below the target of 8 to 12, and has risen from 5.8. The International Normalised Ratio (INR) is raised (2.1) and haemoglobin is low (9.1 grams per decilitre). Creatinine is stable at 112 micromoles per litre against a baseline of 110.",
-        "recommendation": "Priorities are tacrolimus dose review by the pharmacist, the hepatic artery Doppler at 10:00, and chasing the blood culture and serum galactomannan results."
+        "recommendation": "Priorities are tacrolimus dose review by the pharmacist, insulin infusion review now the feed has stopped, the hepatic artery Doppler at 10:00, and chasing the blood culture and serum galactomannan results."
       },
       "avatarImageName": null,
       "icuAdmissionDate": "2026-04-25T14:00:00+10:00",
@@ -888,7 +888,7 @@
           "name": "Creatinine",
           "value": "112",
           "unit": "µmol/L",
-          "status": "normal",
+          "status": "warning",
           "trend": "stable",
           "timestamp": "2026-04-28T06:30:00+10:00",
           "previousValue": "111",
@@ -995,7 +995,7 @@
         {
           "id": "p4-sys-5",
           "system": "gastrointestinal",
-          "summary": "T-tube draining green bile, 120 millilitres, and Jackson-Pratt (JP) drains combined 60 millilitres serosanguinous, both over the last 12 hours. Nasogastric tube removed at 05:00 and feed stopped. Oral diet tolerated since 06:00, medicines now by mouth. Abdominal wound dressing dry and intact.",
+          "summary": "T-tube draining green bile, 120 millilitres, and Jackson-Pratt (JP) drains combined 60 millilitres serosanguinous, both over the last 12 hours. Nasogastric tube removed at 05:00 and feed stopped. Oral diet tolerated since 06:00, enteral medicines now by mouth. Abdominal wound dressing dry and intact.",
           "concerns": [
             "Watch JP drain output for haemorrhage"
           ]

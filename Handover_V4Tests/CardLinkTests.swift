@@ -85,7 +85,7 @@ struct CardLinkTests {
         let model = linkingModel()
         model.toggleRoomCard(.plan)
         model.selectLinkItem(creatinine)
-        model.selectLinkItem("p1-lab-4")
+        model.selectLinkItem("p1-lab-1")
         #expect(model.linkSource == creatinine && model.cardLinks.isEmpty)
         #expect(!model.isCardExpanded(ClinicalCard.plan.rawValue))
         model.toggleRoomCard(.plan)
@@ -173,7 +173,7 @@ struct CardLinkItemCardTests {
         #expect(model.card(forLinkItem: "p1.situation.diagnosis") == .situation)
         #expect(model.card(forLinkItem: "p1.background.history.0") == .background)
         #expect(model.card(forLinkItem: "p1.escalation.trigger.99") == nil)
-        #expect(model.card(forLinkItem: "p3.escalation.trigger.1") == nil)
+        #expect(model.card(forLinkItem: "p4.escalation.trigger.1") == nil)
         #expect(model.card(forLinkItem: "unknown") == nil)
     }
 }
