@@ -1030,6 +1030,12 @@
           "priority": "routine"
         },
         {
+          "id": "p4-plan-8",
+          "task": "Review insulin infusion now enteral feed has stopped: BSL every 2 hours, plan switch to subcutaneous insulin with meals",
+          "dueTime": "2026-04-28T08:55:00+10:00",
+          "priority": "urgent"
+        },
+        {
           "id": "p4-plan-3",
           "task": "Chase blood culture final result and serum galactomannan; Infectious Diseases review if positive",
           "dueTime": "2026-04-28T09:00:00+10:00",
@@ -1039,12 +1045,6 @@
           "id": "p4-plan-4",
           "task": "Hepatic artery Doppler, alert surgeon if RI below 0.5, tardus parvus waveform or absent arterial flow",
           "dueTime": "2026-04-28T10:00:00+10:00",
-          "priority": "urgent"
-        },
-        {
-          "id": "p4-plan-8",
-          "task": "Review insulin infusion now enteral feed has stopped: BSL every 2 hours, plan switch to subcutaneous insulin with meals",
-          "dueTime": "2026-04-28T08:55:00+10:00",
           "priority": "urgent"
         },
         {
