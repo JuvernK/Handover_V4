@@ -3,10 +3,9 @@ import simd
 import Testing
 
 struct RoomSpatialTemplateTests {
-    /// Floor of the ICU model in immersive space metres, from the `FloorTile` extent placed by `Immersive.usda`.
+    // Metres, from the `FloorTile` and `HospitalBed` extents as placed by `Immersive.usda`.
     private let floorX = -3.78...2.22
     private let floorZ = -4.25...1.75
-    /// Foot of the bed, from the `HospitalBed` extent and its offset in `Immersive.usda`.
     private let bedFootZ = -0.36
 
     @Test func participantsGatherAtTheBedOnlyWhileRoomCardsShow() {

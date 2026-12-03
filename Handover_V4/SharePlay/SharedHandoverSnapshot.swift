@@ -14,7 +14,6 @@ struct SharedHandoverSnapshot: Codable, Equatable, Sendable {
     var linkSources: [UUID: String] = [:]
     var linkCreations: [CardLink: Set<UUID>] = [:]
 
-    /// The room cards are on show, so participants gather at the bed rather than in front of the Dashboard window.
     var showsRoomCards: Bool { isImmersed && mode == .spatial }
 
     var withoutCardLinks: Self {
