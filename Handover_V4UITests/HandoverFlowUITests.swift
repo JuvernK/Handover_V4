@@ -77,7 +77,7 @@ final class HandoverFlowUITests: XCTestCase {
         let startStatus = app.staticTexts["link-start-status"]
         XCTAssertTrue(startStatus.waitForExistence(timeout: 5))
         XCTAssertEqual(startStatus.label, "Choose a start item")
-        XCTAssertFalse(app.buttons["Change start"].isEnabled)
+        XCTAssertFalse(app.buttons["Change start"].exists)
         XCTAssertFalse(app.buttons["Undo"].isEnabled)
         tap(app.switches["Orbit view"])
         XCTAssertTrue(linkItems.waitForNonExistence(timeout: 5))

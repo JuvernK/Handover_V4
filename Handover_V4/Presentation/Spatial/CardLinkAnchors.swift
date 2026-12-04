@@ -138,7 +138,7 @@ private struct LinkableItem: ViewModifier {
                 .accessibilityAddTraits(isSource ? .isSelected : [])
                 .accessibilityActions {
                     if canSelect {
-                        Button("Link") { appModel.selectLinkItem(id) }
+                        Button(appModel.linkSource == id ? "Cancel start" : "Link") { appModel.selectLinkItem(id) }
                     }
                 }
         } else {
