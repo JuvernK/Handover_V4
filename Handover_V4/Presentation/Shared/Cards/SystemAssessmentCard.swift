@@ -3,7 +3,7 @@ import SwiftUI
 struct SystemsAssessmentCard: View {
     let patient: Patient
     var isHandoverSidebar = false
-    var expandedConcerns: Binding<Set<String>> = .constant([])
+    var collapsedConcerns: Binding<Set<String>> = .constant([])
 
     var body: some View {
         if isHandoverSidebar {
@@ -68,12 +68,12 @@ struct SystemsAssessmentCard: View {
 
     private func concernsExpanded(for assessment: SystemAssessment) -> Binding<Bool> {
         Binding {
-            expandedConcerns.wrappedValue.contains(assessment.id)
+            !collapsedConcerns.wrappedValue.contains(assessment.id)
         } set: { isExpanded in
             if isExpanded {
-                expandedConcerns.wrappedValue.insert(assessment.id)
+                collapsedConcerns.wrappedValue.remove(assessment.id)
             } else {
-                expandedConcerns.wrappedValue.remove(assessment.id)
+                collapsedConcerns.wrappedValue.insert(assessment.id)
             }
         }
     }

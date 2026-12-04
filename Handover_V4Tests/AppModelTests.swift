@@ -39,7 +39,7 @@ struct AppModelTests {
         let model = AppModel()
         model.presentationMode = .spatial
         model.toggleRoomCard(.labs)
-        model.dashboard.toggleAll()
+        model.dashboard.setExpanded(false, for: .assessment)
         model.presentationMode = .dashboard
         #expect(model.dashboard == DashboardPresentationState())
         model.presentationMode = .spatial
@@ -115,11 +115,11 @@ struct AppModelTests {
 
     @Test func dashboardConcernsAreSharedAndResetOnEntry() {
         let model = AppModel()
-        model.dashboard.expandedConcerns.insert("sys-resp")
-        #expect(model.currentSnapshot.dashboard.expandedConcerns == ["sys-resp"])
+        model.dashboard.collapsedConcerns.insert("sys-resp")
+        #expect(model.currentSnapshot.dashboard.collapsedConcerns == ["sys-resp"])
         model.presentationMode = .spatial
         model.presentationMode = .dashboard
-        #expect(model.dashboard.expandedConcerns.isEmpty)
+        #expect(model.dashboard.collapsedConcerns.isEmpty)
     }
 }
 

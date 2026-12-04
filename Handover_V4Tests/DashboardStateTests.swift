@@ -5,46 +5,41 @@ import Testing
 struct DashboardPresentationStateTests {
     private let details = ISBARSectionID.detailSections
 
-    @Test func freshHandoverShowsEveryDetailFromTheIntroduction() {
+    @Test func freshHandoverShowsEveryDetailAndConcernFromTheIntroduction() {
         let state = DashboardPresentationState()
-        #expect(state.allExpanded)
-        #expect(state.focusedSection == .introduction)
-    }
-
-    @Test func allCollapsesThenRestoresOnlyDetailSections() {
-        var state = DashboardPresentationState()
-        state.toggleAll()
-        #expect(state.expandedSections.isEmpty && state.focusedSection == nil)
-        state.toggleAll()
         #expect(state.expandedSections == Set(details))
-        #expect(!state.isExpanded(.introduction))
+        #expect(state.focusedSection == .introduction)
+        #expect(state.collapsedConcerns.isEmpty)
     }
 
-    @Test func railFocusOpensThenClosesASection() {
+    @Test func railFocusNavigatesWithoutClosingASection() {
         var state = DashboardPresentationState()
-        state.toggleAll()
         state.focus(.assessment)
-        #expect(state.expandedSections == [.assessment] && state.focusedSection == .assessment)
+        #expect(state.expandedSections == Set(details) && state.focusedSection == .assessment)
         state.focus(.assessment)
-        #expect(state.expandedSections.isEmpty && state.focusedSection == nil)
+        #expect(state.expandedSections == Set(details) && state.focusedSection == .assessment)
     }
 
-    @Test func sectionsChangeIndependently() {
+    @Test func railFocusOpensACollapsedSection() {
         var state = DashboardPresentationState()
-        state.toggleAll()
+        state.setExpanded(false, for: .background)
         state.focus(.background)
+        #expect(state.isExpanded(.background) && state.focusedSection == .background)
+    }
+
+    @Test func collapsingTheFocusedSectionClearsFocus() {
+        var state = DashboardPresentationState()
         state.focus(.recommendation)
         state.setExpanded(false, for: .recommendation)
-        #expect(state.expandedSections == [.background])
+        #expect(state.expandedSections == [.situation, .background, .assessment])
         #expect(state.focusedSection == nil)
     }
 
     @Test func introductionIsPermanentAndNeverExpands() {
         var state = DashboardPresentationState()
-        state.toggleAll()
         state.setExpanded(true, for: .introduction)
         state.focus(.introduction)
-        #expect(state.expandedSections.isEmpty)
+        #expect(!state.isExpanded(.introduction))
         #expect(state.focusedSection == .introduction)
     }
 }

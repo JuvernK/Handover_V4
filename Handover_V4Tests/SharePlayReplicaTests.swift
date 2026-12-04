@@ -94,7 +94,7 @@ struct SharePlayReplicaTests {
         {"snapshot":{"isImmersed":true,"mode":"spatial","isOrbitViewEnabled":true,
         "orbit":{"card":"Vitals","isExpanded":true},
         "collapsedSpatialCards":["Labs"],
-        "dashboard":{"expandedSections":["assessment"],"focusedSection":"assessment","expandedConcerns":["sys-resp"]},
+        "dashboard":{"expandedSections":["assessment"],"focusedSection":"assessment","collapsedConcerns":["sys-resp"]},
         "dashboardOrder":{"order":["recommendation","situation","background","assessment"]}},
         "version":{"count":3,"joinedAt":1000,"participant":"6F9619FF-8B86-D011-B42D-00C04FC964FF"}}
         """
@@ -103,7 +103,7 @@ struct SharePlayReplicaTests {
         #expect(message.snapshot.orbit == OrbitTarget(card: .vitals, isExpanded: true))
         #expect(message.snapshot.collapsedSpatialCards == ["Labs"])
         #expect(message.snapshot.dashboard.expandedSections == [.assessment])
-        #expect(message.snapshot.dashboard.expandedConcerns == ["sys-resp"])
+        #expect(message.snapshot.dashboard.collapsedConcerns == ["sys-resp"])
         #expect(message.snapshot.dashboardOrder.order.first == .recommendation)
         #expect(message.version.count == 3 && message.version.joinedAt == early)
         #expect(message.snapshot.links.isEmpty && message.snapshot.roomCardOffsets.isEmpty)
@@ -113,7 +113,7 @@ struct SharePlayReplicaTests {
     @Test func linksTravelWithTheSnapshotAndUnknownFieldsAreIgnored() throws {
         let json = """
         {"isImmersed":true,"mode":"spatial","isOrbitViewEnabled":false,
-        "collapsedSpatialCards":[],"dashboard":{"expandedSections":[],"expandedConcerns":[]},
+        "collapsedSpatialCards":[],"dashboard":{"expandedSections":[],"collapsedConcerns":[]},
         "dashboardOrder":{"order":["situation","background","assessment","recommendation"]},
         "links":[{"source":"p1-vital-5","target":"p1-lab-3"}],"roomCardOffsets":{"Plan":[0.25,0,-0.5]},
         "addedByALaterBuild":1}
