@@ -28,6 +28,7 @@ struct CardLinkTests {
         model.selectLinkItem("p1-lab-3")
         model.selectLinkItem("p1-lab-3")
         #expect(model.cardLinks.isEmpty && model.linkSource == nil)
+        #expect(model.currentSnapshot.linkSources.isEmpty)
     }
 
     @Test func duplicatesAreIgnoredButTheReverseDirectionIsKept() {
@@ -39,7 +40,7 @@ struct CardLinkTests {
         model.selectLinkItem(plan)
         #expect(model.cardLinks == [link] && model.linkSource == creatinine)
 
-        model.changeLinkStart()
+        model.cancelLinkStart()
         model.selectLinkItem(plan)
         model.selectLinkItem(creatinine)
         #expect(model.cardLinks == [link, CardLink(source: plan, target: creatinine)])
@@ -94,11 +95,11 @@ struct CardLinkTests {
         #expect(model.cardLinks == [CardLink(source: creatinine, target: plan)])
     }
 
-    @Test func changingTheStartLetsTheNextPinchPickANewStart() {
+    @Test func cancellingTheStartLetsTheNextPinchPickANewStart() {
         let model = linkingModel()
         model.selectLinkItem(creatinine)
         #expect(model.linkSourceDescription == "Abnormal Labs · Creatinine")
-        model.changeLinkStart()
+        model.selectLinkItem(creatinine)
         #expect(model.linkSource == nil && model.currentSnapshot.linkSources.isEmpty)
         model.selectLinkItem(plan)
         #expect(model.linkSource == plan && model.cardLinks.isEmpty)

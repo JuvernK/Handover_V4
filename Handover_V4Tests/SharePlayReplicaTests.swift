@@ -156,9 +156,9 @@ struct SharePlayReplicaTests {
         viewer.apply(try receive(selection, at: &viewerReplica))
         #expect(viewer.cardLinks.isEmpty && viewer.isRemoteLinkSource(start))
 
-        author.changeLinkStart()
-        let changeStart = try publish(author.currentSnapshot, from: &authorReplica)
-        viewer.apply(try receive(changeStart, at: &viewerReplica))
+        author.selectLinkItem(start)
+        let cancellation = try publish(author.currentSnapshot, from: &authorReplica)
+        viewer.apply(try receive(cancellation, at: &viewerReplica))
         #expect(!viewer.isRemoteLinkSource(start))
         author.selectLinkItem(start)
 

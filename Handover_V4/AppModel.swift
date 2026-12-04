@@ -40,7 +40,7 @@ class AppModel {
     private let linkItems: [String: CardLinkItem]
     private(set) var roomCardOffsets: [String: SIMD3<Float>] = [:]
     var isLinkingItems = false {
-        didSet { if !isLinkingItems { changeLinkStart() } }
+        didSet { if !isLinkingItems { cancelLinkStart() } }
     }
     var linkSource: String? { linkSources[linkParticipant] }
 
@@ -112,7 +112,7 @@ class AppModel {
         cardLinks.removeAll()
         linkCreations.removeAll()
         lastCreatedLink = nil
-        changeLinkStart()
+        cancelLinkStart()
     }
 
     func immersiveSceneDidLoad() {
@@ -183,7 +183,7 @@ class AppModel {
         cardLinks = snapshot.links
         linkSources = snapshot.linkSources
         linkCreations = snapshot.linkCreations
-        if !isLinkingItems { changeLinkStart() }
+        if !isLinkingItems { cancelLinkStart() }
         roomCardOffsets = snapshot.roomCardOffsets
         if let target = snapshot.orbit {
             orbit.adopt(target)
@@ -263,7 +263,7 @@ extension AppModel {
             linkSources[linkParticipant] = item
             return
         }
-        changeLinkStart()
+        cancelLinkStart()
         guard source != item else { return }
         let link = CardLink(source: source, target: item)
         let creation = UUID()
@@ -272,7 +272,7 @@ extension AppModel {
         lastCreatedLink = (link, creation)
     }
 
-    func changeLinkStart() {
+    func cancelLinkStart() {
         linkSources[linkParticipant] = nil
     }
 

@@ -107,21 +107,14 @@ private struct CardLinkControls: View {
                 .accessibilityIdentifier("link-start-status")
 
             if appModel.linkSource != nil {
-                Text("Choose an item on another card")
+                Text("Choose an item on another card,\nor tap the start again to cancel")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
-            HStack(spacing: 16) {
-                Button {
-                    appModel.changeLinkStart()
-                } label: {
-                    Label("Change start", systemImage: "arrow.left.arrow.right")
-                }
-                .disabled(appModel.linkSource == nil)
-
-                undoButton
-            }
+            undoButton
         }
     }
 
