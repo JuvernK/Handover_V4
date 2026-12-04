@@ -152,6 +152,12 @@ struct PatientDashboardView: View {
                 withAnimation(.snappy(duration: 0.3)) {
                     board.moveSection(source, toPositionOf: section)
                 }
+            },
+            canMove: { board.canMoveSection(section, by: $0) },
+            onMove: { offset in
+                withAnimation(.snappy(duration: 0.3)) {
+                    _ = board.moveSection(section, by: offset)
+                }
             }
         )
         .id(section)
@@ -276,6 +282,8 @@ private struct ISBARSectionView: View {
     @Binding var isExpanded: Bool
     let drag: DashboardSectionDrag
     let onDrop: (ISBARSectionID) -> Bool
+    let canMove: (Int) -> Bool
+    let onMove: (Int) -> Void
     @State private var isTargeted = false
 
     var body: some View {
@@ -355,6 +363,14 @@ private struct ISBARSectionView: View {
             .contentShape(.hoverEffect, .rect(cornerRadius: 16))
             .hoverEffect(.highlight)
             .accessibilityLabel("Move \(section.title)")
-            .accessibilityHint("Drag onto another section to move to its position.")
+            .accessibilityHint("Drag onto another section to take its position, or use actions to move it.")
+            .accessibilityActions {
+                if canMove(-1) {
+                    Button("Move \(section.title) earlier") { onMove(-1) }
+                }
+                if canMove(1) {
+                    Button("Move \(section.title) later") { onMove(1) }
+                }
+            }
     }
 }
