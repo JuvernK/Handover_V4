@@ -124,7 +124,7 @@ struct PatientDashboardView: View {
 
     private var systems: some View {
         SystemsAssessmentCard(patient: patient, isHandoverSidebar: true,
-                              expandedConcerns: Bindable(appModel).dashboard.expandedConcerns)
+                              collapsedConcerns: Bindable(appModel).dashboard.collapsedConcerns)
     }
 
     private func sectionBoard(availableWidth: CGFloat) -> some View {
@@ -186,27 +186,18 @@ private struct ISBARNavColumn: View {
                 }
                 .buttonStyle(RailButtonStyle(
                     foreground: section.color,
-                    fill: isHighlighted(section) ? section.color.opacity(0.16) : DashboardTheme.glassRaised
+                    fill: isSelected(section) ? section.color.opacity(0.16) : DashboardTheme.glassRaised
                 ))
                 .accessibilityLabel(section.title)
-                .accessibilityValue(presentation.focusedSection == section ? "Selected" : "")
+                .accessibilityValue(isSelected(section) ? "Selected" : "")
             }
-            if !isHorizontal { Divider().frame(width: 24).padding(.vertical, 4) }
-            Button {
-                withAnimation(.snappy(duration: 0.25)) { presentation.toggleAll() }
-            } label: {
-                Text("ALL")
-                    .font(.system(size: 13, weight: .semibold))
-            }
-            .buttonStyle(RailButtonStyle())
-            .accessibilityLabel(presentation.allExpanded ? "Collapse all sections" : "Expand all sections")
         }
         .padding(12)
         .dashboardPanel(cornerRadius: 26)
     }
 
-    private func isHighlighted(_ section: ISBARSectionID) -> Bool {
-        presentation.isExpanded(section) || presentation.focusedSection == section
+    private func isSelected(_ section: ISBARSectionID) -> Bool {
+        presentation.focusedSection == section
     }
 }
 

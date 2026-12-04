@@ -28,14 +28,20 @@ final class HandoverFlowUITests: XCTestCase {
     }
 
     @MainActor
-    func testEnteringTheICUOpensTheDashboard() {
+    func testEnteringTheICUOpensTheDashboardAndItsRailOnlyNavigates() {
         enterICU()
         XCTAssertTrue(app.staticTexts["John Mitchell"].waitForExistence(timeout: 20))
-        let collapseAll = app.buttons["Collapse all sections"]
-        XCTAssertTrue(collapseAll.waitForExistence(timeout: 5))
+        let assessmentRail = app.buttons["Assessment"]
+        XCTAssertTrue(assessmentRail.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["ICU Handover"].waitForNonExistence(timeout: 5))
-        tap(collapseAll)
-        XCTAssertTrue(app.buttons["Expand all sections"].waitForExistence(timeout: 5))
+        let assessmentHeader = app.buttons
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Assessment.")).firstMatch
+        for _ in 0..<2 {
+            tap(assessmentRail)
+            waitFor(assessmentRail, value: "Selected")
+            XCTAssertEqual(assessmentHeader.value as? String, "Expanded")
+            XCTAssertEqual(app.buttons["Background"].value as? String, "")
+        }
         exitICU()
     }
 
@@ -104,6 +110,11 @@ final class HandoverFlowUITests: XCTestCase {
     }
 
     @MainActor
+    private func waitFor(_ element: XCUIElement, value: String) {
+        let matches = expectation(for: NSPredicate(format: "value == %@", value), evaluatedWith: element)
+        wait(for: [matches], timeout: 5)
+    }
+
     private func tap(_ element: XCUIElement) {
         let hittable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: element)
         wait(for: [hittable], timeout: 10)

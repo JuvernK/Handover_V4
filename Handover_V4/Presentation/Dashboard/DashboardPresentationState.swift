@@ -15,32 +15,11 @@ enum ISBARSectionID: String, CaseIterable, Identifiable, Codable, Sendable {
 struct DashboardPresentationState: Codable, Equatable, Sendable {
     private(set) var expandedSections: Set<ISBARSectionID> = Set(ISBARSectionID.detailSections)
     private(set) var focusedSection: ISBARSectionID? = .introduction
-    var expandedConcerns: Set<String> = []
-
-    var allExpanded: Bool {
-        expandedSections == Set(ISBARSectionID.detailSections)
-    }
+    var collapsedConcerns: Set<String> = []
 
     mutating func focus(_ section: ISBARSectionID) {
-        guard section != .introduction else {
-            focusedSection = section
-            return
-        }
-        if isExpanded(section) {
-            setExpanded(false, for: section)
-        } else {
-            setExpanded(true, for: section)
-            focusedSection = section
-        }
-    }
-
-    mutating func toggleAll() {
-        if allExpanded {
-            expandedSections.removeAll()
-            focusedSection = nil
-        } else {
-            expandedSections = Set(ISBARSectionID.detailSections)
-        }
+        setExpanded(true, for: section)
+        focusedSection = section
     }
 
     func isExpanded(_ section: ISBARSectionID) -> Bool {
