@@ -1,6 +1,6 @@
 # Handover V4
 
-Handover V4 is a visionOS research prototype for ICU handover.
+Handover V4 is a visionOS research prototype for ICU handover. The study runs with two participants, one per device, sharing a session through SharePlay. This is the tested setup, not a limit: do not add code or tests that enforce a participant count.
 
 ## Communication
 
