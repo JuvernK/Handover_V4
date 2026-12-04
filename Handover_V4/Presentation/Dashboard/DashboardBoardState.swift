@@ -45,15 +45,11 @@ enum DashboardBoardGeometry {
         let ordered = state.order.compactMap { section in items.first { $0.section == section } }
         var result: [ISBARSectionID: CGRect] = [:]
 
-        for item in ordered {
-            let span = item.span(columns: columns)
-            let size = CGSize(width: columnWidth * CGFloat(span) + gap * CGFloat(span - 1),
-                              height: span == 2 ? item.wideHeight : item.narrowHeight)
-            guard size.height.isFinite, size.height >= 0 else { return [:] }
-            let starts = Array(0...(columns - span))
-            let candidates = starts.map { column -> CGRect in
-                var frame = CGRect(origin: CGPoint(x: CGFloat(column) * (columnWidth + gap),
-                                                   y: 0), size: size)
+        func place(_ span: Int, height: CGFloat) -> CGRect? {
+            let size = CGSize(width: columnWidth * CGFloat(span) + gap * CGFloat(span - 1), height: height)
+            guard size.height.isFinite, size.height >= 0 else { return nil }
+            let candidates = Array(0...(columns - span)).map { column -> CGRect in
+                var frame = CGRect(origin: CGPoint(x: CGFloat(column) * (columnWidth + gap), y: 0), size: size)
                 while let obstacle = result.values.filter({
                     frame.minX < $0.maxX + gap && frame.maxX + gap > $0.minX &&
                     frame.minY < $0.maxY + gap && frame.maxY + gap > $0.minY
@@ -62,9 +58,20 @@ enum DashboardBoardGeometry {
                 }
                 return frame
             }
-            result[item.section] = candidates.min {
-                $0.minY == $1.minY ? $0.minX < $1.minX : $0.minY < $1.minY
+            return candidates.min { $0.minY == $1.minY ? $0.minX < $1.minX : $0.minY < $1.minY }
+        }
+
+        for (index, item) in ordered.enumerated() {
+            let span = item.span(columns: columns)
+            guard var frame = place(span, height: span == 2 ? item.wideHeight : item.narrowHeight) else {
+                return [:]
             }
+            let next = ordered.indices.contains(index + 1) ? ordered[index + 1] : nil
+            if span == 1, columns == 2, next?.span(columns: columns) == 2,
+               result.values.allSatisfy({ $0.maxY + gap <= frame.minY }) {
+                frame = CGRect(x: 0, y: frame.minY, width: width, height: item.wideHeight)
+            }
+            result[item.section] = frame
         }
         return result
     }
