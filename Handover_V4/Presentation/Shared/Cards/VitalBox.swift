@@ -116,11 +116,9 @@ extension Sparkline {
 
 #if DEBUG
 private func previewVital(_ status: VitalStatus) -> VitalSign {
-    let vitals = ["BED-01", "BED-02"].flatMap { Patient.preview($0).vitals }
-    guard let vital = vitals.first(where: { $0.status == status }) else {
-        preconditionFailure("PatientData.json has no \(status) vital")
-    }
-    return vital
+    let vital = Patient.preview("BED-01").vitals[0]
+    return VitalSign(id: vital.id, label: vital.label, value: vital.value, unit: vital.unit, status: status,
+                     timestamp: vital.timestamp, history: vital.history, trend: vital.trend)
 }
 #endif
 

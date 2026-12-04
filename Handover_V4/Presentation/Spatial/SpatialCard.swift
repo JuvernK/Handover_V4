@@ -86,7 +86,7 @@ private extension ClinicalCard {
                 + patient.relatedBackground.displayed.socialHistory.count
                 + patient.relatedBackground.displayed.relevantContext.count
         case .vitals: patient.vitals.count
-        case .infusions: patient.infusions.count
+        case .infusions: patient.infusions.count + patient.medications.count
         case .lines: patient.displayedLines.count
         case .labs: patient.abnormalLabs.count
         case .systems: patient.systems.count

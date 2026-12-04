@@ -10,19 +10,8 @@ struct PatientLengthOfStayTests {
         ("2026-04-25T14:00:00+10:00", 3)
     ])
     func icuDayCountsWardCalendarDaysWhateverTheDeviceTimeZone(admittedAt: String, expectedDay: Int) throws {
-        let patient = try admitted(at: admittedAt)
+        let patient = try Patient.fixture(replacing: "icuAdmissionDate", with: admittedAt)
         #expect(patient.lengthOfStay == expectedDay)
         #expect(patient.lengthOfStayDisplay == "ICU Day \(expectedDay)")
-    }
-
-    private func admitted(at timestamp: String) throws -> Patient {
-        let patient = try #require(PatientDataLoader.load().first)
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        var record = try #require(JSONSerialization.jsonObject(with: encoder.encode(patient)) as? [String: Any])
-        record["icuAdmissionDate"] = timestamp
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try decoder.decode(Patient.self, from: JSONSerialization.data(withJSONObject: record))
     }
 }

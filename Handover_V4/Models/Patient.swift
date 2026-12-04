@@ -24,6 +24,8 @@ struct Patient: Identifiable, Codable, Hashable {
 
     let vitals: [VitalSign]
     let infusions: [Infusion]
+    let medications: [Medication]
+    var fluidBalance: FluidBalance?
     let lines: [LineAccess]
     let labs: [LabResult]
     let systems: [SystemAssessment]
@@ -51,6 +53,32 @@ struct Patient: Identifiable, Codable, Hashable {
         calendar.timeZone = TimeZone(secondsFromGMT: 10 * 60 * 60) ?? .gmt
         return calendar
     }()
+
+    private static let wardClockFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm"
+        formatter.timeZone = wardCalendar.timeZone
+        return formatter
+    }()
+
+    private static let wardDateTimeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "d MMM HH:mm"
+        formatter.timeZone = wardCalendar.timeZone
+        return formatter
+    }()
+
+    static func wardClockTime(_ date: Date) -> String {
+        wardClockFormatter.string(from: date)
+    }
+
+    static func wardDateTime(_ date: Date) -> String {
+        wardDateTimeFormatter.string(from: date)
+    }
+
+    var fluidBalanceLinkID: String { "\(id).vitals.fluidBalance" }
 
     var lengthOfStay: Int {
         let calendar = Patient.wardCalendar
@@ -120,6 +148,41 @@ struct Infusion: Identifiable, Codable, Hashable {
     let isHighAlert: Bool
 }
 
+struct Medication: Identifiable, Codable, Hashable {
+    let id: String
+    let drugName: String
+    let dose: String
+    let route: String
+    let frequency: String
+    let purpose: String
+    let isHighAlert: Bool
+    let notes: String
+}
+
+struct FluidBalance: Codable, Hashable {
+    struct Period: Codable, Hashable {
+        let label: String
+    }
+
+    let period: Period
+    let intakeMl: Int
+    let outputMl: Int
+    let netMl: Int
+    let intake: [FluidEntry]
+    let outputs: [FluidEntry]
+    var urineRateMlPerKgHr: Double?
+}
+
+struct FluidEntry: Codable, Hashable {
+    let label: String
+    let millilitres: Int
+
+    enum CodingKeys: String, CodingKey {
+        case label
+        case millilitres = "mL"
+    }
+}
+
 struct LineAccess: Identifiable, Codable, Hashable {
     let id: String
     let type: String
@@ -133,6 +196,10 @@ struct LabResult: Identifiable, Codable, Hashable {
     let unit: String
     let status: VitalStatus
     let trend: Trend?
+    var previousValue: String?
+    var previousTimestamp: Date?
+    var target: [Double]?
+    var baseline: Double?
 }
 
 struct SystemAssessment: Identifiable, Codable, Hashable {

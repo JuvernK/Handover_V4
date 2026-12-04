@@ -17,12 +17,6 @@ extension Patient {
         .padding()
 }
 
-#Preview("Header, BED-03 (NKDA)") {
-    PatientHeaderView(patient: .preview("BED-03"))
-        .frame(width: 720)
-        .padding()
-}
-
 #Preview("Header, BED-04 (custom code status)") {
     PatientHeaderView(patient: .preview("BED-04"))
         .frame(width: 720)

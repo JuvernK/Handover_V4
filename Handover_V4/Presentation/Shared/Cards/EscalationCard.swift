@@ -73,8 +73,8 @@ private struct MarkedList: View {
         .padding()
 }
 
-#Preview("Escalation, BED-02 (critical)") {
-    EscalationCard(patient: .preview("BED-02"))
+#Preview("Escalation, BED-04") {
+    EscalationCard(patient: .preview("BED-04"))
         .frame(width: 420)
         .padding()
 }

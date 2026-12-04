@@ -115,18 +115,18 @@ struct SharePlayReplicaTests {
         {"isImmersed":true,"mode":"spatial","isOrbitViewEnabled":false,
         "collapsedSpatialCards":[],"dashboard":{"expandedSections":[],"expandedConcerns":[]},
         "dashboardOrder":{"order":["situation","background","assessment","recommendation"]},
-        "links":[{"source":"p2-vital-5","target":"p2-lab-3"}],"roomCardOffsets":{"Plan":[0.25,0,-0.5]},
+        "links":[{"source":"p1-vital-5","target":"p1-lab-3"}],"roomCardOffsets":{"Plan":[0.25,0,-0.5]},
         "addedByALaterBuild":1}
         """
         let snapshot = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: Data(json.utf8))
-        #expect(snapshot.links == [CardLink(source: "p2-vital-5", target: "p2-lab-3")])
+        #expect(snapshot.links == [CardLink(source: "p1-vital-5", target: "p1-lab-3")])
         #expect(snapshot.roomCardOffsets == ["Plan": [0.25, 0, -0.5]])
         let roundTrip = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: JSONEncoder().encode(snapshot))
         #expect(roundTrip == snapshot)
     }
 
     @Test func aLinkReachesTheOtherDeviceAndALateJoiner() throws {
-        let link = CardLink(source: "p2-lab-3", target: "p2-plan-2")
+        let link = CardLink(source: "p1-lab-3", target: "p1-plan-2")
         var author = replica(alice, joinedAt: early, showing: SharedHandoverSnapshot(mode: .spatial))
         var viewer = replica(bob, joinedAt: early.addingTimeInterval(5))
         let sent = author.localChange(SharedHandoverSnapshot(mode: .spatial, links: [link]))
@@ -141,7 +141,7 @@ struct SharePlayReplicaTests {
     }
 
     @Test func aPeerSeesTheStartThenTheArrowThenTheRestoredStart() throws {
-        let start = "p2-lab-3"
+        let start = "p1-lab-3"
         let author = AppModel()
         author.presentationMode = .spatial
         author.useLinkParticipant(alice)
@@ -162,7 +162,7 @@ struct SharePlayReplicaTests {
         #expect(!viewer.isRemoteLinkSource(start))
         author.selectLinkItem(start)
 
-        author.selectLinkItem("p2-plan-2")
+        author.selectLinkItem("p1-plan-2")
         let creation = try publish(author.currentSnapshot, from: &authorReplica)
         viewer.apply(try receive(creation, at: &viewerReplica))
         #expect(viewer.cardLinks.count == 1 && !viewer.isRemoteLinkSource(start))
@@ -182,7 +182,7 @@ struct SharePlayReplicaTests {
 
     @Test(arguments: [true, false])
     func concurrentCardExpansionAndLinkUndoBothReachTheOtherDevice(authorJoinedFirst: Bool) throws {
-        let link = CardLink(source: "p2-lab-3", target: "p2-plan-2")
+        let link = CardLink(source: "p1-lab-3", target: "p1-plan-2")
         let initial = SharedHandoverSnapshot(mode: .spatial, collapsedSpatialCards: ["Plan"], links: [link])
         let late = early.addingTimeInterval(5)
         var author = replica(alice, joinedAt: authorJoinedFirst ? early : late, showing: initial)
@@ -202,8 +202,8 @@ struct SharePlayReplicaTests {
     }
 
     @Test func concurrentParticipantsCanEachSelectAndCreateALink() throws {
-        let aliceLink = CardLink(source: "p2-lab-3", target: "p2-plan-2")
-        let bobLink = CardLink(source: "p2-vital-5", target: "p2-lab-3")
+        let aliceLink = CardLink(source: "p1-lab-3", target: "p1-plan-2")
+        let bobLink = CardLink(source: "p1-vital-5", target: "p1-lab-3")
         let initial = SharedHandoverSnapshot(mode: .spatial)
         var first = replica(alice, joinedAt: early, showing: initial)
         var second = replica(bob, joinedAt: early.addingTimeInterval(5), showing: initial)
@@ -233,8 +233,8 @@ struct SharePlayReplicaTests {
     }
 
     @Test func undoPreservesSomeoneElsesConcurrentCreationOfTheSameArrow() throws {
-        let source = "p2-lab-3"
-        let destination = "p2-plan-2"
+        let source = "p1-lab-3"
+        let destination = "p1-plan-2"
         let link = CardLink(source: source, target: destination)
         let author = AppModel()
         author.presentationMode = .spatial

@@ -25,8 +25,11 @@ struct BlankPlaceholderTests {
         #expect(LineAccess(id: "b", type: "Arterial line", location: "").displayedType == "Arterial line")
     }
 
-    @Test func bed05MissingCreatinineIsNotReportedAsNormal() throws {
-        let patient = try #require(PatientDataLoader.load().first { $0.bedNumber == "BED-05" })
+    @Test func missingCreatinineIsNotReportedAsNormal() throws {
+        let patient = try Patient.fixture(replacing: "labs", with: [
+            ["id": "a", "name": "Sodium", "value": "139", "unit": "mmol/L", "status": "normal"],
+            ["id": "b", "name": "Creatinine", "value": "", "unit": "µmol/L", "status": "normal"]
+        ])
 
         #expect(patient.abnormalLabs.map(\.name) == ["Creatinine"])
     }

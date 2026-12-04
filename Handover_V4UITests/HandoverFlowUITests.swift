@@ -30,7 +30,7 @@ final class HandoverFlowUITests: XCTestCase {
     @MainActor
     func testEnteringTheICUOpensTheDashboard() {
         enterICU()
-        XCTAssertTrue(app.staticTexts["Sarah Chen"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["John Mitchell"].waitForExistence(timeout: 20))
         let collapseAll = app.buttons["Collapse all sections"]
         XCTAssertTrue(collapseAll.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["ICU Handover"].waitForNonExistence(timeout: 5))

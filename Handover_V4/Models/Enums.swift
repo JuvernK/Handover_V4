@@ -39,6 +39,7 @@ enum BodySystem: String, Codable, CaseIterable {
     case cardiovascular
     case renal
     case gastrointestinal
+    case endocrine
     case skin
     case infection
 
@@ -49,6 +50,7 @@ enum BodySystem: String, Codable, CaseIterable {
         case .cardiovascular:   return "Cardiovascular"
         case .renal:            return "Renal / GU"
         case .gastrointestinal: return "Gastrointestinal"
+        case .endocrine:        return "Endocrine"
         case .skin:             return "Skin / Wound"
         case .infection:        return "Infection"
         }

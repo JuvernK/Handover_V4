@@ -25,27 +25,40 @@ struct ListCardScaffold<Item: Identifiable, Tile: View, Row: View>: View {
     var tileMinimumWidth: CGFloat = 240
     @ViewBuilder let tile: (Item) -> Tile
     @ViewBuilder let row: (Item) -> Row
-    @Environment(\.isDashboardSurface) private var isDashboardSurface
 
     var body: some View {
         CardScaffold(title: title, systemImage: systemImage, badge: badge) {
             if items.isEmpty {
                 empty.padding(16)
-            } else if isDashboardSurface {
-                DashboardTileGrid(items: items, minimumWidth: tileMinimumWidth, content: tile)
-                    .padding(16)
             } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        row(item)
-                            .linkableItem(String(describing: item.id))
-                        if index < items.count - 1 {
-                            Divider().padding(.horizontal, 16)
-                        }
+                CardItemList(items: items, tileMinimumWidth: tileMinimumWidth, tile: tile, row: row)
+            }
+        }
+    }
+}
+
+struct CardItemList<Item: Identifiable, Tile: View, Row: View>: View {
+    let items: [Item]
+    var tileMinimumWidth: CGFloat = 240
+    @ViewBuilder let tile: (Item) -> Tile
+    @ViewBuilder let row: (Item) -> Row
+    @Environment(\.isDashboardSurface) private var isDashboardSurface
+
+    var body: some View {
+        if isDashboardSurface {
+            DashboardTileGrid(items: items, minimumWidth: tileMinimumWidth, content: tile)
+                .padding(16)
+        } else {
+            VStack(spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    row(item)
+                        .linkableItem(String(describing: item.id))
+                    if index < items.count - 1 {
+                        Divider().padding(.horizontal, 16)
                     }
                 }
-                .padding(.vertical, 8)
             }
+            .padding(.vertical, 8)
         }
     }
 }

@@ -10,13 +10,21 @@ struct VitalsCard: View {
 
     var body: some View {
         CardScaffold(title: "Vitals (Past 12 hrs)", systemImage: "waveform.path.ecg", badge: .assessment) {
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(patient.vitals) { vital in
-                    VitalBox(vital: vital)
-                        .linkableItem(vital.id)
+            VStack(alignment: .leading, spacing: 0) {
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(patient.vitals) { vital in
+                        VitalBox(vital: vital)
+                            .linkableItem(vital.id)
+                    }
+                }
+                .padding(16)
+                if let balance = patient.fluidBalance {
+                    Divider().padding(.horizontal, 16)
+                    FluidBalanceSummary(balance: balance)
+                        .padding(16)
+                        .linkableItem(patient.fluidBalanceLinkID)
                 }
             }
-            .padding(16)
         }
         .hoverEffect()
     }
@@ -28,8 +36,8 @@ struct VitalsCard: View {
         .padding()
 }
 
-#Preview("Vitals, BED-02 (critical)") {
-    VitalsCard(patient: .preview("BED-02"))
+#Preview("Vitals, BED-04") {
+    VitalsCard(patient: .preview("BED-04"))
         .frame(width: 600)
         .padding()
 }

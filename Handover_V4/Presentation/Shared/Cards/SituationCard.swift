@@ -9,6 +9,7 @@ struct SituationCard: View {
                 Text(patient.diagnosis)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(DashboardTheme.foreground)
+                    .fixedSize(horizontal: false, vertical: true)
                     .linkableItem("\(patient.id).situation.diagnosis")
 
                 HStack(spacing: 8) {
@@ -40,8 +41,8 @@ struct SituationCard: View {
         .padding()
 }
 
-#Preview("Situation, BED-02") {
-    SituationCard(patient: .preview("BED-02"))
+#Preview("Situation, BED-04") {
+    SituationCard(patient: .preview("BED-04"))
         .frame(width: 420)
         .padding()
 }

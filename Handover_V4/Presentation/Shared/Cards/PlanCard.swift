@@ -96,15 +96,8 @@ private struct PlanRow: View {
 extension PlanItem {
     var isBlank: Bool { !task.isNotBlank }
 
-    private static let wardClockFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        formatter.timeZone = Patient.wardCalendar.timeZone
-        return formatter
-    }()
-
     var dueTimeDisplay: String? {
-        dueTime.map(Self.wardClockFormatter.string(from:))
+        dueTime.map(Patient.wardClockTime)
     }
 }
 

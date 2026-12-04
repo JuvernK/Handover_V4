@@ -157,6 +157,7 @@ private extension BodySystem {
         case .cardiovascular:   return "heart.fill"
         case .renal:            return "drop.fill"
         case .gastrointestinal: return "fork.knife"
+        case .endocrine:        return "syringe.fill"
         case .skin:             return "hand.raised.fill"
         case .infection:        return "bandage.fill"
         }
@@ -169,8 +170,8 @@ private extension BodySystem {
         .padding()
 }
 
-#Preview("Systems, BED-02") {
-    SystemsAssessmentCard(patient: .preview("BED-02"))
+#Preview("Systems, BED-04") {
+    SystemsAssessmentCard(patient: .preview("BED-04"))
         .frame(width: 600)
         .padding()
 }

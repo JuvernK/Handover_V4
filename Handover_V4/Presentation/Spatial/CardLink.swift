@@ -23,7 +23,9 @@ extension Patient {
         }
 
         vitals.forEach { add($0.id, .vitals, $0.label) }
+        if fluidBalance != nil { add(fluidBalanceLinkID, .vitals, "Fluid balance") }
         infusions.forEach { add($0.id, .infusions, $0.drugName) }
+        medications.forEach { add($0.id, .infusions, $0.drugName) }
         displayedLines.forEach { add($0.id, .lines, $0.type) }
         abnormalLabs.forEach { add($0.id, .labs, $0.name) }
         systems.forEach { add($0.id, .systems, $0.system.displayName) }

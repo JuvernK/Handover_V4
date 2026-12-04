@@ -48,12 +48,19 @@ struct BlankCardRowTests {
         #expect(assessment.displayedConcerns == ["Rising creatinine"])
     }
 
-    @Test func bed05BlankPlanAndLineRowsAreHidden() throws {
-        let patient = try #require(PatientDataLoader.load().first { $0.bedNumber == "BED-05" })
+    @Test func blankPlanAndLineRowsAreHidden() throws {
+        let withPlan = try Patient.fixture(replacing: "plan", with: [
+            ["id": "a", "task": " ", "dueTime": "2026-04-28T08:00:00+10:00", "priority": "urgent"],
+            ["id": "b", "task": "Ward round", "priority": "routine"]
+        ])
+        let withLines = try Patient.fixture(replacing: "lines", with: [
+            ["id": "a", "type": "", "location": " "],
+            ["id": "b", "type": "Peripheral IV", "location": "Left forearm"]
+        ])
 
-        #expect(patient.plan.count == 2)
-        #expect(patient.displayedPlan.map(\.task) == ["Demo ward round item"])
-        #expect(patient.lines.count == 2)
-        #expect(patient.displayedLines.map(\.type) == ["Peripheral IV"])
+        #expect(withPlan.plan.count == 2)
+        #expect(withPlan.displayedPlan.map(\.task) == ["Ward round"])
+        #expect(withLines.lines.count == 2)
+        #expect(withLines.displayedLines.map(\.type) == ["Peripheral IV"])
     }
 }

@@ -39,7 +39,7 @@ struct CardHeader: View {
 #Preview {
     VStack(spacing: 16) {
         CardHeader(title: "Vitals", systemImage: "heart.fill")
-        CardHeader(title: "Active infusions", systemImage: "drop.fill")
+        CardHeader(title: "Medications", systemImage: "pills.fill")
         CardHeader(title: "Treatment plan")
     }
     .padding()
