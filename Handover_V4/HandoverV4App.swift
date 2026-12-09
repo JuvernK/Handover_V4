@@ -38,7 +38,6 @@ struct HandoverV4App: App {
                 .handoverWindow(.dashboard)
                 .environment(appModel)
                 .environment(\.colorScheme, colorScheme)
-                .groupActivityAssociation(.primary("dashboard"))
         }
         .windowStyle(.plain)
         .defaultSize(width: 1440, height: 860)
