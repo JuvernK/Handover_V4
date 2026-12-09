@@ -44,6 +44,9 @@ extension Patient {
         addRows(background.pastMedicalHistory, .background, prefix: "background.history")
         addRows(background.socialHistory, .background, prefix: "background.social")
         addRows(background.relevantContext, .background, prefix: "background.context")
+
+        add("\(id).family.contact", .family, family.displayedContact)
+        if family.notes.isNotBlank { add("\(id).family.notes", .family, "Family notes") }
         return items
     }
 }

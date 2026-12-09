@@ -22,12 +22,12 @@ struct OrbitPresentationStateTests {
     @Test func steppingWrapsAcrossBothEnds() {
         var state = settled(on: .situation)
         state.step(-1)
-        #expect(state.frontCard == .escalation)
+        #expect(state.frontCard == .family)
         state.step(2)
         #expect(state.frontCard == .background)
     }
 
-    @Test(arguments: [(8.6, 0.0), (-0.3, 0.0), (8.4, 8.0), (3.25, 3.25), (-2.0, 7.0), (-0.5, 8.0), (8.5, 0.0)])
+    @Test(arguments: [(9.6, 0.0), (-0.3, 0.0), (9.4, 9.0), (3.25, 3.25), (-2.0, 8.0), (-0.5, 9.0), (9.5, 0.0)])
     func sliderFollowsTheFrontCardAcrossTheWrap(scrubbedTo position: Double, expectedSlider: Double) {
         var state = OrbitPresentationState()
         state.enter()
@@ -36,12 +36,21 @@ struct OrbitPresentationStateTests {
         #expect(Int(state.sliderPosition.rounded()) == state.frontIndex)
     }
 
-    @Test(arguments: [0.0, 0.4, 0.5, 0.50001, 7.6, 8.0])
+    @Test(arguments: [0.0, 0.4, 0.5, 0.50001, 8.6, 9.0])
     func draggingTheSliderKeepsItsThumbWhereItWasDropped(value: Double) {
         var state = OrbitPresentationState()
         state.enter()
         state.scrub(to: value)
         #expect(state.sliderPosition == value)
+    }
+
+    @Test func familyIsTheLastStopBeforeTheOrbitWrapsToSituation() {
+        var state = settled(on: .family)
+        #expect(state.frontIndex == ClinicalCard.allCases.count - 1)
+        #expect(state.phase == .settled && state.expandedCard == .family)
+        state.step(1)
+        state.finish(revision: state.revision)
+        #expect(state.frontCard == .situation && state.expandedCard == .situation)
     }
 
     @Test func aStaleCompletionCannotExpandANewerCard() {
@@ -155,11 +164,12 @@ struct OrbitPathTests {
     )
 
     @Test func pathIsClosedAcrossTheSeam() {
-        #expect(simd_distance(path.point(at: 0), path.point(at: 9)) < 0.0001)
-        #expect(simd_distance(path.point(at: -1), path.point(at: 8)) < 0.0001)
+        let count = Double(ClinicalCard.allCases.count)
+        #expect(simd_distance(path.point(at: 0), path.point(at: count)) < 0.0001)
+        #expect(simd_distance(path.point(at: -1), path.point(at: count - 1)) < 0.0001)
     }
 
-    @Test(arguments: 0..<9)
+    @Test(arguments: ClinicalCard.allCases.indices)
     func everyCardPositionProjectsBackToItself(index: Int) {
         let point = path.point(at: Double(index))
         #expect(abs(path.position(nearest: point) - Double(index)) < 0.02)
@@ -167,8 +177,8 @@ struct OrbitPathTests {
 
     @Test func ringDragIgnoresJitterAndUnwrapsTheSeam() throws {
         var drag = OrbitRingDrag()
-        let start = drag.update(pathPosition: 8.95, position: 0)
-        let jitter = drag.update(pathPosition: 8.98, position: 0)
+        let start = drag.update(pathPosition: 9.95, position: 0)
+        let jitter = drag.update(pathPosition: 9.98, position: 0)
         #expect(start == nil && jitter == nil && !drag.isDragging)
         let crossed = drag.update(pathPosition: 0.1, position: 0)
         let moved = try #require(crossed)

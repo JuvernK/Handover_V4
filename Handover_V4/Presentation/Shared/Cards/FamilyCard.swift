@@ -18,12 +18,14 @@ struct FamilyCard: View {
 
                     BedsidePill(presentAtBedside: family.presentAtBedside)
                 }
+                .linkableItem("\(patient.id).family.contact")
 
                 if family.notes.isNotBlank {
                     Text(family.notes)
                         .font(.system(size: 13))
                         .foregroundStyle(DashboardTheme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .linkableItem("\(patient.id).family.notes")
                 }
             }
             .padding(16)

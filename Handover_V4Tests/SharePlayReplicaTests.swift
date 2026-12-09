@@ -110,6 +110,14 @@ struct SharePlayReplicaTests {
         #expect(message.snapshot.linkSources.isEmpty && message.snapshot.linkCreations.isEmpty)
     }
 
+    @Test func aFamilyOrbitTargetSurvivesTheWire() throws {
+        let snapshot = SharedHandoverSnapshot(mode: .spatial, isOrbitViewEnabled: true,
+                                              orbit: OrbitTarget(card: .family, isExpanded: true),
+                                              collapsedSpatialCards: [ClinicalCard.family.rawValue])
+        let decoded = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: JSONEncoder().encode(snapshot))
+        #expect(decoded == snapshot && decoded.orbit?.card == .family)
+    }
+
     @Test func linksTravelWithTheSnapshotAndUnknownFieldsAreIgnored() throws {
         let json = """
         {"isImmersed":true,"mode":"spatial","isOrbitViewEnabled":false,

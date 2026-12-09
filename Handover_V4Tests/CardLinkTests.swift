@@ -177,4 +177,23 @@ struct CardLinkItemCardTests {
         #expect(model.card(forLinkItem: "p4.escalation.trigger.1") == nil)
         #expect(model.card(forLinkItem: "unknown") == nil)
     }
+
+    @Test func familyContactAndNotesAreLinkableOnTheFamilyCard() throws {
+        let request = "called for any clinical deterioration"
+        let patients = try PatientDataLoader.load()
+        let patient = try #require(patients.first(where: { $0.family.notes.contains(request) }))
+        let items = patient.cardLinkItems
+        #expect(items["\(patient.id).family.contact"]?.card == .family)
+        #expect(items["\(patient.id).family.contact"]?.title == patient.family.displayedContact)
+        #expect(items["\(patient.id).family.notes"]?.card == .family)
+        #expect(items["\(patient.id).family.notes"]?.title == "Family notes")
+    }
+
+    @Test func blankFamilyNotesAreNotLinkable() throws {
+        let family: [String: Any] = ["primaryContact": "Wife", "presentAtBedside": true, "notes": " \n"]
+        let patient = try Patient.fixture(replacing: "family", with: family)
+        let items = patient.cardLinkItems
+        #expect(items["\(patient.id).family.contact"]?.title == "Wife")
+        #expect(items["\(patient.id).family.notes"] == nil)
+    }
 }
