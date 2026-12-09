@@ -111,13 +111,29 @@ struct CardLinkTests {
         model.selectLinkItem(plan)
         model.selectLinkItem(creatinine)
         model.selectLinkItem(plan)
-        model.isLinkingItems = false
         #expect(model.canUndoCardLink)
         model.undoCardLink()
         #expect(model.cardLinks == [CardLink(source: map, target: plan)])
         #expect(model.isLinkingItems && model.linkSource == creatinine && !model.canUndoCardLink)
         model.selectLinkItem(map)
         #expect(model.cardLinks.contains(CardLink(source: creatinine, target: map)))
+    }
+
+    @Test func undoWithLinkModeOffRemovesTheLinkAndLeavesLinkModeOff() {
+        let model = linkingModel()
+        model.selectLinkItem(creatinine)
+        model.selectLinkItem(plan)
+        model.isLinkingItems = false
+        #expect(model.canUndoCardLink)
+        model.undoCardLink()
+        #expect(model.cardLinks.isEmpty)
+        #expect(!model.isLinkingItems && model.linkSource == nil)
+
+        let other = AppModel()
+        other.apply(model.currentSnapshot)
+        #expect(other.cardLinks.isEmpty)
+        #expect(!other.isRemoteLinkSource(creatinine))
+        #expect(!other.isLinkingItems && other.linkSource == nil)
     }
 
     @Test func aSharedStartIsVisibleWithoutArmingTheOtherParticipant() {

@@ -72,6 +72,7 @@ struct PresentationModePicker: View {
 
 private struct CardLinkControls: View {
     @Environment(AppModel.self) private var appModel
+    @State private var isConfirmingClear = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -83,11 +84,19 @@ private struct CardLinkControls: View {
                 .accessibilityLabel("Link items")
 
                 Button(role: .destructive) {
-                    appModel.clearCardLinks()
+                    isConfirmingClear = true
                 } label: {
                     Label("Clear links", systemImage: "xmark.circle")
                 }
                 .disabled(appModel.cardLinks.isEmpty)
+                .confirmationDialog("Clear all links?", isPresented: $isConfirmingClear, titleVisibility: .visible) {
+                    Button("Clear links", role: .destructive) {
+                        appModel.clearCardLinks()
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("This removes the links for everyone in the session.")
+                }
             }
 
             if appModel.isLinkingItems {

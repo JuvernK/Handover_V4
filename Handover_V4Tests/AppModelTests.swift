@@ -121,6 +121,17 @@ struct AppModelTests {
         model.presentationMode = .dashboard
         #expect(model.dashboard.collapsedConcerns.isEmpty)
     }
+
+    @Test func aFailedImmersiveOpenStopsSharingImmersion() {
+        let model = AppModel()
+        model.wantsImmersion = true
+        model.immersiveSpaceState = .inTransition
+        #expect(model.currentSnapshot.isImmersed)
+        model.immersiveSpaceDidFailToOpen()
+        #expect(!model.wantsImmersion)
+        #expect(model.immersiveSpaceState == .closed)
+        #expect(!model.currentSnapshot.isImmersed)
+    }
 }
 
 private extension AppModel {
