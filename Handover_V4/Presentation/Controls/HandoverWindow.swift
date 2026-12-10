@@ -29,7 +29,6 @@ private struct HandoverWindowTransition: ViewModifier {
     @Environment(AppModel.self) private var appModel
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
-    @Environment(\.scenePhase) private var scenePhase
 
     let window: HandoverWindow
 
@@ -43,11 +42,6 @@ private struct HandoverWindowTransition: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onDisappear(perform: reopenIfClosedWhileNeeded)
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .background {
-                    reopenIfClosedWhileNeeded()
-                }
-            }
             .onChange(of: destination, initial: true) { previous, destination in
                 guard let destination else { return }
                 if destination == window {

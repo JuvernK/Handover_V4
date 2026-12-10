@@ -89,7 +89,7 @@ private struct CardLinkControls: View {
                     Label("Clear links", systemImage: "xmark.circle")
                 }
                 .disabled(appModel.cardLinks.isEmpty)
-                .confirmationDialog("Clear all links?", isPresented: $isConfirmingClear, titleVisibility: .visible) {
+                .alert("Clear all links?", isPresented: $isConfirmingClear) {
                     Button("Clear links", role: .destructive) {
                         appModel.clearCardLinks()
                     }
