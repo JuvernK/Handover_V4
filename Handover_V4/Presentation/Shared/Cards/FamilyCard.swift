@@ -8,7 +8,7 @@ struct FamilyCard: View {
     }
 
     var body: some View {
-        CardScaffold(title: "Family", systemImage: "person.2.fill") {
+        CardScaffold(title: "Family", systemImage: "person.2.fill", badge: .recommendation) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Text(family.displayedContact)
@@ -18,12 +18,14 @@ struct FamilyCard: View {
 
                     BedsidePill(presentAtBedside: family.presentAtBedside)
                 }
+                .linkableItem("\(patient.id).family.contact")
 
                 if family.notes.isNotBlank {
                     Text(family.notes)
                         .font(.system(size: 13))
                         .foregroundStyle(DashboardTheme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .linkableItem("\(patient.id).family.notes")
                 }
             }
             .padding(16)

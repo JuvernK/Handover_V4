@@ -99,13 +99,13 @@ final class HandoverFlowUITests: XCTestCase {
         enterICU()
         select(mode: "Spatial")
         tap(app.switches["Orbit view"])
-        XCTAssertTrue(app.staticTexts["1 of 9 · Situation"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["1 of 10 · Situation"].waitForExistence(timeout: 10))
         tap(app.buttons["Next"])
-        XCTAssertTrue(app.staticTexts["2 of 9 · Related Background"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["2 of 10 · Related Background"].waitForExistence(timeout: 5))
         tap(app.buttons["Previous"])
-        XCTAssertTrue(app.staticTexts["1 of 9 · Situation"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["1 of 10 · Situation"].waitForExistence(timeout: 5))
         tap(app.buttons["Previous"])
-        XCTAssertTrue(app.staticTexts["9 of 9 · Escalation"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["10 of 10 · Family"].waitForExistence(timeout: 5))
         exitICU()
     }
 
