@@ -6,11 +6,9 @@ struct ToggleImmersiveSpaceButton: View {
 
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
     @Environment(\.openImmersiveSpace) private var openImmersiveSpace
-    @State private var openingFailed = false
 
     var body: some View {
         Button {
-            openingFailed = false
             appModel.wantsImmersion = appModel.immersiveSpaceState != .open
             Task { await matchImmersiveSpace() }
         } label: {
@@ -20,7 +18,6 @@ struct ToggleImmersiveSpaceButton: View {
         .animation(.none, value: 0)
         .fontWeight(.semibold)
         .onChange(of: appModel.wantsImmersion) {
-            openingFailed = false
             Task { await matchImmersiveSpace() }
         }
         .onChange(of: appModel.immersiveSpaceState) {
@@ -30,7 +27,7 @@ struct ToggleImmersiveSpaceButton: View {
 
     private func matchImmersiveSpace() async {
         switch (appModel.wantsImmersion, appModel.immersiveSpaceState) {
-        case (true, .closed) where !openingFailed:
+        case (true, .closed):
             appModel.immersiveSpaceState = .inTransition
             switch await openImmersiveSpace(id: appModel.immersiveSpaceID) {
             case .opened:
@@ -38,8 +35,7 @@ struct ToggleImmersiveSpaceButton: View {
             case .userCancelled, .error:
                 fallthrough
             @unknown default:
-                openingFailed = true
-                appModel.immersiveSpaceState = .closed
+                appModel.immersiveSpaceDidFailToOpen()
             }
 
         case (false, .open):

@@ -266,3 +266,36 @@ struct SharePlayReplicaTests {
         #expect(coauthor.cardLinks.isEmpty && coauthor.linkSource == source)
     }
 }
+
+extension SharePlayReplicaTests {
+    @Test func undoWithLinkModeOffReachesThePeerWithoutRestoringAStart() throws {
+        let start = "p1-lab-3"
+        let author = AppModel()
+        author.presentationMode = .spatial
+        author.useLinkParticipant(alice)
+        author.isLinkingItems = true
+        let viewer = AppModel()
+        viewer.useLinkParticipant(bob)
+        var authorReplica = replica(alice, joinedAt: early, showing: author.currentSnapshot)
+        var viewerReplica = replica(bob, joinedAt: early.addingTimeInterval(5), showing: viewer.currentSnapshot)
+
+        author.selectLinkItem(start)
+        author.selectLinkItem("p1-plan-2")
+        let creation = try publish(author.currentSnapshot, from: &authorReplica)
+        viewer.apply(try receive(creation, at: &viewerReplica))
+        #expect(viewer.cardLinks.count == 1)
+
+        author.isLinkingItems = false
+        author.undoCardLink()
+        #expect(!author.isLinkingItems && author.linkSource == nil)
+        let undo = try publish(author.currentSnapshot, from: &authorReplica)
+        viewer.apply(try receive(undo, at: &viewerReplica))
+        #expect(viewer.cardLinks.isEmpty && !viewer.isRemoteLinkSource(start))
+        #expect(!viewer.isLinkingItems && viewer.linkSource == nil)
+
+        let catchUp = try #require(authorReplica.catchUp)
+        var joiner = replica(UUID(), joinedAt: early.addingTimeInterval(10))
+        let joined = try receive(catchUp, at: &joiner)
+        #expect(joined.links.isEmpty && joined.linkSources.isEmpty)
+    }
+}
