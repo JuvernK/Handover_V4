@@ -110,12 +110,18 @@ struct SharePlayReplicaTests {
         #expect(message.snapshot.linkSources.isEmpty && message.snapshot.linkCreations.isEmpty)
     }
 
-    @Test func aFamilyOrbitTargetSurvivesTheWire() throws {
-        let snapshot = SharedHandoverSnapshot(mode: .spatial, isOrbitViewEnabled: true,
-                                              orbit: OrbitTarget(card: .family, isExpanded: true),
+    @Test func aFamilyOrbitTargetReachesTheOtherDevice() throws {
+        var sender = replica(alice, joinedAt: early)
+        var receiver = replica(bob, joinedAt: early.addingTimeInterval(5))
+        let target = OrbitTarget(card: .family, isExpanded: true)
+        let snapshot = SharedHandoverSnapshot(mode: .spatial, isOrbitViewEnabled: true, orbit: target,
                                               collapsedSpatialCards: [ClinicalCard.family.rawValue])
-        let decoded = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: JSONEncoder().encode(snapshot))
-        #expect(decoded == snapshot && decoded.orbit?.card == .family)
+        let wire = try JSONEncoder().encode(publish(snapshot, from: &sender))
+        let viewer = AppModel()
+        viewer.apply(try receive(JSONDecoder().decode(SharedHandoverMessage.self, from: wire), at: &receiver))
+        #expect(viewer.orbit.state.target == target)
+        viewer.isOrbitViewEnabled = false
+        #expect(!viewer.isCardExpanded(ClinicalCard.family.rawValue))
     }
 
     @Test func linksTravelWithTheSnapshotAndUnknownFieldsAreIgnored() throws {

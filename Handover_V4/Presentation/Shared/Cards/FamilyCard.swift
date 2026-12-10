@@ -8,7 +8,7 @@ struct FamilyCard: View {
     }
 
     var body: some View {
-        CardScaffold(title: "Family", systemImage: "person.2.fill") {
+        CardScaffold(title: "Family", systemImage: "person.2.fill", badge: .recommendation) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Text(family.displayedContact)
