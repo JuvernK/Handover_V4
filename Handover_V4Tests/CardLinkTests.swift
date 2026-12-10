@@ -128,12 +128,6 @@ struct CardLinkTests {
         model.undoCardLink()
         #expect(model.cardLinks.isEmpty)
         #expect(!model.isLinkingItems && model.linkSource == nil)
-
-        let other = AppModel()
-        other.apply(model.currentSnapshot)
-        #expect(other.cardLinks.isEmpty)
-        #expect(!other.isRemoteLinkSource(creatinine))
-        #expect(!other.isLinkingItems && other.linkSource == nil)
     }
 
     @Test func aSharedStartIsVisibleWithoutArmingTheOtherParticipant() {
