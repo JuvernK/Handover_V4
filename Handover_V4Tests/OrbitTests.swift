@@ -206,8 +206,8 @@ struct OrbitCardClearanceTests {
     @Test func onlyACardTooTallForTheReadingHeightIsRaised() {
         let short = geometry.cardPosition(at: 0, bounds: bounds(width: 0.5, height: 0.04), scale: 0.72)
         let tall = geometry.cardPosition(at: 0, bounds: bounds(width: 0.5, height: 0.9), scale: 1)
-        #expect(short.y == geometry.readingHeight)
-        #expect(tall.y > geometry.readingHeight)
+        #expect(abs(short.y - geometry.readingHeight(at: 0)) < 0.0001)
+        #expect(tall.y > geometry.readingHeight(at: 0))
     }
 
     @Test func theRingsGrabAreaStopsBelowTheCards() throws {

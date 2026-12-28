@@ -4,7 +4,7 @@ import UIKit
 
 struct OrbitGeometry {
     let path: OrbitPath
-    let readingHeight: Float
+    private let slotPath: OrbitPath
     let patientPosition: SIMD3<Float>
     static let ringName = "OrbitNavigationRing"
     static let ringHeight: Float = 1.1
@@ -20,30 +20,30 @@ struct OrbitGeometry {
             return (index, entity.position(relativeTo: nil))
         }.sorted { $0.0 < $1.0 }
         if slots.count >= 3 {
-            path = Self.levelPath(through: slots.map(\.1))
-            readingHeight = slots[0].1.y + Self.readingHeightAboveSlots
+            slotPath = OrbitPath(points: slots.map(\.1), cardCount: ClinicalCard.allCases.count)
         } else {
             let center = anchor?.position(relativeTo: nil) ?? SIMD3<Float>(0.0574, 0.95, -2.4)
-            path = Self.levelPath(through: (0..<9).map { index in
+            slotPath = OrbitPath(points: (0..<9).map { index in
                 let angle = Float(index) * 2 * .pi / 9
                 return center + SIMD3<Float>(-1.25 * sin(angle), 0, 1.4 * cos(angle))
-            })
-            readingHeight = center.y + Self.readingHeightAboveSlots
+            }, cardCount: ClinicalCard.allCases.count)
             print("Orbit slot markers unavailable; using a generated path")
         }
+        path = OrbitPath(points: slotPath.points.map { SIMD3<Float>($0.x, Self.ringHeight, $0.z) },
+                         cardCount: slotPath.cardCount)
         patientPosition = markers.first { $0.components[OrbitSlotComponent.self]?.slotIndex == -1 }?
             .position(relativeTo: nil) ?? (anchor?.position(relativeTo: nil) ?? .zero)
     }
 
-    private static func levelPath(through points: [SIMD3<Float>]) -> OrbitPath {
-        OrbitPath(points: points.map { SIMD3<Float>($0.x, ringHeight, $0.z) }, cardCount: ClinicalCard.allCases.count)
+    func readingHeight(at position: Double) -> Float {
+        slotPath.point(at: position).y + Self.readingHeightAboveSlots
     }
 
     func cardPosition(at position: Double, bounds: BoundingBox?, scale: Float) -> SIMD3<Float> {
         let extentBelowCenter = (bounds.map { -$0.min.y } ?? Self.unmeasuredCardHalfHeight) * scale
         let lowestClearHeight = Self.ringHeight + Self.cardClearance + extentBelowCenter
         let ringPoint = path.point(at: position)
-        return SIMD3<Float>(ringPoint.x, max(readingHeight, lowestClearHeight), ringPoint.z)
+        return SIMD3<Float>(ringPoint.x, max(readingHeight(at: position), lowestClearHeight), ringPoint.z)
     }
 
     static func isRing(_ entity: Entity) -> Bool {
