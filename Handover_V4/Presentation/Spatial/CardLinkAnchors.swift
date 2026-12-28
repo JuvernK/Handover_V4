@@ -30,6 +30,13 @@ final class CardLinkAnchors {
         titles[card] = rect
     }
 
+    func titleInUnitSpace(of card: String) -> CGRect? {
+        guard let title = titles[card], let size = rootSizes[card], size.width > 0, size.height > 0 else { return nil }
+        return CGRect(x: title.minX / size.width, y: title.minY / size.height,
+                      width: title.width / size.width, height: title.height / size.height)
+            .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+    }
+
     func hit(at point: CGPoint, on card: String, isExpanded: Bool) -> Hit? {
         if titles[card]?.contains(point) == true { return .title }
         guard isExpanded, let item = item(at: point, on: card) else { return nil }
