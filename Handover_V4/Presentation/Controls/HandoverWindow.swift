@@ -3,6 +3,18 @@ import SwiftUI
 enum HandoverWindow: String, CaseIterable {
     case launcher
     case roomControls
+
+    static func destination(immersiveSpaceState: AppModel.ImmersiveSpaceState) -> HandoverWindow? {
+        switch immersiveSpaceState {
+        case .closed: .launcher
+        case .inTransition: nil
+        case .open: .roomControls
+        }
+    }
+
+    func shouldReopenAfterClosing(immersiveSpaceState: AppModel.ImmersiveSpaceState) -> Bool {
+        immersiveSpaceState == .open && Self.destination(immersiveSpaceState: immersiveSpaceState) == self
+    }
 }
 
 private struct HandoverWindowTransition: ViewModifier {
@@ -13,25 +25,29 @@ private struct HandoverWindowTransition: ViewModifier {
     let window: HandoverWindow
 
     private var destination: HandoverWindow? {
-        switch appModel.immersiveSpaceState {
-        case .closed: .launcher
-        case .inTransition: nil
-        case .open: .roomControls
-        }
+        HandoverWindow.destination(immersiveSpaceState: appModel.immersiveSpaceState)
     }
 
     func body(content: Content) -> some View {
-        content.onChange(of: destination, initial: true) { previous, destination in
-            guard let destination else { return }
-            if destination == window {
-                closeWindowsThatHandedOverToThisOne()
-            } else {
-                openWindow(id: destination.rawValue)
-                let appearedAfterHandoverMovedOn = previous == destination
-                if appearedAfterHandoverMovedOn {
-                    dismissWindow(id: window.rawValue)
+        content
+            .onDisappear(perform: reopenIfClosedWhileNeeded)
+            .onChange(of: destination, initial: true) { previous, destination in
+                guard let destination else { return }
+                if destination == window {
+                    closeWindowsThatHandedOverToThisOne()
+                } else {
+                    openWindow(id: destination.rawValue)
+                    let appearedAfterHandoverMovedOn = previous == destination
+                    if appearedAfterHandoverMovedOn {
+                        dismissWindow(id: window.rawValue)
+                    }
                 }
             }
+    }
+
+    private func reopenIfClosedWhileNeeded() {
+        if window.shouldReopenAfterClosing(immersiveSpaceState: appModel.immersiveSpaceState) {
+            openWindow(id: window.rawValue)
         }
     }
 

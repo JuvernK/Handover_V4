@@ -129,6 +129,11 @@ class AppModel {
         }
     }
 
+    func immersiveSpaceDidFailToOpen() {
+        wantsImmersion = false
+        immersiveSpaceState = .closed
+    }
+
     func immersiveSpaceDidClose() {
         if immersiveSpaceState == .open {
             wantsImmersion = false
@@ -300,8 +305,9 @@ extension AppModel {
             linkCreations[link] = nil
         }
         self.lastCreatedLink = nil
-        isLinkingItems = true
-        linkSources[linkParticipant] = link.source
+        if isLinkingItems {
+            linkSources[linkParticipant] = link.source
+        }
     }
 
     func useLinkParticipant(_ participant: UUID) {
