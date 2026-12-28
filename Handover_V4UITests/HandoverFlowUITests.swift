@@ -53,7 +53,7 @@ final class HandoverFlowUITests: XCTestCase {
         select(mode: "Spatial")
         XCTAssertTrue(app.switches["Orbit view"].waitForExistence(timeout: 10))
         waitForSingle(app.buttons.matching(identifier: "Spatial"))
-        XCTAssertFalse(app.staticTexts["John Mitchell"].exists)
+        XCTAssertFalse(app.buttons["Assessment"].exists)
         XCTAssertFalse(app.descendants(matching: .any)["Move Dashboard"].firstMatch.exists)
         select(mode: "Dashboard")
         XCTAssertTrue(app.switches["Orbit view"].waitForNonExistence(timeout: 10))
