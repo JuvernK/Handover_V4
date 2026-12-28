@@ -40,9 +40,8 @@ struct HandoverV4App: App {
         }
         .windowStyle(.plain)
         .windowResizability(.contentSize)
-        .defaultWindowPlacement { content, context in
-            let previous = context.windows.first { $0.id == HandoverWindow.launcher.rawValue }
-            return WindowPlacement(previous.map { .below($0) }, size: content.sizeThatFits(.unspecified))
+        .defaultWindowPlacement { content, _ in
+            WindowPlacement(.utilityPanel, size: content.sizeThatFits(.unspecified))
         }
         .defaultLaunchBehavior(.suppressed)
 
