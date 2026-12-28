@@ -180,7 +180,14 @@ struct OrbitPathTests {
 }
 
 struct OrbitCardClearanceTests {
-    private let geometry = OrbitGeometry(in: Entity())
+    private let geometry: OrbitGeometry = {
+        let anchor = Entity()
+        anchor.name = "OrbitAnchor"
+        anchor.position = [-0.82, 1.357, -2]
+        let room = Entity()
+        room.addChild(anchor)
+        return OrbitGeometry(in: room)
+    }()
     private let ringSamples = stride(from: 0.0, to: 9.0, by: 0.05)
 
     private func bounds(width: Float, height: Float) -> BoundingBox {
@@ -194,6 +201,13 @@ struct OrbitCardClearanceTests {
         for sample in ringSamples {
             #expect(bottom - geometry.path.point(at: sample).y > OrbitGeometry.cardClearance - 0.0001)
         }
+    }
+
+    @Test func onlyACardTooTallForTheReadingHeightIsRaised() {
+        let short = geometry.cardPosition(at: 0, bounds: bounds(width: 0.5, height: 0.04), scale: 0.72)
+        let tall = geometry.cardPosition(at: 0, bounds: bounds(width: 0.5, height: 0.9), scale: 1)
+        #expect(short.y == geometry.readingHeight)
+        #expect(tall.y > geometry.readingHeight)
     }
 
     @Test func theRingsGrabAreaStopsBelowTheCards() throws {
