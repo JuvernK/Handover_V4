@@ -111,20 +111,6 @@ struct SharePlayReplicaTests {
         #expect(message.snapshot.linkSources.isEmpty && message.snapshot.linkCreations.isEmpty)
     }
 
-    @Test func aFamilyOrbitTargetReachesTheOtherDevice() throws {
-        var sender = replica(alice, joinedAt: early)
-        var receiver = replica(bob, joinedAt: early.addingTimeInterval(5))
-        let target = OrbitTarget(card: .family, isExpanded: true)
-        let snapshot = SharedHandoverSnapshot(mode: .spatial, isOrbitViewEnabled: true, orbit: target,
-                                              collapsedSpatialCards: [ClinicalCard.family.rawValue])
-        let wire = try JSONEncoder().encode(publish(snapshot, from: &sender))
-        let viewer = AppModel()
-        viewer.apply(try receive(JSONDecoder().decode(SharedHandoverMessage.self, from: wire), at: &receiver))
-        #expect(viewer.orbit.state.target == target)
-        viewer.isOrbitViewEnabled = false
-        #expect(!viewer.isCardExpanded(ClinicalCard.family.rawValue))
-    }
-
     @Test func linksTravelWithTheSnapshotAndUnknownFieldsAreIgnored() throws {
         let json = """
         {"isImmersed":true,"mode":"spatial","isOrbitViewEnabled":false,
@@ -296,6 +282,20 @@ struct SharePlayReplicaTests {
 }
 
 extension SharePlayReplicaTests {
+    @Test func aFamilyOrbitTargetReachesTheOtherDevice() throws {
+        var sender = replica(alice, joinedAt: early)
+        var receiver = replica(bob, joinedAt: early.addingTimeInterval(5))
+        let target = OrbitTarget(card: .family, isExpanded: true)
+        let snapshot = SharedHandoverSnapshot(mode: .spatial, isOrbitViewEnabled: true, orbit: target,
+                                              collapsedSpatialCards: [ClinicalCard.family.rawValue])
+        let wire = try JSONEncoder().encode(publish(snapshot, from: &sender))
+        let viewer = AppModel()
+        viewer.apply(try receive(JSONDecoder().decode(SharedHandoverMessage.self, from: wire), at: &receiver))
+        #expect(viewer.orbit.state.target == target)
+        viewer.isOrbitViewEnabled = false
+        #expect(!viewer.isCardExpanded(ClinicalCard.family.rawValue))
+    }
+
     @Test func undoWithLinkModeOffReachesThePeerWithoutRestoringAStart() throws {
         let start = "p1-lab-3"
         let author = AppModel()
