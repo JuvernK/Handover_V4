@@ -34,6 +34,8 @@ final class HandoverFlowUITests: XCTestCase {
         let assessmentRail = app.buttons["Assessment"]
         XCTAssertTrue(assessmentRail.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["ICU Handover"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["Move Dashboard"].firstMatch.exists)
+        XCTAssertFalse(app.switches["Orbit view"].exists)
         let assessmentHeader = app.buttons
             .matching(NSPredicate(format: "label BEGINSWITH %@", "Assessment.")).firstMatch
         for _ in 0..<2 {
@@ -51,6 +53,8 @@ final class HandoverFlowUITests: XCTestCase {
         select(mode: "Spatial")
         XCTAssertTrue(app.switches["Orbit view"].waitForExistence(timeout: 10))
         waitForSingle(app.buttons.matching(identifier: "Spatial"))
+        XCTAssertFalse(app.staticTexts["John Mitchell"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["Move Dashboard"].firstMatch.exists)
         select(mode: "Dashboard")
         XCTAssertTrue(app.switches["Orbit view"].waitForNonExistence(timeout: 10))
         waitForSingle(app.buttons.matching(identifier: "Dashboard"))

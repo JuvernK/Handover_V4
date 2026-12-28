@@ -3,24 +3,14 @@ import SwiftUI
 struct LauncherView: View {
     @Environment(AppModel.self) private var appModel
 
-    let isSpatialControls: Bool
+    let isRoomControls: Bool
 
     var body: some View {
         VStack(spacing: 16) {
-            if isSpatialControls {
+            if isRoomControls {
                 PresentationModePicker()
-                Toggle(isOn: Bindable(appModel).isOrbitViewEnabled) {
-                    Label("Orbit view", systemImage: "rotate.3d")
-                }
-                .toggleStyle(.button)
-                .accessibilityLabel("Orbit view")
-
-                if appModel.isOrbitViewEnabled {
-                    OrbitNavigationView()
-                }
-
-                if appModel.canLinkItems {
-                    CardLinkControls()
+                if appModel.presentationMode == .spatial {
+                    SpatialControls()
                 }
 
                 HStack(spacing: 16) {
@@ -54,6 +44,26 @@ struct LauncherView: View {
         .frame(width: 390)
         .dashboardPanel(cornerRadius: 32)
         .handoverSharePlaySupport()
+    }
+}
+
+private struct SpatialControls: View {
+    @Environment(AppModel.self) private var appModel
+
+    var body: some View {
+        Toggle(isOn: Bindable(appModel).isOrbitViewEnabled) {
+            Label("Orbit view", systemImage: "rotate.3d")
+        }
+        .toggleStyle(.button)
+        .accessibilityLabel("Orbit view")
+
+        if appModel.isOrbitViewEnabled {
+            OrbitNavigationView()
+        }
+
+        if appModel.canLinkItems {
+            CardLinkControls()
+        }
     }
 }
 
@@ -200,6 +210,6 @@ extension View {
 }
 
 #Preview {
-    LauncherView(isSpatialControls: false)
+    LauncherView(isRoomControls: false)
         .environment(AppModel())
 }

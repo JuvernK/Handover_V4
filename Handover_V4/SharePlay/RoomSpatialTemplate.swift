@@ -42,7 +42,7 @@ nonisolated struct RoomSpatialTemplate: SpatialTemplate {
     typealias Offset = FloorOffsetFromSharedApp
 
     static let patient = Offset(metresRight: -0.65, metresTowardAudience: -1.8)
-    static let dashboardWindow = Offset.sharedApp
+    static let dashboard = Offset.sharedApp
 
     static let atBed = Self(focus: patient, seats: [
         Offset(metresRight: 0, metresTowardAudience: 0),
@@ -51,7 +51,7 @@ nonisolated struct RoomSpatialTemplate: SpatialTemplate {
         Offset(metresRight: -2, metresTowardAudience: 0),
         Offset(metresRight: -0.5, metresTowardAudience: 1)
     ])
-    static let facingDashboard = Self(focus: dashboardWindow, seats: [
+    static let facingDashboard = Self(focus: dashboard, seats: [
         Offset(metresRight: 0, metresTowardAudience: 1.2),
         Offset(metresRight: -1, metresTowardAudience: 1.2),
         Offset(metresRight: 1, metresTowardAudience: 1.2),

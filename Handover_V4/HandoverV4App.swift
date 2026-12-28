@@ -1,7 +1,6 @@
 import SwiftUI
 import RealityKit
 import RealityKitContent
-import GroupActivities
 
 @main
 struct HandoverV4App: App {
@@ -24,7 +23,7 @@ struct HandoverV4App: App {
         // The system opens the first declared scene at launch. A `Window`, unlike a `WindowGroup`,
         // brings its single instance forward on `openWindow(id:)` instead of opening a copy.
         Window("Launcher", id: HandoverWindow.launcher.rawValue) {
-            LauncherView(isSpatialControls: false)
+            LauncherView(isRoomControls: false)
                 .handoverWindow(.launcher)
                 .environment(appModel)
                 .environment(\.colorScheme, colorScheme)
@@ -33,28 +32,16 @@ struct HandoverV4App: App {
         .windowResizability(.contentSize)
         .defaultSize(width: 480, height: 320)
 
-        Window("Dashboard", id: HandoverWindow.dashboard.rawValue) {
-            DashboardView()
-                .handoverWindow(.dashboard)
-                .environment(appModel)
-                .environment(\.colorScheme, colorScheme)
-        }
-        .windowStyle(.plain)
-        .defaultSize(width: 1440, height: 860)
-        .defaultLaunchBehavior(.suppressed)
-
-        Window("Spatial Controls", id: HandoverWindow.spatialControls.rawValue) {
-            LauncherView(isSpatialControls: true)
-                .handoverWindow(.spatialControls)
+        Window("Room Controls", id: HandoverWindow.roomControls.rawValue) {
+            LauncherView(isRoomControls: true)
+                .handoverWindow(.roomControls)
                 .environment(appModel)
                 .environment(\.colorScheme, colorScheme)
         }
         .windowStyle(.plain)
         .windowResizability(.contentSize)
         .defaultWindowPlacement { content, context in
-            let previous = context.windows.first {
-                $0.id == HandoverWindow.dashboard.rawValue || $0.id == HandoverWindow.launcher.rawValue
-            }
+            let previous = context.windows.first { $0.id == HandoverWindow.launcher.rawValue }
             return WindowPlacement(previous.map { .below($0) }, size: content.sizeThatFits(.unspecified))
         }
         .defaultLaunchBehavior(.suppressed)
