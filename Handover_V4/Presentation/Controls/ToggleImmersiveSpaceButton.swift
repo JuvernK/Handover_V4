@@ -9,7 +9,7 @@ struct ToggleImmersiveSpaceButton: View {
 
     var body: some View {
         Button {
-            appModel.wantsImmersion = appModel.immersiveSpaceState != .open
+            appModel.toggleImmersion()
             Task { await matchImmersiveSpace() }
         } label: {
             Text(appModel.immersiveSpaceState == .open ? "Exit ICU Immersive Space" : "Enter ICU Immersive Space")
@@ -27,7 +27,7 @@ struct ToggleImmersiveSpaceButton: View {
 
     private func matchImmersiveSpace() async {
         switch (appModel.wantsImmersion, appModel.immersiveSpaceState) {
-        case (true, .closed):
+        case (true, .closed) where !appModel.failedToFollowPartner:
             appModel.immersiveSpaceState = .inTransition
             switch await openImmersiveSpace(id: appModel.immersiveSpaceID) {
             case .opened:
