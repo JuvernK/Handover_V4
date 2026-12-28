@@ -1,5 +1,6 @@
 @testable import Handover_V4
 import Foundation
+import GroupActivities
 import Testing
 
 struct RoomSpatialTemplateTests {
@@ -65,5 +66,9 @@ struct RoomSpatialTemplateTests {
             let degreesOffDashboardNormal = atan2(abs(seat.metresRight), seat.metresTowardAudience) * 180 / .pi
             #expect(degreesOffDashboardNormal <= 45)
         }
+    }
+
+    @Test func noWindowIsAssociatedWithTheActivitySoNoneIsPinnedToTheSharedOrigin() {
+        #expect(SharePlayTogether().metadata.sceneAssociationBehavior == SceneAssociationBehavior.none)
     }
 }

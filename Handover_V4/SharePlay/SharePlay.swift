@@ -8,6 +8,7 @@ struct SharePlayTogether: GroupActivity, Transferable {
         metadata.type = .generic
         metadata.title = "ICU Handover"
         metadata.subtitle = "Present the patient handover together."
+        metadata.sceneAssociationBehavior = .none
         return metadata
     }()
 }
