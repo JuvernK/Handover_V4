@@ -107,6 +107,7 @@ struct SharePlayReplicaTests {
         #expect(message.snapshot.dashboardOrder.order.first == .recommendation)
         #expect(message.version.count == 3 && message.version.joinedAt == early)
         #expect(message.snapshot.links.isEmpty && message.snapshot.roomCardOffsets.isEmpty)
+        #expect(message.snapshot.roomDashboardOffset == .zero)
         #expect(message.snapshot.linkSources.isEmpty && message.snapshot.linkCreations.isEmpty)
     }
 
@@ -116,13 +117,26 @@ struct SharePlayReplicaTests {
         "collapsedSpatialCards":[],"dashboard":{"expandedSections":[],"collapsedConcerns":[]},
         "dashboardOrder":{"order":["situation","background","assessment","recommendation"]},
         "links":[{"source":"p1-vital-5","target":"p1-lab-3"}],"roomCardOffsets":{"Plan":[0.25,0,-0.5]},
-        "addedByALaterBuild":1}
+        "roomDashboardOffset":[0.4,0.1,-0.3],"addedByALaterBuild":1}
         """
         let snapshot = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: Data(json.utf8))
         #expect(snapshot.links == [CardLink(source: "p1-vital-5", target: "p1-lab-3")])
         #expect(snapshot.roomCardOffsets == ["Plan": [0.25, 0, -0.5]])
+        #expect(snapshot.roomDashboardOffset == [0.4, 0.1, -0.3])
         let roundTrip = try JSONDecoder().decode(SharedHandoverSnapshot.self, from: JSONEncoder().encode(snapshot))
         #expect(roundTrip == snapshot)
+    }
+
+    @Test func aMovedDashboardReachesTheOtherDeviceAndALateJoiner() throws {
+        var moved = SharedHandoverSnapshot(isImmersed: true)
+        moved.roomDashboardOffset = [0.4, 0.1, -0.3]
+        var mover = replica(alice, joinedAt: early)
+        var partner = replica(bob, joinedAt: early.addingTimeInterval(5))
+        var joiner = replica(UUID(), joinedAt: early.addingTimeInterval(9))
+        let seenByPartner = try receive(try publish(moved, from: &mover), at: &partner)
+        let seenByJoiner = try receive(try #require(mover.catchUp), at: &joiner)
+        #expect(seenByPartner.roomDashboardOffset == [0.4, 0.1, -0.3])
+        #expect(seenByJoiner.roomDashboardOffset == [0.4, 0.1, -0.3])
     }
 
     @Test func aLinkReachesTheOtherDeviceAndALateJoiner() throws {

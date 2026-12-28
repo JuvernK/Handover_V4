@@ -1,4 +1,6 @@
 @testable import Handover_V4
+import CoreGraphics
+import RealityKit
 import simd
 import Testing
 
@@ -174,5 +176,74 @@ struct OrbitPathTests {
         let moved = try #require(crossed)
         #expect(drag.isDragging)
         #expect(abs(moved + 0.15) < 0.001)
+    }
+}
+
+struct OrbitCardClearanceTests {
+    private let geometry: OrbitGeometry = {
+        let anchor = Entity()
+        anchor.name = "OrbitAnchor"
+        anchor.position = [-0.82, 1.357, -2]
+        let room = Entity()
+        room.addChild(anchor)
+        return OrbitGeometry(in: room)
+    }()
+    private let ringSamples = stride(from: 0.0, to: 9.0, by: 0.05)
+
+    private func bounds(width: Float, height: Float) -> BoundingBox {
+        BoundingBox(min: [-width / 2, -height / 2, 0], max: [width / 2, height / 2, 0])
+    }
+
+    @Test(arguments: [Float(0.03), 0.2, 0.5, 0.9], [Float(0.72), 1])
+    func everyCardRestsAboveTheWholeRing(height: Float, scale: Float) {
+        let card = geometry.cardPosition(at: 0, bounds: bounds(width: 0.5, height: height), scale: scale)
+        let bottom = card.y - height * scale / 2
+        for sample in ringSamples {
+            #expect(bottom - geometry.path.point(at: sample).y > OrbitGeometry.cardClearance - 0.0001)
+        }
+    }
+
+    @Test func onlyACardTooTallForTheReadingHeightIsRaised() {
+        let short = geometry.cardPosition(at: 0, bounds: bounds(width: 0.5, height: 0.04), scale: 0.72)
+        let tall = geometry.cardPosition(at: 0, bounds: bounds(width: 0.5, height: 0.9), scale: 1)
+        #expect(abs(short.y - geometry.readingHeight(at: 0)) < 0.0001)
+        #expect(tall.y > geometry.readingHeight(at: 0))
+    }
+
+    @Test func theRingsGrabAreaStopsBelowTheCards() throws {
+        for segment in geometry.makeRing().children {
+            let shape = try #require(segment.components[CollisionComponent.self]?.shapes.first)
+            let half = shape.bounds.extents / 2
+            for horizontal in [-half.x, half.x] {
+                for along in [-half.y, half.y] {
+                    for depth in [-half.z, half.z] {
+                        let corner = segment.position + segment.orientation.act([horizontal, along, depth])
+                        #expect(corner.y < OrbitGeometry.ringHeight + OrbitGeometry.cardClearance)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test(arguments: [SIMD3<Float>(0, 1.6, 0), [0, 1.2, 0], [0.8, 1.75, -0.6], [-1, 1.4, 0.4], [0.1, 1.5, -1.4]])
+    func theRingNeverCrossesInFrontOfACard(eye: SIMD3<Float>) {
+        let width: Float = 0.56, height: Float = 0.48, metresPerPoint: Float = 0.001
+        for index in 0..<ClinicalCard.allCases.count {
+            let position = geometry.cardPosition(at: Double(index), bounds: bounds(width: width, height: height),
+                                                 scale: 1)
+            let toEye = eye - position
+            let surface = CardSurface(position: position,
+                                      rotation: simd_quatf(angle: atan2(toEye.x, toEye.z), axis: [0, 1, 0]),
+                                      scale: .one, origin: [-width / 2, height / 2], metresPerPoint: metresPerPoint)
+            let card = CGRect(x: 0, y: 0, width: CGFloat(width / metresPerPoint),
+                              height: CGFloat(height / metresPerPoint))
+            for sample in ringSamples {
+                let ring = geometry.path.point(at: sample)
+                let depth = simd_dot(eye - ring, surface.rotation.act([0, 0, 1]))
+                let cardDepth = simd_dot(toEye, surface.rotation.act([0, 0, 1]))
+                guard depth > 0, depth < cardDepth else { continue }
+                #expect(!card.contains(surface.cardPoint(ring, viewedFrom: eye)))
+            }
+        }
     }
 }

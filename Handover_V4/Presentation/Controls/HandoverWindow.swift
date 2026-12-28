@@ -2,26 +2,18 @@ import SwiftUI
 
 enum HandoverWindow: String, CaseIterable {
     case launcher
-    case dashboard
-    case spatialControls
+    case roomControls
 
-    static func destination(
-        immersiveSpaceState: AppModel.ImmersiveSpaceState,
-        presentationMode: PresentationMode
-    ) -> HandoverWindow? {
+    static func destination(immersiveSpaceState: AppModel.ImmersiveSpaceState) -> HandoverWindow? {
         switch immersiveSpaceState {
         case .closed: .launcher
         case .inTransition: nil
-        case .open: presentationMode == .dashboard ? .dashboard : .spatialControls
+        case .open: .roomControls
         }
     }
 
-    func shouldReopenAfterClosing(
-        immersiveSpaceState: AppModel.ImmersiveSpaceState,
-        presentationMode: PresentationMode
-    ) -> Bool {
-        immersiveSpaceState == .open
-            && Self.destination(immersiveSpaceState: .open, presentationMode: presentationMode) == self
+    func shouldReopenAfterClosing(immersiveSpaceState: AppModel.ImmersiveSpaceState) -> Bool {
+        immersiveSpaceState == .open && Self.destination(immersiveSpaceState: immersiveSpaceState) == self
     }
 }
 
@@ -33,10 +25,7 @@ private struct HandoverWindowTransition: ViewModifier {
     let window: HandoverWindow
 
     private var destination: HandoverWindow? {
-        HandoverWindow.destination(
-            immersiveSpaceState: appModel.immersiveSpaceState,
-            presentationMode: appModel.presentationMode
-        )
+        HandoverWindow.destination(immersiveSpaceState: appModel.immersiveSpaceState)
     }
 
     func body(content: Content) -> some View {
@@ -57,11 +46,7 @@ private struct HandoverWindowTransition: ViewModifier {
     }
 
     private func reopenIfClosedWhileNeeded() {
-        let shouldReopen = window.shouldReopenAfterClosing(
-            immersiveSpaceState: appModel.immersiveSpaceState,
-            presentationMode: appModel.presentationMode
-        )
-        if shouldReopen {
+        if window.shouldReopenAfterClosing(immersiveSpaceState: appModel.immersiveSpaceState) {
             openWindow(id: window.rawValue)
         }
     }

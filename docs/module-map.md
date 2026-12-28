@@ -3,7 +3,7 @@
 | To change | Start with |
 | --- | --- |
 | App entry, windows, or handover state | [App scenes](../Handover_V4/HandoverV4App.swift), [window routing](../Handover_V4/Presentation/Controls/HandoverWindow.swift), [AppModel](../Handover_V4/AppModel.swift) |
-| Dashboard or shared clinical cards | [Dashboard](../Handover_V4/Presentation/Dashboard/DashboardView.swift), [shared cards](../Handover_V4/Presentation/Shared/Cards/) |
+| Dashboard or shared clinical cards | [Dashboard](../Handover_V4/Presentation/Dashboard/DashboardView.swift), [its place in the room](../Handover_V4/Presentation/Immersive/RoomDashboardController.swift), [shared cards](../Handover_V4/Presentation/Shared/Cards/) |
 | ICU room, card placement, or Spatial links | [Room controller](../Handover_V4/Presentation/Immersive/ImmersiveSceneController.swift), [Spatial cards and links](../Handover_V4/Presentation/Spatial/), [room assets](../Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/) |
 | Orbit navigation | [Orbit controller](../Handover_V4/Presentation/Orbit/OrbitController.swift) |
 | SharePlay sessions or state merging | [Session controller](../Handover_V4/SharePlay/SessionController.swift), [snapshot replica](../Handover_V4/SharePlay/SharedHandoverReplica.swift) |

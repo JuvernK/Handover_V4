@@ -2,35 +2,21 @@
 import Testing
 
 struct HandoverWindowTests {
-    @Test func destinationFollowsTheImmersiveSpaceAndMode() {
-        #expect(HandoverWindow.destination(immersiveSpaceState: .closed, presentationMode: .dashboard) == .launcher)
-        #expect(HandoverWindow.destination(immersiveSpaceState: .closed, presentationMode: .spatial) == .launcher)
-        #expect(HandoverWindow.destination(immersiveSpaceState: .inTransition, presentationMode: .dashboard) == nil)
-        #expect(HandoverWindow.destination(immersiveSpaceState: .open, presentationMode: .dashboard) == .dashboard)
-        #expect(HandoverWindow.destination(immersiveSpaceState: .open, presentationMode: .spatial) == .spatialControls)
+    @Test func destinationFollowsTheImmersiveSpace() {
+        #expect(HandoverWindow.destination(immersiveSpaceState: .closed) == .launcher)
+        #expect(HandoverWindow.destination(immersiveSpaceState: .inTransition) == nil)
+        #expect(HandoverWindow.destination(immersiveSpaceState: .open) == .roomControls)
     }
 
-    @Test(arguments: PresentationMode.allCases)
-    func theLauncherNeverReopens(mode: PresentationMode) {
-        for state in [AppModel.ImmersiveSpaceState.closed, .inTransition, .open] {
-            let window = HandoverWindow.launcher
-            #expect(!window.shouldReopenAfterClosing(immersiveSpaceState: state, presentationMode: mode))
-        }
+    @Test(arguments: [AppModel.ImmersiveSpaceState.closed, .inTransition, .open])
+    func theLauncherNeverReopens(state: AppModel.ImmersiveSpaceState) {
+        #expect(!HandoverWindow.launcher.shouldReopenAfterClosing(immersiveSpaceState: state))
     }
 
-    @Test func theDashboardReopensOnlyInDashboardModeWhileOpen() {
-        let window = HandoverWindow.dashboard
-        #expect(window.shouldReopenAfterClosing(immersiveSpaceState: .open, presentationMode: .dashboard))
-        #expect(!window.shouldReopenAfterClosing(immersiveSpaceState: .open, presentationMode: .spatial))
-        #expect(!window.shouldReopenAfterClosing(immersiveSpaceState: .inTransition, presentationMode: .dashboard))
-        #expect(!window.shouldReopenAfterClosing(immersiveSpaceState: .closed, presentationMode: .dashboard))
-    }
-
-    @Test func theSpatialControlsReopenOnlyInSpatialModeWhileOpen() {
-        let window = HandoverWindow.spatialControls
-        #expect(window.shouldReopenAfterClosing(immersiveSpaceState: .open, presentationMode: .spatial))
-        #expect(!window.shouldReopenAfterClosing(immersiveSpaceState: .open, presentationMode: .dashboard))
-        #expect(!window.shouldReopenAfterClosing(immersiveSpaceState: .inTransition, presentationMode: .spatial))
-        #expect(!window.shouldReopenAfterClosing(immersiveSpaceState: .closed, presentationMode: .spatial))
+    @Test func roomControlsReopenOnlyWhileTheImmersiveSpaceIsOpen() {
+        let window = HandoverWindow.roomControls
+        #expect(window.shouldReopenAfterClosing(immersiveSpaceState: .open))
+        #expect(!window.shouldReopenAfterClosing(immersiveSpaceState: .inTransition))
+        #expect(!window.shouldReopenAfterClosing(immersiveSpaceState: .closed))
     }
 }
