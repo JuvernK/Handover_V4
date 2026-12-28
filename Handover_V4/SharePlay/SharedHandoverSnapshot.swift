@@ -10,6 +10,7 @@ struct SharedHandoverSnapshot: Codable, Equatable, Sendable {
     var dashboardOrder = DashboardBoardState()
     var links: [CardLink] = []
     var roomCardOffsets: [String: SIMD3<Float>] = [:]
+    var roomDashboardOffset = SIMD3<Float>.zero
     var linkSources: [UUID: String] = [:]
     var linkCreations: [CardLink: Set<UUID>] = [:]
 
@@ -35,6 +36,8 @@ extension SharedHandoverSnapshot {
         links = try container.decodeIfPresent([CardLink].self, forKey: .links) ?? []
         roomCardOffsets = try container.decodeIfPresent([String: SIMD3<Float>].self,
                                                         forKey: .roomCardOffsets) ?? [:]
+        roomDashboardOffset = try container.decodeIfPresent(SIMD3<Float>.self,
+                                                            forKey: .roomDashboardOffset) ?? .zero
         linkSources = try container.decodeIfPresent([UUID: String].self, forKey: .linkSources) ?? [:]
         linkCreations = try container.decodeIfPresent([CardLink: Set<UUID>].self, forKey: .linkCreations) ?? [:]
     }

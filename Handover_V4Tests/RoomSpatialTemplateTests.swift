@@ -1,5 +1,6 @@
 @testable import Handover_V4
 import Foundation
+import GroupActivities
 import Testing
 
 struct RoomSpatialTemplateTests {
@@ -55,15 +56,19 @@ struct RoomSpatialTemplateTests {
         #expect((-1.31 ... -0.01).contains(patient.metresRight))
     }
 
-    @Test func dashboardSeatsStandInFrontOfTheWindowAndTheFirstThreeReadIt() {
+    @Test func dashboardSeatsStandInFrontOfTheDashboardAndTheFirstThreeReadIt() {
         let template = RoomSpatialTemplate.facingDashboard
-        #expect(template.focus == RoomSpatialTemplate.dashboardWindow)
+        #expect(template.focus == RoomSpatialTemplate.dashboard)
         for seat in template.seats {
             #expect(seat.metresTowardAudience >= 1)
         }
         for seat in template.seats.prefix(3) {
-            let degreesOffWindowNormal = atan2(abs(seat.metresRight), seat.metresTowardAudience) * 180 / .pi
-            #expect(degreesOffWindowNormal <= 45)
+            let degreesOffDashboardNormal = atan2(abs(seat.metresRight), seat.metresTowardAudience) * 180 / .pi
+            #expect(degreesOffDashboardNormal <= 45)
         }
+    }
+
+    @Test func noWindowIsAssociatedWithTheActivitySoNoneIsPinnedToTheSharedOrigin() {
+        #expect(SharePlayTogether().metadata.sceneAssociationBehavior == SceneAssociationBehavior.none)
     }
 }

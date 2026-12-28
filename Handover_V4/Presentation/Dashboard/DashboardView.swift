@@ -14,17 +14,6 @@ struct DashboardView: View {
         }
         .tint(DashboardTheme.accent)
         .dynamicTypeSize(.medium)
-        .toolbar {
-            ToolbarItem(placement: .bottomOrnament) {
-                HStack(spacing: 16) {
-                    PresentationModePicker()
-                        .frame(width: 260)
-                    ToggleImmersiveSpaceButton()
-                    HandoverOptionsMenu()
-                }
-            }
-        }
-        .handoverSharePlaySupport()
     }
 }
 

@@ -13,6 +13,7 @@ final class ImmersiveSceneController {
     @ObservationIgnored private var ring: Entity?
     @ObservationIgnored private var geometry: OrbitGeometry?
     @ObservationIgnored private var outlines = SourceOutlineController()
+    @ObservationIgnored let dashboard = RoomDashboardController()
     @ObservationIgnored private var displayedPosition: Double = 0
     @ObservationIgnored private var movementStart: Double = 0
     @ObservationIgnored private var movementTime: Double = 0
@@ -98,6 +99,7 @@ final class ImmersiveSceneController {
             }
         }
         updateLinks(appModel)
+        dashboard.update(appModel: appModel)
         if appModel.presentationMode == .dashboard {
             outlines.show([])
         } else if isOrbit {
@@ -216,6 +218,7 @@ final class ImmersiveSceneController {
     func clear() {
         cardDrag = nil
         outlines.clear()
+        dashboard.clear()
         linkRenderer.clear()
         headTracker.stop()
         cards.removeAll()

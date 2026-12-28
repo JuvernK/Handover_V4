@@ -40,8 +40,15 @@ struct ImmersiveView: View {
                     runtime.register(attachment, name: component.cardName)
                 }
             }
+            if let panel = attachments.entity(for: RoomDashboardAttachment.panel),
+               let handle = attachments.entity(for: RoomDashboardAttachment.handle),
+               let dashboard = runtime.dashboard.install(panel: panel, handle: handle) {
+                content.add(dashboard)
+            }
             runtime.update(deltaTime: 0, appModel: appModel)
         } attachments: {
+            Attachment(id: RoomDashboardAttachment.panel) { RoomDashboardPanel() }
+            Attachment(id: RoomDashboardAttachment.handle) { RoomDashboardHandle() }
             if let patient = appModel.patient {
                 ForEach(runtime.pointsOfInterest, id: \.id) { point in
                     if let component = point.components[PointOfInterestRuntimeComponent.self] {
@@ -90,8 +97,12 @@ struct ImmersiveView: View {
                 let start = value.convert(value.startLocation3D, from: .local, to: .scene)
                 let point = value.convert(value.location3D, from: .local, to: .scene)
                 runtime.dragCard(value.entity, from: start, to: point, appModel: appModel)
+                runtime.dashboard.dragHandle(value.entity, from: start, to: point, appModel: appModel)
             }
-            .onEnded { _ in runtime.endCardDrag(appModel: appModel) })
+            .onEnded { _ in
+                runtime.endCardDrag(appModel: appModel)
+                runtime.dashboard.endHandleDrag(appModel: appModel)
+            })
         .onChange(of: appModel.isOrbitActive) { _, _ in ringDrag = OrbitRingDrag() }
         .onDisappear {
             frameSubscription?.cancel()

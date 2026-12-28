@@ -2,8 +2,7 @@ import SwiftUI
 
 enum HandoverWindow: String, CaseIterable {
     case launcher
-    case dashboard
-    case spatialControls
+    case roomControls
 }
 
 private struct HandoverWindowTransition: ViewModifier {
@@ -17,7 +16,7 @@ private struct HandoverWindowTransition: ViewModifier {
         switch appModel.immersiveSpaceState {
         case .closed: .launcher
         case .inTransition: nil
-        case .open: appModel.presentationMode == .dashboard ? .dashboard : .spatialControls
+        case .open: .roomControls
         }
     }
 
