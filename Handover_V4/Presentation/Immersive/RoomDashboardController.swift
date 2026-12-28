@@ -16,6 +16,7 @@ final class RoomDashboardController {
     private struct Drag {
         let startPoint: SIMD3<Float>
         let startOffset: SIMD3<Float>
+        let startedAtSeat: Bool
         var offset: SIMD3<Float>
     }
 
@@ -44,7 +45,8 @@ final class RoomDashboardController {
             activeDrag = nil
             return
         }
-        let placement = RoomDashboardPlacement(offset: activeDrag?.offset ?? appModel.roomDashboardOffset)
+        let placement = RoomDashboardPlacement(offset: validDrag(appModel)?.offset ?? appModel.roomDashboardOffset,
+                                               viewerStandsAtSeat: appModel.isSeatedBySharePlay)
         parts.root.position = placement.position
         parts.root.orientation = placement.orientation
         hangHandleBelowPanel(parts)
@@ -67,15 +69,22 @@ final class RoomDashboardController {
         guard appModel.presentationMode == .dashboard, let parts, parts.handle === entity else { return }
         let movement = point - start
         guard movement.x.isFinite, movement.y.isFinite, movement.z.isFinite else { return }
-        let base = (activeDrag?.startPoint == start ? activeDrag?.startOffset : nil) ?? appModel.roomDashboardOffset
-        activeDrag = Drag(startPoint: start, startOffset: base, offset: base + movement)
+        var drag = activeDrag.flatMap { $0.startPoint == start ? $0 : nil }
+            ?? Drag(startPoint: start, startOffset: appModel.roomDashboardOffset,
+                    startedAtSeat: appModel.isSeatedBySharePlay, offset: .zero)
+        drag.offset = drag.startOffset + movement
+        activeDrag = drag
     }
 
     func endHandleDrag(appModel: AppModel) {
-        guard let drag = activeDrag else { return }
+        let drag = validDrag(appModel)
         activeDrag = nil
-        guard appModel.presentationMode == .dashboard else { return }
+        guard let drag, appModel.presentationMode == .dashboard else { return }
         appModel.moveRoomDashboard(to: drag.offset)
+    }
+
+    private func validDrag(_ appModel: AppModel) -> Drag? {
+        activeDrag.flatMap { $0.startedAtSeat == appModel.isSeatedBySharePlay ? $0 : nil }
     }
 
     func clear() {

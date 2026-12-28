@@ -27,6 +27,7 @@ final class SessionController {
 
         observeMessages()
         observeArrivingParticipants()
+        observeLocalSeat()
 
         systemCoordinator.configuration.supportsGroupImmersiveSpace = true
         reseatParticipantsIfSeatingChanged(for: appModel.currentSnapshot)
@@ -76,6 +77,16 @@ final class SessionController {
                 if let appModel { publish(appModel.currentSnapshot) }
                 guard let snapshot = replica.receive(message) else { continue }
                 appModel?.apply(snapshot)
+            }
+        }
+    }
+
+    private func observeLocalSeat() {
+        appModel?.isSeatedBySharePlay = systemCoordinator.localParticipantState.seat != nil
+        Task.immediate(name: "SharePlay seat observation") {
+            for await state in systemCoordinator.localParticipantStates {
+                guard replica.isActive else { return }
+                appModel?.isSeatedBySharePlay = state.seat != nil
             }
         }
     }

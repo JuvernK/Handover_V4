@@ -40,6 +40,7 @@ class AppModel {
     private let linkItems: [String: CardLinkItem]
     private(set) var roomCardOffsets: [String: SIMD3<Float>] = [:]
     private(set) var roomDashboardOffset = SIMD3<Float>.zero
+    var isSeatedBySharePlay = false
     var isLinkingItems = false {
         didSet { if !isLinkingItems { cancelLinkStart() } }
     }
@@ -226,6 +227,7 @@ class AppModel {
                     if case .invalidated = state {
                         sessionController.end()
                         self.sessionController = nil
+                        self.isSeatedBySharePlay = false
                         self.useLinkParticipant(UUID())
                         return
                     }
