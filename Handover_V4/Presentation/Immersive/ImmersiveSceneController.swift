@@ -82,18 +82,20 @@ final class ImmersiveSceneController {
                 card.components[InputTargetComponent.self]?.isEnabled = !isOrbit
             }
             guard card.isEnabled else { continue }
+            updateCollisionBounds(for: card, name: name)
             if isOrbit, let clinicalCard = ClinicalCard(rawValue: name),
                let index = ClinicalCard.allCases.firstIndex(of: clinicalCard) {
-                card.position = geometry.path.point(at: Double(index) - displayedPosition) + SIMD3<Float>(0, 0.08, 0)
                 let focused = state.frontCard == clinicalCard
-                card.scale = SIMD3<Float>(repeating: focused ? 1 : 0.72)
+                let scale: Float = focused ? 1 : 0.72
+                card.scale = SIMD3<Float>(repeating: scale)
+                card.position = geometry.cardPosition(at: Double(index) - displayedPosition,
+                                                      bounds: collisionBounds[name], scale: scale)
                 card.components.set(OpacityComponent(opacity: state.expandedCard == nil || focused ? 1 : 0.3))
             } else {
                 card.position = isOrbit ? geometry.patientPosition : (homes[name] ?? .zero) + offset(of: name, appModel)
                 card.scale = .one
                 card.components.set(OpacityComponent(opacity: 1))
             }
-            updateCollisionBounds(for: card, name: name)
         }
         updateLinks(appModel)
         if appModel.presentationMode == .dashboard {
