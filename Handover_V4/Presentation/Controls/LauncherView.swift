@@ -3,24 +3,14 @@ import SwiftUI
 struct LauncherView: View {
     @Environment(AppModel.self) private var appModel
 
-    let isSpatialControls: Bool
+    let isRoomControls: Bool
 
     var body: some View {
         VStack(spacing: 16) {
-            if isSpatialControls {
+            if isRoomControls {
                 PresentationModePicker()
-                Toggle(isOn: Bindable(appModel).isOrbitViewEnabled) {
-                    Label("Orbit view", systemImage: "rotate.3d")
-                }
-                .toggleStyle(.button)
-                .accessibilityLabel("Orbit view")
-
-                if appModel.isOrbitViewEnabled {
-                    OrbitNavigationView()
-                }
-
-                if appModel.canLinkItems {
-                    CardLinkControls()
+                if appModel.presentationMode == .spatial {
+                    SpatialControls()
                 }
 
                 HStack(spacing: 16) {
@@ -57,6 +47,26 @@ struct LauncherView: View {
     }
 }
 
+private struct SpatialControls: View {
+    @Environment(AppModel.self) private var appModel
+
+    var body: some View {
+        Toggle(isOn: Bindable(appModel).isOrbitViewEnabled) {
+            Label("Orbit view", systemImage: "rotate.3d")
+        }
+        .toggleStyle(.button)
+        .accessibilityLabel("Orbit view")
+
+        if appModel.isOrbitViewEnabled {
+            OrbitNavigationView()
+        }
+
+        if appModel.canLinkItems {
+            CardLinkControls()
+        }
+    }
+}
+
 struct PresentationModePicker: View {
     @Environment(AppModel.self) private var appModel
 
@@ -72,6 +82,7 @@ struct PresentationModePicker: View {
 
 private struct CardLinkControls: View {
     @Environment(AppModel.self) private var appModel
+    @State private var isConfirmingClear = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -83,11 +94,19 @@ private struct CardLinkControls: View {
                 .accessibilityLabel("Link items")
 
                 Button(role: .destructive) {
-                    appModel.clearCardLinks()
+                    isConfirmingClear = true
                 } label: {
                     Label("Clear links", systemImage: "xmark.circle")
                 }
                 .disabled(appModel.cardLinks.isEmpty)
+                .alert("Clear all links?", isPresented: $isConfirmingClear) {
+                    Button("Clear links", role: .destructive) {
+                        appModel.clearCardLinks()
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("This removes the links for everyone in the session.")
+                }
             }
 
             if appModel.isLinkingItems {
@@ -200,6 +219,6 @@ extension View {
 }
 
 #Preview {
-    LauncherView(isSpatialControls: false)
+    LauncherView(isRoomControls: false)
         .environment(AppModel())
 }

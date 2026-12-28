@@ -39,6 +39,8 @@ class AppModel {
     private var activeLinkParticipants: Set<UUID>?
     private let linkItems: [String: CardLinkItem]
     private(set) var roomCardOffsets: [String: SIMD3<Float>] = [:]
+    private(set) var roomDashboardOffset = SIMD3<Float>.zero
+    var isSeatedBySharePlay = false
     var isLinkingItems = false {
         didSet { if !isLinkingItems { cancelLinkStart() } }
     }
@@ -108,6 +110,10 @@ class AppModel {
         roomCardOffsets[name] = offset
     }
 
+    func moveRoomDashboard(to offset: SIMD3<Float>) {
+        roomDashboardOffset = offset
+    }
+
     func clearCardLinks() {
         cardLinks.removeAll()
         linkCreations.removeAll()
@@ -123,12 +129,18 @@ class AppModel {
         }
     }
 
+    func immersiveSpaceDidFailToOpen() {
+        wantsImmersion = false
+        immersiveSpaceState = .closed
+    }
+
     func immersiveSpaceDidClose() {
         if immersiveSpaceState == .open {
             wantsImmersion = false
         }
         isLinkingItems = false
         roomCardOffsets.removeAll()
+        roomDashboardOffset = .zero
         immersiveSpaceState = .closed
     }
 
@@ -151,6 +163,7 @@ class AppModel {
             dashboardOrder: dashboardOrder,
             links: cardLinks,
             roomCardOffsets: roomCardOffsets,
+            roomDashboardOffset: roomDashboardOffset,
             linkSources: linkSources,
             linkCreations: linkCreations
         )
@@ -185,6 +198,7 @@ class AppModel {
         linkCreations = snapshot.linkCreations
         if !isLinkingItems { cancelLinkStart() }
         roomCardOffsets = snapshot.roomCardOffsets
+        roomDashboardOffset = snapshot.roomDashboardOffset
         if let target = snapshot.orbit {
             orbit.adopt(target)
         }
@@ -218,6 +232,7 @@ class AppModel {
                     if case .invalidated = state {
                         sessionController.end()
                         self.sessionController = nil
+                        self.isSeatedBySharePlay = false
                         self.useLinkParticipant(UUID())
                         return
                     }
@@ -290,8 +305,9 @@ extension AppModel {
             linkCreations[link] = nil
         }
         self.lastCreatedLink = nil
-        isLinkingItems = true
-        linkSources[linkParticipant] = link.source
+        if isLinkingItems {
+            linkSources[linkParticipant] = link.source
+        }
     }
 
     func useLinkParticipant(_ participant: UUID) {
