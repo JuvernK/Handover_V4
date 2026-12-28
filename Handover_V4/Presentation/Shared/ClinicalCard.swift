@@ -10,6 +10,7 @@ enum ClinicalCard: String, CaseIterable, Identifiable, Codable, Sendable {
     case systems = "Systems"
     case plan = "Plan"
     case escalation = "Escalation"
+    case family = "Family"
 
     static let basicInformationName = "Basic_Information"
 
@@ -20,7 +21,7 @@ enum ClinicalCard: String, CaseIterable, Identifiable, Codable, Sendable {
         case .situation: .situation
         case .background: .background
         case .vitals, .infusions, .lines, .labs, .systems: .assessment
-        case .plan, .escalation: .recommendation
+        case .plan, .escalation, .family: .recommendation
         }
     }
 
@@ -35,6 +36,7 @@ enum ClinicalCard: String, CaseIterable, Identifiable, Codable, Sendable {
         case .systems: "Systems Assessment"
         case .plan: "Treatment Plan"
         case .escalation: "Escalation"
+        case .family: "Family"
         }
     }
 

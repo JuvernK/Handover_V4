@@ -75,6 +75,7 @@ private extension ClinicalCard {
         case .systems: SystemsAssessmentCard(patient: patient)
         case .plan: PlanCard(patient: patient)
         case .escalation: EscalationCard(patient: patient)
+        case .family: FamilyCard(patient: patient)
         }
     }
 
@@ -92,6 +93,7 @@ private extension ClinicalCard {
         case .systems: patient.systems.count
         case .plan: patient.displayedPlan.count
         case .escalation: patient.escalation.displayed.mainConcerns.count + patient.escalation.displayed.triggers.count
+        case .family: 1 + (patient.family.notes.isNotBlank ? 1 : 0)
         }
     }
 }

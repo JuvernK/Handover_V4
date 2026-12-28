@@ -21,7 +21,7 @@ def Xform "Root"
         references = @ICU Env/ICU_PatientwithSpline_ClassicLight.usdz@
     )
     {
-        reorder nameChildren = ["Materials", "Spline", "Patient", "ICUArea", "Vitals", "Lines", "Infusions", "Labs", "Escalation", "Plan", "Systems", "Basic_Information", "Related_Background", "Situation"]
+        reorder nameChildren = ["Materials", "Spline", "Patient", "ICUArea", "Vitals", "Lines", "Infusions", "Labs", "Escalation", "Plan", "Systems", "Basic_Information", "Related_Background", "Situation", "Family"]
         quatf xformOp:orient = (-4.371139e-8, 0, 1, 0)
         float3 xformOp:scale = (0.01, 0.01, 0.01)
         float3 xformOp:translate = (-1.2751254, -0.1, -2.8798463)
@@ -419,6 +419,22 @@ def Xform "Root"
             {
                 uniform token info:id = "RealityKitContent.PointOfInterestComponent"
                 string name = "Situation"
+            }
+        }
+
+        def Xform "Family" (
+            active = true
+        )
+        {
+            quatf xformOp:orient = (4.371139e-8, 0, 1, 0)
+            float3 xformOp:scale = (100, 100, 100)
+            float3 xformOp:translate = (105, 188, -225)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def RealityKitCustomComponent "RealityKitContent_PointOfInterestComponent"
+            {
+                uniform token info:id = "RealityKitContent.PointOfInterestComponent"
+                string name = "Family"
             }
         }
     }

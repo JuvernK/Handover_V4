@@ -1,3 +1,4 @@
+import Foundation
 @testable import Handover_V4
 import Testing
 
@@ -5,8 +6,18 @@ struct CardIdentityTests {
     @Test func orbitReadingOrderMatchesAuthoredPOINames() {
         #expect(ClinicalCard.allCases.map(\.rawValue) == [
             "Situation", "Related_Background", "Vitals", "Infusions", "Lines",
-            "Labs", "Systems", "Plan", "Escalation"
+            "Labs", "Systems", "Plan", "Escalation", "Family"
         ])
+    }
+
+    @Test func everyCardHasAnAuthoredPointOfInterest() throws {
+        let scene = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Packages/RealityKitContent/Sources/RealityKitContent")
+            .appending(path: "RealityKitContent.rkassets/Immersive.usda")
+        let source = try String(contentsOf: scene, encoding: .utf8)
+        for name in ClinicalCard.allCases.map(\.rawValue) + [ClinicalCard.basicInformationName] {
+            #expect(source.contains("string name = \"\(name)\""), "No authored POI named \(name)")
+        }
     }
 
     @Test func basicInformationIsAnAuthoredPOIButNotAClinicalCard() {
@@ -17,7 +28,7 @@ struct CardIdentityTests {
     @Test func everyCardBelongsToItsSBARGroup() {
         #expect(ClinicalCard.allCases.map(\.group) == [
             .situation, .background, .assessment, .assessment, .assessment,
-            .assessment, .assessment, .recommendation, .recommendation
+            .assessment, .assessment, .recommendation, .recommendation, .recommendation
         ])
     }
 
@@ -25,7 +36,7 @@ struct CardIdentityTests {
         #expect(SBARGroup.situation.poiNames == ["Situation"])
         #expect(SBARGroup.background.poiNames == ["Related_Background"])
         #expect(SBARGroup.assessment.poiNames == ["Vitals", "Infusions", "Lines", "Labs", "Systems"])
-        #expect(SBARGroup.recommendation.poiNames == ["Plan", "Escalation"])
+        #expect(SBARGroup.recommendation.poiNames == ["Plan", "Escalation", "Family"])
         let grouped = SBARGroup.allCases.flatMap(\.poiNames)
         #expect(grouped.sorted() == ClinicalCard.allCases.map(\.rawValue).sorted())
         #expect(ClinicalCard.allCases.allSatisfy { $0.group.poiNames.contains($0.rawValue) })
