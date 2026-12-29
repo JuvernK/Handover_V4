@@ -15,6 +15,8 @@ class AppModel {
     var immersiveSpaceState = ImmersiveSpaceState.closed
 
     var wantsImmersion = false
+    private(set) var followsPartnerImmersion = false
+    private(set) var failedToFollowPartner = false
 
     var presentationMode = PresentationMode.dashboard {
         didSet {
@@ -129,9 +131,25 @@ class AppModel {
         }
     }
 
+    func toggleImmersion() {
+        if !wantsImmersion { followsPartnerImmersion = false }
+        failedToFollowPartner = false
+        wantsImmersion = immersiveSpaceState != .open
+    }
+
     func immersiveSpaceDidFailToOpen() {
-        wantsImmersion = false
+        if followsPartnerImmersion {
+            failedToFollowPartner = true
+        } else {
+            wantsImmersion = false
+        }
         immersiveSpaceState = .closed
+    }
+
+    func sharePlayDidEnd() {
+        if failedToFollowPartner { wantsImmersion = false }
+        followsPartnerImmersion = false
+        failedToFollowPartner = false
     }
 
     func immersiveSpaceDidClose() {
@@ -188,6 +206,8 @@ class AppModel {
 
     func apply(_ snapshot: SharedHandoverSnapshot) {
         wantsImmersion = snapshot.isImmersed
+        followsPartnerImmersion = snapshot.isImmersed
+        if !snapshot.isImmersed { failedToFollowPartner = false }
         presentationMode = snapshot.mode
         isOrbitViewEnabled = snapshot.isOrbitViewEnabled
         collapsedSpatialCards = snapshot.collapsedSpatialCards
@@ -233,6 +253,7 @@ class AppModel {
                         sessionController.end()
                         self.sessionController = nil
                         self.isSeatedBySharePlay = false
+                        self.sharePlayDidEnd()
                         self.useLinkParticipant(UUID())
                         return
                     }
