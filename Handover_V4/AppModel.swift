@@ -17,6 +17,7 @@ class AppModel {
     var wantsImmersion = false
     private(set) var followsPartnerImmersion = false
     private(set) var failedToFollowPartner = false
+    private(set) var hasFailedEntry = false
 
     var presentationMode = PresentationMode.dashboard {
         didSet {
@@ -136,6 +137,7 @@ class AppModel {
     func toggleImmersion() {
         if !wantsImmersion { followsPartnerImmersion = false }
         failedToFollowPartner = false
+        hasFailedEntry = false
         wantsImmersion = immersiveSpaceState != .open
     }
 
@@ -143,6 +145,7 @@ class AppModel {
         if followsPartnerImmersion {
             failedToFollowPartner = true
         } else {
+            hasFailedEntry = wantsImmersion
             wantsImmersion = false
             resetRoomLayout()
         }
@@ -181,6 +184,7 @@ class AppModel {
     var currentSnapshot: SharedHandoverSnapshot {
         SharedHandoverSnapshot(
             isImmersed: wantsImmersion,
+            hasFailedEntry: hasFailedEntry,
             mode: presentationMode,
             isOrbitViewEnabled: isOrbitViewEnabled,
             orbit: isOrbitActive ? orbit.state.sharedTarget : nil,
@@ -221,6 +225,7 @@ class AppModel {
 
     func apply(_ snapshot: SharedHandoverSnapshot) {
         wantsImmersion = snapshot.isImmersed
+        hasFailedEntry = snapshot.hasFailedEntry
         followsPartnerImmersion = snapshot.isImmersed
         if !snapshot.isImmersed { failedToFollowPartner = false }
         presentationMode = snapshot.mode

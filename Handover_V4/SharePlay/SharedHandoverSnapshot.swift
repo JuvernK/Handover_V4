@@ -2,6 +2,7 @@ import Foundation
 
 struct SharedHandoverSnapshot: Codable, Equatable, Sendable {
     var isImmersed = false
+    var hasFailedEntry = false
     var mode = PresentationMode.dashboard
     var isOrbitViewEnabled = false
     var orbit: OrbitTarget?
@@ -27,6 +28,7 @@ extension SharedHandoverSnapshot {
     nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         isImmersed = try container.decode(Bool.self, forKey: .isImmersed)
+        hasFailedEntry = try container.decodeIfPresent(Bool.self, forKey: .hasFailedEntry) ?? false
         mode = try container.decode(PresentationMode.self, forKey: .mode)
         isOrbitViewEnabled = try container.decode(Bool.self, forKey: .isOrbitViewEnabled)
         orbit = try container.decodeIfPresent(OrbitTarget.self, forKey: .orbit)
@@ -63,4 +65,5 @@ struct SharedHandoverMessage: Codable, Sendable {
     let snapshot: SharedHandoverSnapshot
     let version: SharedHandoverVersion
     var cardLinkEdits: SharedCardLinkEdits?
+    var immersionVersion: SharedHandoverVersion?
 }

@@ -34,6 +34,14 @@ struct ImmersionTests {
         #expect(model.immersiveSpaceState == .closed && !model.failedToFollowPartner)
     }
 
+    @Test func anEntryThatFailsAfterAPartnersExitDoesNotReplaceTheExit() {
+        let model = enteringAlone()
+        model.apply(SharedHandoverSnapshot(isImmersed: false))
+        let exit = model.currentSnapshot
+        model.immersiveSpaceDidFailToOpen()
+        #expect(!model.hasFailedEntry && model.currentSnapshot == exit)
+    }
+
     @Test func aFailedFollowSendsNothingToThePartnerInTheICU() {
         let start = Date(timeIntervalSinceReferenceDate: 1_000)
         let partner = AppModel()
