@@ -55,7 +55,8 @@ struct SharedHandoverReplica {
     mutating func receive(_ message: SharedHandoverMessage, from sender: UUID,
                           isInsideICU: Bool) -> SharedHandoverReception {
         let isFirstContact = metParticipants.insert(sender).inserted
-        let staysInside = isFirstContact && isInsideICU && keepImmersion(over: message)
+        let mayStayInside = isFirstContact || message.snapshot.hasFailedEntry
+        let staysInside = mayStayInside && isInsideICU && keepImmersion(over: message)
         let snapshot = receive(message)
         return SharedHandoverReception(snapshot: snapshot, reply: staysInside ? catchUp : nil,
                                        isPartnerImmersed: message.snapshot.isImmersed)
@@ -86,10 +87,12 @@ struct SharedHandoverReplica {
             self.version = message.version
             shared = message.snapshot
             shared.isImmersed = previous.isImmersed
+            shared.hasFailedEntry = previous.hasFailedEntry
         }
         if isImmersionNewer {
             immersionVersion = message.immersionVersion ?? message.version
             shared.isImmersed = message.snapshot.isImmersed
+            shared.hasFailedEntry = message.snapshot.hasFailedEntry
         }
         if let edits = message.cardLinkEdits {
             cardLinkEdits.merge(edits)

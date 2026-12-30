@@ -103,6 +103,68 @@ struct SharePlayExitTests {
         #expect(newcomer.model.roomCardOffsets == inside.model.roomCardOffsets)
     }
 
+    @Test(arguments: [true, false], [0, 2])
+    func aFailedEntryLeavesAPartnerWhoAlsoEnteredInTheICU(failingJoinedFirst: Bool, moveCount: Int) throws {
+        var inside = SharePlayDevice()
+        var failing = SharePlayDevice()
+        inside.join(at: start)
+        failing.join(at: start.addingTimeInterval(failingJoinedFirst ? -60 : 60))
+        try SharePlayDevice.meet(&inside, &failing, insideHearsFirst: true)
+        inside.model.toggleImmersion()
+        _ = inside.publish()
+        inside.model.immersiveSpaceState = .open
+        if moveCount > 0 { _ = moves(moveCount, by: &inside) }
+        failing.model.toggleImmersion()
+        _ = failing.publish()
+        failing.model.immersiveSpaceState = .inTransition
+        failing.model.immersiveSpaceDidFailToOpen()
+        _ = failing.publish()
+        try SharePlayDevice.meet(&inside, &failing, insideHearsFirst: true)
+        #expect(inside.model.wantsImmersion && failing.model.wantsImmersion)
+        #expect(inside.replica.shared == failing.replica.shared)
+        #expect(failing.model.roomCardOffsets == inside.model.roomCardOffsets)
+        failing.model.immersiveSpaceState = .inTransition
+        failing.model.immersiveSpaceDidFailToOpen()
+        #expect(failing.publish() == nil && failing.model.failedToFollowPartner)
+    }
+
+    @Test func aFailedEntryLeavesAPartnerWhoFollowedInTheICU() throws {
+        var failing = SharePlayDevice()
+        var follower = SharePlayDevice()
+        failing.join(at: start)
+        follower.join(at: start.addingTimeInterval(60))
+        try SharePlayDevice.meet(&failing, &follower, insideHearsFirst: true)
+        failing.model.toggleImmersion()
+        failing.model.immersiveSpaceState = .inTransition
+        let entry = failing.publish()
+        _ = follower.receive(try #require(entry), from: failing.participant)
+        follower.model.immersiveSpaceState = .open
+        failing.model.immersiveSpaceDidFailToOpen()
+        let failure = failing.publish()
+        let reply = follower.receive(try #require(failure), from: failing.participant)
+        _ = failing.receive(try #require(reply), from: follower.participant)
+        #expect(follower.model.wantsImmersion && failing.model.wantsImmersion)
+        #expect(failing.model.followsPartnerImmersion && !failing.model.hasFailedEntry)
+        let exit = try leave(&follower)
+        _ = failing.receive(exit, from: follower.participant)
+        #expect(!follower.model.wantsImmersion && !failing.model.wantsImmersion)
+    }
+
+    @Test func aFailedEntryStillBringsAWaitingPartnerBackToTheLauncher() throws {
+        var failing = SharePlayDevice()
+        var waiting = SharePlayDevice()
+        failing.join(at: start)
+        waiting.join(at: start.addingTimeInterval(60))
+        try SharePlayDevice.meet(&failing, &waiting, insideHearsFirst: true)
+        failing.model.toggleImmersion()
+        let entry = failing.publish()
+        _ = waiting.receive(try #require(entry), from: failing.participant)
+        failing.model.immersiveSpaceDidFailToOpen()
+        let failure = failing.publish()
+        _ = waiting.receive(try #require(failure), from: failing.participant)
+        #expect(!waiting.model.wantsImmersion && !failing.model.wantsImmersion)
+    }
+
     @Test func aMessageWithoutAnImmersionVersionStillCarriesAnExit() throws {
         var (leaver, partner) = try pairInTheICU(leaverJoinedFirst: true)
         var sentExit = try leave(&leaver)
