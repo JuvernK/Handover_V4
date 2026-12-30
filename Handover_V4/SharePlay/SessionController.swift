@@ -101,7 +101,6 @@ final class SessionController {
                 appModel?.setActiveLinkParticipants(Set(active.map(\.id)))
                 let remote = active.filter { $0.id != session.localParticipant.id }
                 defer { previous = remote }
-                replica.forget(Set(previous.subtracting(remote).map(\.id)))
                 let arrived = remote.subtracting(previous)
                 guard !arrived.isEmpty, let message = replica.catchUp else { continue }
                 do {

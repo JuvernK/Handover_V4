@@ -55,10 +55,6 @@ struct SharedHandoverReplica {
                                        isPartnerImmersed: message.snapshot.isImmersed)
     }
 
-    mutating func forget(_ participants: Set<UUID>) {
-        metParticipants.subtract(participants)
-    }
-
     private mutating func keepImmersion(over message: SharedHandoverMessage) -> Bool {
         guard let participant, let version, message.version > version,
               shared.isImmersed, !message.snapshot.isImmersed else { return false }

@@ -142,6 +142,27 @@ struct SharePlayRestartTests {
         #expect(!inside.model.wantsImmersion && !outside.model.wantsImmersion)
     }
 
+    @Test(arguments: [true, false], [true, false])
+    func leavingTheICUDuringABriefDisconnectStillTakesBothOut(insidePersonLeaves: Bool,
+                                                              insideHearsFirst: Bool) throws {
+        var inside = deviceInTheICU()
+        var outside = Device()
+        outside.join(at: start)
+        inside.join(at: start.addingTimeInterval(60))
+        try meet(&inside, &outside, insideHearsFirst: true)
+        outside.model.immersiveSpaceState = .open
+        if insidePersonLeaves {
+            inside.model.toggleImmersion()
+            _ = try #require(inside.publish())
+        } else {
+            outside.model.toggleImmersion()
+            _ = try #require(outside.publish())
+        }
+        try meet(&inside, &outside, insideHearsFirst: insideHearsFirst)
+        #expect(!inside.model.wantsImmersion && !outside.model.wantsImmersion)
+        #expect(inside.replica.shared == outside.replica.shared)
+    }
+
     @Test func twoPeopleAtTheLauncherStayThere() throws {
         var first = Device()
         var second = Device()
