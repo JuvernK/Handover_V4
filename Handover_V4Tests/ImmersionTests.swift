@@ -17,6 +17,15 @@ struct ImmersionTests {
         return model
     }
 
+    private func followingPartnerWhoMovedThings() -> AppModel {
+        let model = AppModel()
+        model.apply(SharedHandoverSnapshot(isImmersed: true, mode: .spatial,
+                                           roomCardOffsets: [ClinicalCard.plan.rawValue: [0.3, 0, 0]],
+                                           roomDashboardOffset: [0.4, 0, 0]))
+        model.immersiveSpaceState = .inTransition
+        return model
+    }
+
     @Test func aFailedEntryStartedHereStopsSharingImmersion() {
         let model = enteringAlone()
         #expect(model.currentSnapshot.isImmersed)
@@ -97,6 +106,33 @@ struct ImmersionTests {
         model.sharePlayDidEnd()
         model.immersiveSpaceDidFailToOpen()
         #expect(!model.wantsImmersion && !model.failedToFollowPartner)
+    }
+
+    @Test func endingSharePlayAfterAFailedFollowDropsThePartnersLayout() {
+        let model = followingPartnerWhoMovedThings()
+        model.immersiveSpaceDidFailToOpen()
+        #expect(!model.currentSnapshot.roomCardOffsets.isEmpty)
+        model.endCurrentSession()
+        #expect(model.currentSnapshot.roomCardOffsets.isEmpty)
+        #expect(model.currentSnapshot.roomDashboardOffset == .zero)
+    }
+
+    @Test func anEntryThatFailsAfterSharePlayEndedDropsThePartnersLayout() {
+        let model = followingPartnerWhoMovedThings()
+        model.endCurrentSession()
+        #expect(!model.currentSnapshot.roomCardOffsets.isEmpty)
+        model.immersiveSpaceDidFailToOpen()
+        #expect(model.currentSnapshot.roomCardOffsets.isEmpty)
+        #expect(model.currentSnapshot.roomDashboardOffset == .zero)
+    }
+
+    @Test func endingSharePlayInsideTheICUKeepsTheLayout() {
+        let model = followingPartnerWhoMovedThings()
+        model.immersiveSpaceState = .open
+        model.endCurrentSession()
+        #expect(model.wantsImmersion)
+        #expect(!model.currentSnapshot.roomCardOffsets.isEmpty)
+        #expect(model.currentSnapshot.roomDashboardOffset == [0.4, 0, 0])
     }
 
     @Test func leavingTheICUEndsImmersionForBoth() {

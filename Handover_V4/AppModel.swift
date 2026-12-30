@@ -142,6 +142,7 @@ class AppModel {
             failedToFollowPartner = true
         } else {
             wantsImmersion = false
+            resetRoomLayout()
         }
         immersiveSpaceState = .closed
     }
@@ -150,6 +151,12 @@ class AppModel {
         if failedToFollowPartner { wantsImmersion = false }
         followsPartnerImmersion = false
         failedToFollowPartner = false
+        if immersiveSpaceState == .closed { resetRoomLayout() }
+    }
+
+    private func resetRoomLayout() {
+        roomCardOffsets.removeAll()
+        roomDashboardOffset = .zero
     }
 
     func immersiveSpaceDidClose() {
@@ -157,8 +164,7 @@ class AppModel {
             wantsImmersion = false
         }
         isLinkingItems = false
-        roomCardOffsets.removeAll()
-        roomDashboardOffset = .zero
+        resetRoomLayout()
         immersiveSpaceState = .closed
     }
 
@@ -185,6 +191,13 @@ class AppModel {
             linkSources: linkSources,
             linkCreations: linkCreations
         )
+    }
+
+    func endCurrentSession() {
+        sessionController?.end()
+        sessionController = nil
+        isSeatedBySharePlay = false
+        sharePlayDidEnd()
     }
 
     func leaveSharePlay() {
@@ -250,10 +263,7 @@ class AppModel {
                         return
                     }
                     if case .invalidated = state {
-                        sessionController.end()
-                        self.sessionController = nil
-                        self.isSeatedBySharePlay = false
-                        self.sharePlayDidEnd()
+                        self.endCurrentSession()
                         self.useLinkParticipant(UUID())
                         return
                     }
