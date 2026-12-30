@@ -10,6 +10,7 @@ final class ImmersiveSceneController {
     @ObservationIgnored private var cards: [String: Entity] = [:]
     @ObservationIgnored private var homes: [String: SIMD3<Float>] = [:]
     @ObservationIgnored private var collisionBounds: [String: BoundingBox] = [:]
+    @ObservationIgnored private var inputAreas: [String: SpatialCardInputArea] = [:]
     @ObservationIgnored private var ring: Entity?
     @ObservationIgnored private var geometry: OrbitGeometry?
     @ObservationIgnored private var outlines = SourceOutlineController()
@@ -83,7 +84,7 @@ final class ImmersiveSceneController {
                 card.components[InputTargetComponent.self]?.isEnabled = !isOrbit
             }
             guard card.isEnabled else { continue }
-            updateCollisionBounds(for: card, name: name)
+            updateCollisionBounds(for: card, name: name, isOrbit: isOrbit)
             if isOrbit, let clinicalCard = ClinicalCard(rawValue: name),
                let index = ClinicalCard.allCases.firstIndex(of: clinicalCard) {
                 let focused = state.frontCard == clinicalCard
@@ -109,16 +110,19 @@ final class ImmersiveSceneController {
         }
     }
 
-    private func updateCollisionBounds(for card: Entity, name: String) {
+    private func updateCollisionBounds(for card: Entity, name: String, isOrbit: Bool) {
         let bounds = card.visualBounds(relativeTo: card)
         guard bounds.extents.x > 0, bounds.extents.y > 0,
               bounds.extents.x.isFinite, bounds.extents.y.isFinite else { return }
-        if collisionBounds[name] != bounds {
-            let shape = ShapeResource.generateBox(size: SIMD3<Float>(bounds.extents.x, bounds.extents.y, 0.05))
-                .offsetBy(translation: bounds.center)
-            card.components.set(CollisionComponent(shapes: [shape]))
-            collisionBounds[name] = bounds
-        }
+        collisionBounds[name] = bounds
+        let inputArea = SpatialCardInputArea(bounds: bounds,
+                                             title: isOrbit ? nil : linkAnchors.titleInUnitSpace(of: name))
+        guard inputAreas[name] != inputArea else { return }
+        card.components.set(CollisionComponent(shapes: inputArea.boxes.map { box in
+            ShapeResource.generateBox(size: SIMD3<Float>(box.extents.x, box.extents.y, 0.05))
+                .offsetBy(translation: box.center)
+        }))
+        inputAreas[name] = inputArea
     }
 
     func dragCard(_ entity: Entity, from start: SIMD3<Float>, to point: SIMD3<Float>, appModel: AppModel) {
@@ -224,6 +228,7 @@ final class ImmersiveSceneController {
         cards.removeAll()
         homes.removeAll()
         collisionBounds.removeAll()
+        inputAreas.removeAll()
         pointsOfInterest.removeAll()
         ring = nil
         geometry = nil
