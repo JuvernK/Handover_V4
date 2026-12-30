@@ -254,6 +254,7 @@ class AppModel {
             guard let sessionController = await SessionController(session, appModel: self) else {
                 continue
             }
+            self.sessionController?.end()
             self.sessionController = sessionController
 
             Task.immediate(name: "session state observation") {
