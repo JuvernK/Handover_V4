@@ -131,6 +131,8 @@ class AppModel {
         }
     }
 
+    var isInsideICU: Bool { wantsImmersion && immersiveSpaceState != .closed }
+
     func toggleImmersion() {
         if !wantsImmersion { followsPartnerImmersion = false }
         failedToFollowPartner = false
