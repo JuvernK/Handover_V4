@@ -63,4 +63,5 @@ struct SharedHandoverMessage: Codable, Sendable {
     let snapshot: SharedHandoverSnapshot
     let version: SharedHandoverVersion
     var cardLinkEdits: SharedCardLinkEdits?
+    var immersionVersion: SharedHandoverVersion?
 }

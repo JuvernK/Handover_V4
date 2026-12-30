@@ -9,6 +9,7 @@ struct SharedHandoverReception {
 struct SharedHandoverReplica {
     private(set) var shared = SharedHandoverSnapshot()
     private(set) var version: SharedHandoverVersion?
+    private var immersionVersion: SharedHandoverVersion?
     private var participant: UUID?
     private var joinedAt = Date.distantPast
     private var cardLinkEdits = SharedCardLinkEdits()
@@ -22,6 +23,7 @@ struct SharedHandoverReplica {
         metParticipants.removeAll()
         let initial = SharedHandoverVersion(count: 0, joinedAt: joinedAt, participant: participant)
         version = initial
+        immersionVersion = initial
         cardLinkEdits = SharedCardLinkEdits()
         cardLinkEdits.record(from: snapshot.withoutCardLinks, to: snapshot, version: initial)
         shared = snapshot
@@ -31,6 +33,7 @@ struct SharedHandoverReplica {
     mutating func end() {
         participant = nil
         version = nil
+        immersionVersion = nil
     }
 
     mutating func localChange(_ snapshot: SharedHandoverSnapshot) -> SharedHandoverMessage? {
@@ -41,6 +44,9 @@ struct SharedHandoverReplica {
         cardLinkEdits.record(from: shared, to: snapshot, version: next)
         if snapshot.withoutCardLinks != shared.withoutCardLinks {
             self.version = next
+        }
+        if snapshot.isImmersed != shared.isImmersed {
+            immersionVersion = next
         }
         shared = snapshot
         return catchUp
@@ -56,19 +62,34 @@ struct SharedHandoverReplica {
     }
 
     private mutating func keepImmersion(over message: SharedHandoverMessage) -> Bool {
-        guard let participant, let version, message.version > version,
-              shared.isImmersed, !message.snapshot.isImmersed else { return false }
-        self.version = message.version.next(joinedAt: joinedAt, participant: participant, after: cardLinkEdits.clock)
+        guard let participant, let version, shared.isImmersed, !message.snapshot.isImmersed,
+              message.version > version || hasNewerImmersion(message) else { return false }
+        let next = max(message.version, version).next(joinedAt: joinedAt, participant: participant,
+                                                      after: cardLinkEdits.clock)
+        self.version = next
+        immersionVersion = next
         return true
+    }
+
+    private func hasNewerImmersion(_ message: SharedHandoverMessage) -> Bool {
+        guard let version, let immersionVersion else { return false }
+        guard let received = message.immersionVersion else { return message.version > version }
+        return received > immersionVersion
     }
 
     mutating func receive(_ message: SharedHandoverMessage) -> SharedHandoverSnapshot? {
         guard isActive, let version else { return nil }
         let previous = shared
         let isNewer = message.version > version
+        let isImmersionNewer = hasNewerImmersion(message)
         if isNewer {
             self.version = message.version
             shared = message.snapshot
+            shared.isImmersed = previous.isImmersed
+        }
+        if isImmersionNewer {
+            immersionVersion = message.immersionVersion ?? message.version
+            shared.isImmersed = message.snapshot.isImmersed
         }
         if let edits = message.cardLinkEdits {
             cardLinkEdits.merge(edits)
@@ -82,6 +103,9 @@ struct SharedHandoverReplica {
     }
 
     var catchUp: SharedHandoverMessage? {
-        version.map { SharedHandoverMessage(snapshot: shared, version: $0, cardLinkEdits: cardLinkEdits) }
+        version.map {
+            SharedHandoverMessage(snapshot: shared, version: $0, cardLinkEdits: cardLinkEdits,
+                                  immersionVersion: immersionVersion)
+        }
     }
 }
