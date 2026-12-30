@@ -22,6 +22,7 @@ final class SessionController {
         messenger = GroupSessionMessenger(session: session, deliveryMode: .reliable)
         systemCoordinator = groupSystemCoordinator
         self.appModel = appModel
+        appModel.endCurrentSession()
         appModel.useLinkParticipant(session.localParticipant.id)
         replica.begin(participant: session.localParticipant.id, joinedAt: .now, snapshot: appModel.currentSnapshot)
 
