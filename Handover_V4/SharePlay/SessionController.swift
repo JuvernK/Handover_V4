@@ -72,11 +72,13 @@ final class SessionController {
 
     private func observeMessages() {
         Task.immediate(name: "SharePlay snapshot observation") {
-            for await (message, _) in messenger.messages(of: SharedHandoverMessage.self) {
+            for await (message, context) in messenger.messages(of: SharedHandoverMessage.self) {
                 // Commit local actions that observation has not delivered yet before merging a peer's snapshot.
                 if let appModel { publish(appModel.currentSnapshot) }
-                guard let snapshot = replica.receive(message) else { continue }
-                appModel?.apply(snapshot)
+                let reception = replica.receive(message, from: context.source.id,
+                                                isInsideICU: appModel?.isInsideICU == true)
+                appModel?.adopt(reception)
+                if let reply = reception.reply { send(reply) }
             }
         }
     }

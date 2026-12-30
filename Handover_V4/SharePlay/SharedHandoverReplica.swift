@@ -1,17 +1,25 @@
 import Foundation
 
+struct SharedHandoverReception {
+    let snapshot: SharedHandoverSnapshot?
+    let reply: SharedHandoverMessage?
+    let isPartnerImmersed: Bool
+}
+
 struct SharedHandoverReplica {
     private(set) var shared = SharedHandoverSnapshot()
     private(set) var version: SharedHandoverVersion?
     private var participant: UUID?
     private var joinedAt = Date.distantPast
     private var cardLinkEdits = SharedCardLinkEdits()
+    private var metParticipants: Set<UUID> = []
 
     var isActive: Bool { participant != nil }
 
     mutating func begin(participant: UUID, joinedAt: Date, snapshot: SharedHandoverSnapshot) {
         self.participant = participant
         self.joinedAt = joinedAt
+        metParticipants.removeAll()
         let initial = SharedHandoverVersion(count: 0, joinedAt: joinedAt, participant: participant)
         version = initial
         cardLinkEdits = SharedCardLinkEdits()
@@ -36,6 +44,22 @@ struct SharedHandoverReplica {
         }
         shared = snapshot
         return catchUp
+    }
+
+    mutating func receive(_ message: SharedHandoverMessage, from sender: UUID,
+                          isInsideICU: Bool) -> SharedHandoverReception {
+        let isFirstContact = metParticipants.insert(sender).inserted
+        let staysInside = isFirstContact && isInsideICU && keepImmersion(over: message)
+        let snapshot = receive(message)
+        return SharedHandoverReception(snapshot: snapshot, reply: staysInside ? catchUp : nil,
+                                       isPartnerImmersed: message.snapshot.isImmersed)
+    }
+
+    private mutating func keepImmersion(over message: SharedHandoverMessage) -> Bool {
+        guard let participant, let version, message.version > version,
+              shared.isImmersed, !message.snapshot.isImmersed else { return false }
+        self.version = message.version.next(joinedAt: joinedAt, participant: participant, after: cardLinkEdits.clock)
+        return true
     }
 
     mutating func receive(_ message: SharedHandoverMessage) -> SharedHandoverSnapshot? {
