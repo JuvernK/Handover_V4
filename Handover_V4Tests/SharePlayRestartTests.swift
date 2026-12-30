@@ -19,7 +19,7 @@ struct SharePlayRestartTests {
 
         mutating func receive(_ message: SharedHandoverMessage, from sender: UUID) -> SharedHandoverMessage? {
             let reception = replica.receive(message, from: sender, isInsideICU: model.isInsideICU)
-            if let snapshot = reception.snapshot { model.apply(snapshot) }
+            model.adopt(reception)
             return reception.reply
         }
     }
@@ -87,6 +87,23 @@ struct SharePlayRestartTests {
         inside.join(at: start.addingTimeInterval(60))
         try meet(&inside, &outside, insideHearsFirst: insideHearsFirst)
         expectTogether(inside, outside)
+    }
+
+    @Test(arguments: [-60.0, 60.0], [true, false])
+    func anEntryThatFailsAfterMeetingDoesNotPullThePartnerOut(outsideJoinOffset: TimeInterval,
+                                                             insideHearsFirst: Bool) throws {
+        var inside = deviceInTheICU()
+        var outside = Device()
+        outside.model.toggleImmersion()
+        outside.model.immersiveSpaceState = .inTransition
+        inside.join(at: start)
+        outside.join(at: start.addingTimeInterval(outsideJoinOffset))
+        try meet(&inside, &outside, insideHearsFirst: insideHearsFirst)
+        outside.model.immersiveSpaceDidFailToOpen()
+        #expect(outside.publish() == nil)
+        #expect(outside.model.failedToFollowPartner)
+        #expect(inside.model.wantsImmersion && outside.model.wantsImmersion)
+        #expect(inside.replica.shared == outside.replica.shared)
     }
 
     @Test func aRetryAfterTheRestartEndsInTheSameRoom() throws {

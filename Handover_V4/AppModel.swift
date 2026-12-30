@@ -276,6 +276,11 @@ class AppModel {
 }
 
 extension AppModel {
+    func adopt(_ reception: SharedHandoverReception) {
+        if let snapshot = reception.snapshot { apply(snapshot) }
+        if reception.isPartnerImmersed && wantsImmersion { followsPartnerImmersion = true }
+    }
+
     func card(forLinkItem item: String) -> ClinicalCard? { linkItems[item]?.card }
 
     var linkSourceDescription: String? {

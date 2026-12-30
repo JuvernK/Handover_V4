@@ -77,7 +77,7 @@ final class SessionController {
                 if let appModel { publish(appModel.currentSnapshot) }
                 let reception = replica.receive(message, from: context.source.id,
                                                 isInsideICU: appModel?.isInsideICU == true)
-                if let snapshot = reception.snapshot { appModel?.apply(snapshot) }
+                appModel?.adopt(reception)
                 if let reply = reception.reply { send(reply) }
             }
         }

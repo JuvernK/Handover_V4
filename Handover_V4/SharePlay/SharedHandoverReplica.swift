@@ -3,6 +3,7 @@ import Foundation
 struct SharedHandoverReception {
     let snapshot: SharedHandoverSnapshot?
     let reply: SharedHandoverMessage?
+    let isPartnerImmersed: Bool
 }
 
 struct SharedHandoverReplica {
@@ -50,7 +51,8 @@ struct SharedHandoverReplica {
         let isFirstContact = metParticipants.insert(sender).inserted
         let staysInside = isFirstContact && isInsideICU && keepImmersion(over: message)
         let snapshot = receive(message)
-        return SharedHandoverReception(snapshot: snapshot, reply: staysInside ? catchUp : nil)
+        return SharedHandoverReception(snapshot: snapshot, reply: staysInside ? catchUp : nil,
+                                       isPartnerImmersed: message.snapshot.isImmersed)
     }
 
     mutating func forget(_ participants: Set<UUID>) {
