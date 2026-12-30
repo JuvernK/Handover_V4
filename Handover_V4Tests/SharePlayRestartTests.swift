@@ -153,10 +153,12 @@ struct SharePlayRestartTests {
         outside.model.immersiveSpaceState = .open
         if insidePersonLeaves {
             inside.model.toggleImmersion()
-            _ = try #require(inside.publish())
+            let exit = inside.publish()
+            #expect(exit != nil)
         } else {
             outside.model.toggleImmersion()
-            _ = try #require(outside.publish())
+            let exit = outside.publish()
+            #expect(exit != nil)
         }
         try meet(&inside, &outside, insideHearsFirst: insideHearsFirst)
         #expect(!inside.model.wantsImmersion && !outside.model.wantsImmersion)
