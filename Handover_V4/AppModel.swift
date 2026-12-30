@@ -145,8 +145,8 @@ class AppModel {
         if followsPartnerImmersion {
             failedToFollowPartner = true
         } else {
+            hasFailedEntry = wantsImmersion
             wantsImmersion = false
-            hasFailedEntry = true
             resetRoomLayout()
         }
         immersiveSpaceState = .closed
