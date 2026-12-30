@@ -91,7 +91,7 @@ struct SharePlayRestartTests {
 
     @Test(arguments: [-60.0, 60.0], [true, false])
     func anEntryThatFailsAfterMeetingDoesNotPullThePartnerOut(outsideJoinOffset: TimeInterval,
-                                                             insideHearsFirst: Bool) throws {
+                                                              insideHearsFirst: Bool) throws {
         var inside = deviceInTheICU()
         var outside = Device()
         outside.model.toggleImmersion()
