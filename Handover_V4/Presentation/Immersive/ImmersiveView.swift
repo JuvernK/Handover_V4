@@ -8,6 +8,9 @@ struct ImmersiveView: View {
     @State private var frameSubscription: EventSubscription?
     @State private var ringDrag = OrbitRingDrag()
     @State private var loadError: String?
+    #if DEBUG
+    @State private var readySignal = RoomReadySignal()
+    #endif
 
     private let playsBackgroundAmbience = false
 
@@ -46,6 +49,15 @@ struct ImmersiveView: View {
                 content.add(dashboard)
             }
             runtime.update(deltaTime: 0, appModel: appModel)
+            #if DEBUG
+            let cardTags = runtime.pointsOfInterest.compactMap {
+                $0.components[PointOfInterestRuntimeComponent.self]?.attachmentTag
+            }
+            if !cardTags.isEmpty, attachments.entity(for: RoomDashboardAttachment.panel)?.parent != nil,
+               cardTags.allSatisfy({ attachments.entity(for: $0)?.parent != nil }) {
+                readySignal.roomAttached()
+            }
+            #endif
         } attachments: {
             Attachment(id: RoomDashboardAttachment.panel) { RoomDashboardPanel() }
             Attachment(id: RoomDashboardAttachment.handle) { RoomDashboardHandle() }

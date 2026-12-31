@@ -137,7 +137,9 @@ final class HandoverFlowUITests: XCTestCase {
     private func enterICU() {
         let enter = app.buttons["Enter ICU Immersive Space"]
         XCTAssertTrue(enter.waitForExistence(timeout: 15))
+        let roomReady = XCTDarwinNotificationExpectation(notificationName: "com.monash.Handover-V4.roomReady")
         tap(enter)
+        wait(for: [roomReady], timeout: 60)
         XCTAssertTrue(app.buttons["Exit ICU Immersive Space"].waitForExistence(timeout: 30))
     }
 
