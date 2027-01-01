@@ -8,4 +8,4 @@
 | Orbit navigation | [Orbit controller](../Handover_V4/Presentation/Orbit/OrbitController.swift) |
 | SharePlay sessions or state merging | [Session controller](../Handover_V4/SharePlay/SessionController.swift), [snapshot replica](../Handover_V4/SharePlay/SharedHandoverReplica.swift) |
 | Patient data or its schema | [Patient data](../Handover_V4/Data/PatientData.json), [patient model](../Handover_V4/Models/Patient.swift) |
-| Validation | [Model and replica tests](../Handover_V4Tests/), [UI tests](../Handover_V4UITests/) |
+| Validation | [Model and replica tests](../Handover_V4Tests/), [UI tests](../Handover_V4UITests/), [pending headset checks](headset-checks.md) |
