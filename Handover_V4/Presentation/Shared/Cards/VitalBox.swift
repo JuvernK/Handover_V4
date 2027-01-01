@@ -114,13 +114,11 @@ extension Sparkline {
     }
 }
 
-#if DEBUG
 private func previewVital(_ status: VitalStatus) -> VitalSign {
     let vital = Patient.preview("BED-01").vitals[0]
     return VitalSign(id: vital.id, label: vital.label, value: vital.value, unit: vital.unit, status: status,
                      timestamp: vital.timestamp, history: vital.history, trend: vital.trend)
 }
-#endif
 
 #Preview("Single VitalBox") {
     VitalBox(vital: previewVital(.normal))

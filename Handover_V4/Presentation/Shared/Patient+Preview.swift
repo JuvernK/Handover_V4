@@ -1,6 +1,5 @@
 import SwiftUI
 
-#if DEBUG
 extension Patient {
     static func preview(_ bedNumber: String) -> Patient {
         guard let patient = PatientDataLoader.loadOrEmpty().first(where: { $0.bedNumber == bedNumber }) else {
@@ -9,7 +8,6 @@ extension Patient {
         return patient
     }
 }
-#endif
 
 #Preview("Header, BED-01 (one allergy)") {
     PatientHeaderView(patient: .preview("BED-01"))
