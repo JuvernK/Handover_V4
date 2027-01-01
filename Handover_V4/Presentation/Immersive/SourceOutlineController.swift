@@ -4,6 +4,7 @@ import OSLog
 
 @MainActor
 final class SourceOutlineController {
+    static let shellPrefix = "SourceOutline_"
     private var shells: [String: [Entity]] = [:]
     private var visibleSources = Set<String>()
 
@@ -60,7 +61,7 @@ final class SourceOutlineController {
             mesh: model.mesh,
             materials: Array(repeating: material, count: max(1, model.materials.count))
         )
-        shell.name = "SourceOutline_\(entity.name)"
+        shell.name = Self.shellPrefix + entity.name
         shell.scale = scale
         shell.position = bounds.center * (SIMD3<Float>(repeating: 1) - scale)
         shell.isEnabled = false

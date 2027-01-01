@@ -49,4 +49,9 @@ enum ClinicalCard: String, CaseIterable, Identifiable, Codable, Sendable {
         default: []
         }
     }
+
+    init?(equipmentName: String) {
+        guard let card = Self.allCases.first(where: { $0.equipmentNames.contains(equipmentName) }) else { return nil }
+        self = card
+    }
 }
