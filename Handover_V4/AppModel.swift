@@ -107,6 +107,8 @@ class AppModel {
         }
     }
 
+    var canSelectMachines: Bool { presentationMode == .spatial && !isLinkingItems }
+
     func selectCard(_ card: ClinicalCard) {
         if isOrbitActive {
             orbit.select(card)

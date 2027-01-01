@@ -48,6 +48,17 @@ struct AppModelTests {
         #expect(model.collapsedSpatialCards.isEmpty)
     }
 
+    @Test func machinesTakeTapsOnlyInSpatialAndNotWhileLinking() {
+        let model = AppModel()
+        #expect(!model.canSelectMachines)
+        model.presentationMode = .spatial
+        #expect(model.canSelectMachines)
+        model.isLinkingItems = true
+        #expect(!model.canSelectMachines)
+        model.isOrbitViewEnabled = true
+        #expect(model.canSelectMachines)
+    }
+
     @Test func selectingACardDoesNothingOnTheDashboard() {
         let model = AppModel()
         let before = model.currentSnapshot

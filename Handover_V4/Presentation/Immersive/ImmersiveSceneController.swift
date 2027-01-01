@@ -102,7 +102,7 @@ final class ImmersiveSceneController {
         }
         updateLinks(appModel)
         dashboard.update(appModel: appModel)
-        equipment.setEnabled(appModel.presentationMode == .spatial)
+        equipment.setEnabled(appModel.canSelectMachines)
         if appModel.presentationMode == .dashboard {
             outlines.show([])
         } else if isOrbit {

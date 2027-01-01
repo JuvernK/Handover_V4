@@ -20,8 +20,8 @@ struct ImmersiveView: View {
                 let room = try await Entity(named: "Immersive", in: realityKitContentBundle)
                 content.add(room)
                 content.add(runtime.prepare(room))
-                await runtime.equipment.prepare(in: room)
                 appModel.immersiveSceneDidLoad()
+                Task { await runtime.equipment.prepare(in: room) }
                 Task { await runtime.startTrackingHead() }
                 frameSubscription = content.subscribe(to: SceneEvents.Update.self) { event in
                     MainActor.assumeIsolated {
