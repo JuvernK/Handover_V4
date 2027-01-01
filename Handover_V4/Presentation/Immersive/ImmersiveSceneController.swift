@@ -153,7 +153,9 @@ final class ImmersiveSceneController {
         guard entity.components.has(EquipmentInputComponent.self) else { return nil }
         let eye = headTracker.position ?? defaultEye
         let coveredCards = cards.filter { name, _ in
-            guard let surface = surface(of: name, eye: eye) else { return false }
+            guard let surface = surface(of: name, eye: eye), surface.isBehind(point, viewedFrom: eye) else {
+                return false
+            }
             return linkAnchors.covers(surface.cardPoint(point, viewedFrom: eye), on: name)
         }
         return coveredCards.min {
@@ -283,6 +285,12 @@ struct CardSurface {
         let local = SIMD3<Float>(origin.x + Float(point.x) * metresPerPoint,
                                  origin.y - Float(point.y) * metresPerPoint, 0)
         return position + rotation.act(local * scale)
+    }
+
+    func isBehind(_ room: SIMD3<Float>, viewedFrom eye: SIMD3<Float>) -> Bool {
+        let pointDepth = rotation.inverse.act(room - position).z
+        let eyeDepth = rotation.inverse.act(eye - position).z
+        return pointDepth >= 0 && pointDepth < eyeDepth
     }
 
     func cardPoint(_ room: SIMD3<Float>, viewedFrom eye: SIMD3<Float>) -> CGPoint {

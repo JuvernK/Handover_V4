@@ -48,7 +48,7 @@ struct CardDragTests {
         let controller = scene.controller, card = scene.card, model = scene.model
         controller.dragCard(Entity(), from: .zero, to: [1, 0, 0], appModel: model)
         model.isOrbitViewEnabled = true
-        controller.dragCard(card, from: .zero, to: [1, 0, 0], appModel: model)
+        controller.dragCard(card, from: [0, 1, 0], to: [1, 1, 0], appModel: model)
         controller.endCardDrag(appModel: model)
         #expect(model.roomCardOffsets.isEmpty)
     }
@@ -59,6 +59,66 @@ struct CardDragTests {
         scene.controller.dragCard(scene.card, from: .zero, to: [0.4, 0, 0], appModel: scene.model)
         scene.controller.endCardDrag(appModel: scene.model)
         #expect(scene.model.roomCardOffsets.isEmpty)
+    }
+}
+
+struct MachineDragTests {
+    private let pointOnMachine = SIMD3<Float>(0, 1.6, -1)
+    private let released = SIMD3<Float>(0.3, 1.6, -1)
+    private let behindMachine = SIMD3<Float>(0, 1.6, -2)
+
+    private struct Scene {
+        let controller = ImmersiveSceneController()
+        let machine = Entity()
+        let card = ModelEntity(mesh: .generatePlane(width: 0.4, height: 0.4))
+        let model = AppModel()
+
+        func drag(from start: SIMD3<Float>, to end: SIMD3<Float>) {
+            controller.dragCard(machine, from: start, to: end, appModel: model)
+        }
+    }
+
+    private func scene(cardAt position: SIMD3<Float>) -> Scene {
+        PointOfInterestRuntimeComponent.registerComponent()
+        EquipmentInputComponent.registerComponent()
+        let scene = Scene()
+        scene.machine.components.set(EquipmentInputComponent(card: .vitals))
+        scene.card.components.set(PointOfInterestRuntimeComponent(attachmentTag: ObjectIdentifier(scene.card),
+                                                                  cardName: "Plan"))
+        scene.controller.register(scene.card, name: "Plan")
+        scene.card.position = position
+        scene.controller.linkAnchors.recordRoot("Plan", size: CGSize(width: 400, height: 400))
+        scene.controller.linkAnchors.recordTitle("Plan", rect: CGRect(x: 0, y: 0, width: 400, height: 100))
+        scene.model.presentationMode = .spatial
+        return scene
+    }
+
+    @Test func aDragOnAMachineMovesAnyCardBehindIt() {
+        let scene = scene(cardAt: behindMachine)
+        scene.drag(from: pointOnMachine, to: released)
+        scene.controller.endCardDrag(appModel: scene.model)
+        let offset = scene.model.roomCardOffsets["Plan"] ?? .zero
+        #expect(simd_distance(offset, [0.3, 0, 0]) < 0.0001)
+    }
+
+    @Test(arguments: [SIMD3<Float>(0, 1.6, 2), SIMD3<Float>(0, 1.6, -0.5), SIMD3<Float>(1, 1.6, -2)])
+    func aDragOnAMachineLeavesCardsThatAreNotBehindIt(position: SIMD3<Float>) {
+        let scene = scene(cardAt: position)
+        scene.drag(from: pointOnMachine, to: released)
+        #expect(!scene.controller.isDraggingCard)
+        scene.controller.endCardDrag(appModel: scene.model)
+        #expect(scene.model.roomCardOffsets.isEmpty)
+    }
+
+    @Test func aCardThatMovesBehindAMachineMidDragWaitsForTheNextDrag() {
+        let scene = scene(cardAt: [1, 1.6, -2])
+        scene.drag(from: pointOnMachine, to: released)
+        scene.card.position = behindMachine
+        scene.drag(from: pointOnMachine, to: released)
+        #expect(!scene.controller.isDraggingCard)
+        scene.controller.endCardDrag(appModel: scene.model)
+        scene.drag(from: pointOnMachine, to: released)
+        #expect(scene.controller.isDraggingCard)
     }
 }
 
