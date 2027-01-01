@@ -32,6 +32,18 @@ struct SpatialCardInputAreaTests {
         #expect(SpatialCardInputArea(bounds: bounds, title: nil).boxes == [bounds])
     }
 
+    @Test func aMachineDragFindsItsCardOnlyOverTheTitleOrContent() {
+        let anchors = CardLinkAnchors()
+        #expect(!anchors.covers(CGPoint(x: 200, y: 500), on: "Infusions"))
+        anchors.recordRoot("Infusions", size: CGSize(width: 400, height: 1000))
+        anchors.recordTitle("Infusions", rect: CGRect(x: 100, y: 450, width: 200, height: 100))
+        #expect(anchors.covers(CGPoint(x: 200, y: 500), on: "Infusions"))
+        #expect(anchors.covers(CGPoint(x: 20, y: 900), on: "Infusions"))
+        #expect(!anchors.covers(CGPoint(x: 20, y: 500), on: "Infusions"))
+        #expect(!anchors.covers(CGPoint(x: 200, y: 200), on: "Infusions"))
+        #expect(!anchors.covers(CGPoint(x: 450, y: 900), on: "Infusions"))
+    }
+
     @Test func theTitleIsMeasuredRelativeToItsCard() throws {
         let anchors = CardLinkAnchors()
         #expect(anchors.titleInUnitSpace(of: "Plan") == nil)

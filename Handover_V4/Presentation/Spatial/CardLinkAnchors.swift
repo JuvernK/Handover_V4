@@ -37,6 +37,12 @@ final class CardLinkAnchors {
             .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
     }
 
+    func covers(_ point: CGPoint, on card: String) -> Bool {
+        guard let title = titles[card], let size = rootSizes[card] else { return false }
+        let content = CGRect(x: 0, y: title.maxY, width: size.width, height: max(0, size.height - title.maxY))
+        return title.contains(point) || content.contains(point)
+    }
+
     func hit(at point: CGPoint, on card: String, isExpanded: Bool) -> Hit? {
         if titles[card]?.contains(point) == true { return .title }
         guard isExpanded, let item = item(at: point, on: card) else { return nil }

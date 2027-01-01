@@ -26,6 +26,46 @@ struct AppModelTests {
         #expect(model.selectedRoomCards.contains(.vitals) && !model.selectedRoomCards.contains(.labs))
     }
 
+    @Test func selectingACardTogglesItInTheRoomForBothParticipants() {
+        let model = AppModel()
+        let partner = AppModel()
+        model.presentationMode = .spatial
+        model.selectCard(.systems)
+        partner.apply(model.currentSnapshot)
+        #expect(!model.isCardExpanded("Systems") && !partner.isCardExpanded("Systems"))
+        model.selectCard(.systems)
+        partner.apply(model.currentSnapshot)
+        #expect(model.isCardExpanded("Systems") && partner.isCardExpanded("Systems"))
+    }
+
+    @Test func selectingACardInOrbitBringsItToTheFrontForBothParticipants() {
+        let model = AppModel()
+        let partner = AppModel()
+        model.enterOrbitView()
+        model.selectCard(.systems)
+        partner.apply(model.currentSnapshot)
+        #expect(model.orbit.state.frontCard == .systems && partner.orbit.state.frontCard == .systems)
+        #expect(model.collapsedSpatialCards.isEmpty)
+    }
+
+    @Test func machinesTakeTapsOnlyInSpatialAndNotWhileLinking() {
+        let model = AppModel()
+        #expect(!model.canSelectMachines)
+        model.presentationMode = .spatial
+        #expect(model.canSelectMachines)
+        model.isLinkingItems = true
+        #expect(!model.canSelectMachines)
+        model.isOrbitViewEnabled = true
+        #expect(model.canSelectMachines)
+    }
+
+    @Test func selectingACardDoesNothingOnTheDashboard() {
+        let model = AppModel()
+        let before = model.currentSnapshot
+        model.selectCard(.systems)
+        #expect(model.currentSnapshot == before)
+    }
+
     @Test func expandedStateFollowsTheRoomSelectionAndKeepsTheIntroductionOpen() {
         let model = AppModel()
         model.presentationMode = .spatial

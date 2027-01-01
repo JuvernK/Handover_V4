@@ -14,6 +14,7 @@ final class ImmersiveSceneController {
     @ObservationIgnored private var ring: Entity?
     @ObservationIgnored private var geometry: OrbitGeometry?
     @ObservationIgnored private var outlines = SourceOutlineController()
+    @ObservationIgnored let equipment = EquipmentInputController()
     @ObservationIgnored let dashboard = RoomDashboardController()
     @ObservationIgnored private var displayedPosition: Double = 0
     @ObservationIgnored private var movementStart: Double = 0
@@ -23,6 +24,7 @@ final class ImmersiveSceneController {
     @ObservationIgnored private let linkRenderer = CardLinkRenderer()
     @ObservationIgnored private let headTracker = HeadTracker()
     @ObservationIgnored private var cardDrag: CardDrag?
+    @ObservationIgnored private var ignoredDragStart: SIMD3<Float>?
     @ObservationIgnored private var lastCardDragEnd: CFTimeInterval = 0
     private let defaultEye = SIMD3<Float>(0, 1.6, 0)
 
@@ -101,9 +103,15 @@ final class ImmersiveSceneController {
         }
         updateLinks(appModel)
         dashboard.update(appModel: appModel)
+        equipment.setEnabled(appModel.canSelectMachines)
+        updateOutlines(appModel)
+    }
+
+    private func updateOutlines(_ appModel: AppModel) {
+        let state = appModel.orbit.state
         if appModel.presentationMode == .dashboard {
             outlines.show([])
-        } else if isOrbit {
+        } else if appModel.isOrbitActive {
             outlines.show(abs(displayedPosition - state.position) < 0.001 ? state.sourceNames : [])
         } else {
             outlines.show(appModel.selectedRoomCards.reduce(into: Set<String>()) { $0.formUnion($1.equipmentNames) })
@@ -126,17 +134,38 @@ final class ImmersiveSceneController {
     }
 
     func dragCard(_ entity: Entity, from start: SIMD3<Float>, to point: SIMD3<Float>, appModel: AppModel) {
-        guard appModel.canLinkItems, !appModel.isLinkingItems,
-              let name = entity.components[PointOfInterestRuntimeComponent.self]?.cardName,
-              cards[name] === entity else { return }
+        guard appModel.canLinkItems, !appModel.isLinkingItems, ignoredDragStart != start else { return }
         let offset = point - start
         guard offset.x.isFinite, offset.y.isFinite, offset.z.isFinite else { return }
-        let isSameDrag = cardDrag?.name == name && cardDrag?.startPoint == start
-        let base = (isSameDrag ? cardDrag?.startOffset : nil) ?? appModel.roomCardOffsets[name] ?? .zero
+        let currentDrag = cardDrag.flatMap { $0.startPoint == start ? $0 : nil }
+        guard let name = currentDrag?.name ?? cardName(under: start, on: entity) else {
+            ignoredDragStart = start
+            return
+        }
+        let base = currentDrag?.startOffset ?? appModel.roomCardOffsets[name] ?? .zero
         cardDrag = CardDrag(name: name, startPoint: start, startOffset: base, offset: base + offset)
     }
 
+    private func cardName(under point: SIMD3<Float>, on entity: Entity) -> String? {
+        if let name = entity.components[PointOfInterestRuntimeComponent.self]?.cardName {
+            return cards[name] === entity ? name : nil
+        }
+        guard entity.components.has(EquipmentInputComponent.self) else { return nil }
+        let eye = headTracker.position ?? defaultEye
+        let coveredCards = cards.filter { name, _ in
+            guard let surface = surface(of: name, eye: eye), surface.isBehind(point, viewedFrom: eye) else {
+                return false
+            }
+            return linkAnchors.covers(surface.cardPoint(point, viewedFrom: eye), on: name)
+        }
+        return coveredCards.min {
+            simd_distance($0.value.position(relativeTo: nil), eye)
+                < simd_distance($1.value.position(relativeTo: nil), eye)
+        }?.key
+    }
+
     func endCardDrag(appModel: AppModel) {
+        ignoredDragStart = nil
         guard let cardDrag else { return }
         self.cardDrag = nil
         lastCardDragEnd = CACurrentMediaTime()
@@ -221,7 +250,9 @@ final class ImmersiveSceneController {
 
     func clear() {
         cardDrag = nil
+        ignoredDragStart = nil
         outlines.clear()
+        equipment.clear()
         dashboard.clear()
         linkRenderer.clear()
         headTracker.stop()
@@ -254,6 +285,12 @@ struct CardSurface {
         let local = SIMD3<Float>(origin.x + Float(point.x) * metresPerPoint,
                                  origin.y - Float(point.y) * metresPerPoint, 0)
         return position + rotation.act(local * scale)
+    }
+
+    func isBehind(_ room: SIMD3<Float>, viewedFrom eye: SIMD3<Float>) -> Bool {
+        let pointDepth = rotation.inverse.act(room - position).z
+        let eyeDepth = rotation.inverse.act(eye - position).z
+        return pointDepth >= 0 && pointDepth < eyeDepth
     }
 
     func cardPoint(_ room: SIMD3<Float>, viewedFrom eye: SIMD3<Float>) -> CGPoint {

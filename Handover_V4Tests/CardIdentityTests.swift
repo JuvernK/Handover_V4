@@ -51,6 +51,15 @@ struct CardIdentityTests {
         #expect(sources.filter { !$0.value.isEmpty }.count == 4)
     }
 
+    @Test func everyMachineOpensTheOneCardItIsTheSourceOf() {
+        let machines = ClinicalCard.allCases.flatMap(\.equipmentNames)
+        #expect(Set(machines).count == machines.count)
+        for card in ClinicalCard.allCases {
+            #expect(card.equipmentNames.allSatisfy { ClinicalCard(equipmentName: $0) == card })
+        }
+        #expect(ClinicalCard(equipmentName: "Bed") == nil)
+    }
+
     @Test func sharedEnumsKeepTheirWireValues() {
         #expect(PresentationMode.allCases.map(\.rawValue) == ["dashboard", "spatial"])
         #expect(ISBARSectionID.allCases.map(\.rawValue) == [

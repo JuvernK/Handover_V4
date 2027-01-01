@@ -21,6 +21,7 @@ struct ImmersiveView: View {
                 content.add(room)
                 content.add(runtime.prepare(room))
                 appModel.immersiveSceneDidLoad()
+                Task { await runtime.equipment.prepare(in: room) }
                 Task { await runtime.startTrackingHead() }
                 frameSubscription = content.subscribe(to: SceneEvents.Update.self) { event in
                     MainActor.assumeIsolated {
@@ -73,21 +74,21 @@ struct ImmersiveView: View {
             }
         }
         .gesture(SpatialTapGesture().targetedToAnyEntity().onEnded { value in
-            guard !ringDrag.isDragging, !runtime.isDraggingCard,
-                  let component = value.entity.components[PointOfInterestRuntimeComponent.self],
-                  let card = ClinicalCard(rawValue: component.cardName) else { return }
+            guard !ringDrag.isDragging, !runtime.isDraggingCard else { return }
+            let equipmentCard = value.entity.components[EquipmentInputComponent.self]?.card
+            let tappedCard = value.entity.components[PointOfInterestRuntimeComponent.self]
+                .flatMap { ClinicalCard(rawValue: $0.cardName) }
+            guard let card = equipmentCard ?? tappedCard else { return }
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                if appModel.isOrbitActive {
-                    appModel.orbit.select(card)
-                } else if appModel.presentationMode == .spatial, appModel.isLinkingItems {
+                if equipmentCard == nil, appModel.canLinkItems, appModel.isLinkingItems {
                     let point = value.convert(value.location3D, from: .local, to: .scene)
                     switch runtime.linkHit(at: point, on: value.entity, appModel: appModel) {
                     case .title: appModel.toggleRoomCard(card)
                     case .item(let item): appModel.selectLinkItem(item)
                     case nil: break
                     }
-                } else if appModel.presentationMode == .spatial {
-                    appModel.toggleRoomCard(card)
+                } else {
+                    appModel.selectCard(card)
                 }
             }
         })

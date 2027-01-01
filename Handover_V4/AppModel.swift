@@ -107,6 +107,16 @@ class AppModel {
         }
     }
 
+    var canSelectMachines: Bool { presentationMode == .spatial && !isLinkingItems }
+
+    func selectCard(_ card: ClinicalCard) {
+        if isOrbitActive {
+            orbit.select(card)
+        } else if presentationMode == .spatial {
+            toggleRoomCard(card)
+        }
+    }
+
     var canLinkItems: Bool { presentationMode == .spatial && !isOrbitActive }
 
     func moveRoomCard(_ name: String, to offset: SIMD3<Float>) {
