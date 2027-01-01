@@ -103,9 +103,14 @@ final class ImmersiveSceneController {
         updateLinks(appModel)
         dashboard.update(appModel: appModel)
         equipment.setEnabled(appModel.canSelectMachines)
+        updateOutlines(appModel)
+    }
+
+    private func updateOutlines(_ appModel: AppModel) {
+        let state = appModel.orbit.state
         if appModel.presentationMode == .dashboard {
             outlines.show([])
-        } else if isOrbit {
+        } else if appModel.isOrbitActive {
             outlines.show(abs(displayedPosition - state.position) < 0.001 ? state.sourceNames : [])
         } else {
             outlines.show(appModel.selectedRoomCards.reduce(into: Set<String>()) { $0.formUnion($1.equipmentNames) })
