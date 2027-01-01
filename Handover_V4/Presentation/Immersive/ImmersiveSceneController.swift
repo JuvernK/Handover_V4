@@ -133,14 +133,23 @@ final class ImmersiveSceneController {
     }
 
     func dragCard(_ entity: Entity, from start: SIMD3<Float>, to point: SIMD3<Float>, appModel: AppModel) {
-        guard appModel.canLinkItems, !appModel.isLinkingItems,
-              let name = entity.components[PointOfInterestRuntimeComponent.self]?.cardName,
-              cards[name] === entity else { return }
+        guard appModel.canLinkItems, !appModel.isLinkingItems else { return }
         let offset = point - start
         guard offset.x.isFinite, offset.y.isFinite, offset.z.isFinite else { return }
-        let isSameDrag = cardDrag?.name == name && cardDrag?.startPoint == start
-        let base = (isSameDrag ? cardDrag?.startOffset : nil) ?? appModel.roomCardOffsets[name] ?? .zero
+        let currentDrag = cardDrag.flatMap { $0.startPoint == start ? $0 : nil }
+        guard let name = currentDrag?.name ?? cardName(under: start, on: entity) else { return }
+        let base = currentDrag?.startOffset ?? appModel.roomCardOffsets[name] ?? .zero
         cardDrag = CardDrag(name: name, startPoint: start, startOffset: base, offset: base + offset)
+    }
+
+    private func cardName(under point: SIMD3<Float>, on entity: Entity) -> String? {
+        if let name = entity.components[PointOfInterestRuntimeComponent.self]?.cardName {
+            return cards[name] === entity ? name : nil
+        }
+        let eye = headTracker.position ?? defaultEye
+        guard let name = entity.components[EquipmentInputComponent.self]?.card.rawValue,
+              let surface = surface(of: name, eye: eye) else { return nil }
+        return linkAnchors.covers(surface.cardPoint(point, viewedFrom: eye), on: name) ? name : nil
     }
 
     func endCardDrag(appModel: AppModel) {
